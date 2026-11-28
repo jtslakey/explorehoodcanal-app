@@ -1,0 +1,609 @@
+{
+"source": "Mason County Historical Society walking tour, via the Wild Side listings export",
+"routes": [
+{
+"id": "downtown",
+"name": "Downtown Shelton",
+"blurb": "Storefronts, banks and civic buildings from Shelton's logging-boom years, starting at the Historical Society museum on Railroad Avenue.",
+"meters": 2011,
+"stops": [
+{
+"id": 43902,
+"t": "Museum / Old Town Hall / Library",
+"addr": "427 West Railroad Avenue, Shelton",
+"ll": [
+47.212964,
+-123.104712
+],
+"img": "tour/43902.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Itinerary/DSC_5623-2.jpg",
+"desc": "The Old Town Hall and Library is a Georgian Revival building constructed in 1914 in memory of Sol G. Simpson, founder of the Simpson Timber Company, and given to the community by Sol's widow Mary 'Tollie' Simpson. The building is listed on both the local Shelton historic register and the National Register of Historic Places, and today houses the Mason County Historical Society Museum. As the oldest existing civic structure in Shelton, it symbolizes the arrival of culture and institutional life in what was then a young logging town. It is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43916,
+"t": "Memorial Hall",
+"addr": "206 West Franklin Street, Shelton",
+"ll": [
+47.214458,
+-123.107346
+],
+"img": "tour/43916.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Itinerary/DSC_5646.jpg",
+"desc": "Memorial Hall is a Commercial Vernacular style building designed by Olympia architect Joseph Wohleb and constructed in 1924 as a memorial to the veterans of World War I. A large Portugal laurel (Prunus lusitanica) grows near the southeast corner of the building on Pine Street. As one of Wohleb's earlier Shelton commissions, the building reflects the post-war wave of veterans' memorial construction across small American towns and is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43904,
+"t": "Grant C. Angle Building",
+"addr": "401-405 West Railroad Avenue, Shelton",
+"ll": [
+47.212895,
+-123.103986
+],
+"img": "tour/43904.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Itinerary/DSC_5629.jpg",
+"desc": "The Grant C. Angle Building is a two-story Commercial Vernacular brick structure constructed in 1927 as the third home of the Shelton-Mason County Journal. The Journal was established by Grant Angle in 1886 and is still being published today, making it one of the oldest continuously operating newspapers in Washington State. The building represents the long-standing relationship between Shelton's downtown core and its local press. It is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43905,
+"t": "A. B. Govey Building",
+"addr": "329 West Railroad Avenue, Shelton",
+"ll": [
+47.212854,
+-123.103529
+],
+"img": "tour/43905.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Itinerary/DSC_5630.jpg",
+"desc": "The A. B. Govey Building is a two-story brick Commercial Vernacular structure built in 1924 for Arthur Govey, vice president of the Simpson Logging Company. The building was designed to house retail shops on the ground floor and offices on the second floor, a common mixed-use configuration for the era. It is one of several Shelton commercial buildings tied to the leadership of Simpson Logging during the 1920s and is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43907,
+"t": "1912 Building",
+"addr": "221 West Railroad Avenue, Shelton",
+"ll": [
+47.212739,
+-123.102242
+],
+"img": "tour/43907.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Itinerary/DSC_5634.jpg",
+"desc": "The 1912 Building is a two-story commercial structure constructed by the Simpson Logging Company in 1912. The top floor housed Simpson's company offices during the early decades of the twentieth century, while the ground floor was occupied by the Lumbermen's Mercantile, a general store that sold a wide range of goods to local residents and loggers. The building is one of Shelton's oldest surviving commercial structures and a key stop on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43913,
+"t": "Simpson Locomotive \"Tollie\" and Caboose",
+"addr": "230 West Railroad Avenue, Shelton",
+"ll": [
+47.213092,
+-123.102107
+],
+"img": "tour/43913.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Listings/AC14.jpg",
+"desc": "Tollie is a Shay locomotive, a type of gear-drive steam engine invented in 1879 and patented in 1881. Unlike traditional rod-drive locomotives, its three cylinders power a line shaft geared to the wheels, giving it the ability to climb steep grades, navigate tight curves, and cross rough or hastily-built log spans — making it a workhorse for early logging operations in terrain other locomotives couldn't handle.\n\nThis particular engine was built in 1924 by the Lima Locomotive Works in Ohio for a logging company in Potlatch, then went directly into service with Simpson Timber Company. It worked the high woods until 1949, continued operating in the Shelton area through 1955, and finished its working life in McCleary, Washington, before retiring in 1958.\n\nOriginally named after the first superintendent of Simpson's railroad, the locomotive was renamed Tollie in honor of Mrs. Sol Simpson when it was donated to the City of Shelton in 1959 during the Mason County Forest Festival.\n\nTollie was first displayed in Brewer Park, then moved to its current spot on Railroad Avenue in front of the Shelton Post Office in 1983 — placed along the site of Simpson Timber Company's former mainline track as a tribute to the area's railroad and timber heritage.\nCaboose #700 now serves as the Chamber's Visitor Information Center. Built in the 1920s by a Simpson-affiliated railway company, it's a side-door caboose — a style once used to haul less-than-carload freight to logging camps and to carry passengers when rail was often the only way in or out.\n\nThe caboose was later absorbed into a private logging railroad and remained in active service for decades. Over the years it was upgraded for night runs with battery-powered lighting, and later equipped with a trackside phone connection so crews could communicate along the line.\n\nIt stayed in service well after most other railroads had phased out this style of caboose, finally retiring in the mid-1960s. It was preserved by a regional railroad historical group and displayed elsewhere for a time before being transported back to Shelton in 1983 and placed alongside the Shay locomotive on Railroad Avenue.\n\nSide-door cabooses like #700 were once common on logging railroads and branch lines, but few originals survive today. It now stands as both a working visitor center and a monument to the region's logging and railroad history.\n\n The exhibit is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43914,
+"t": "U.S. Post Office",
+"addr": "218 Reed Way, Shelton",
+"ll": [
+47.213405,
+-123.101901
+],
+"img": "",
+"src": "",
+"desc": "The U.S. Post Office is a one-story brick structure with a hipped roof over the major portion of the building, originally constructed in 1938 and significantly enlarged in 1964. It remains an active U.S. Postal Service facility serving downtown Shelton. The building's restrained Depression-era civic style is typical of New Deal post office construction across the Pacific Northwest. It is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43927,
+"t": "Simpson Garage",
+"addr": "129 North 3rd Street, Shelton",
+"ll": [
+47.213663,
+-123.102686
+],
+"img": "tour/43927.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Itinerary/DSC_5660.jpg",
+"desc": "The Simpson Garage was designed in 1930 by well-known Olympia architect Joseph Wohleb for the Peninsular Railroad Company, serving as the company's garage and repair shop. The Peninsular Railroad merged with the Simpson Logging Company in 1936, and the garage continued to serve Simpson's operations through subsequent decades. It is one of several Wohleb-designed structures on the Mason County Historical Society's downtown walking tour and reflects the close ties between Shelton's industrial infrastructure and its civic architecture during the timber era."
+},
+{
+"id": 43926,
+"t": "Green Diamond Company Building",
+"addr": "215 North Third Street, Shelton",
+"ll": [
+47.214306,
+-123.102869
+],
+"img": "tour/43926.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Itinerary/DSC_5658.jpg",
+"desc": "The Green Diamond Company Building is a Modified Georgian style structure constructed in 1949 as the new headquarters of the Simpson Logging Company. The building still houses the resources division of Simpson, now known as Green Diamond Resource Company, which manages the company's forest landholdings. Mature London plane trees line the front (Third Street) side of the building, and the dignified Georgian massing reflects the company's mid-century stature as one of the largest forest products operations in the Pacific Northwest. It is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43924,
+"t": "Sol Simpson House (relocated half)",
+"addr": "403 North 3rd Street, Shelton",
+"ll": [
+47.215668,
+-123.102302
+],
+"img": "tour/43924.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Itinerary/DSC_5655.jpg",
+"desc": "This residence is the second surviving half of the original Reed family home that once stood at the present site of the Mark Reed (Colonial) House on West Pine Street. The home was divided into two sections and moved in 1920 to make way for construction of the Mark Reed mansion. This half was relocated across Third Street to a property where Irene Reed's mother Mary Simpson lived. Sol G. Simpson, founder of Simpson Logging Company, died in this house in 1906 when it was still on its original Pine Street site and still serving as the Reed family residence. The exact date of original construction is unknown. It is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43923,
+"t": "Mark Reed House (aka Colonial House)",
+"addr": "222 West Pine  Street, Shelton",
+"ll": [
+47.215617,
+-123.101665
+],
+"img": "tour/43923.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Itinerary/DSC_5653.jpg",
+"desc": "The Mark Reed House, widely known as the Colonial House, is a two-story Classic Revival residence designed by Olympia architect Joseph Wohleb and completed in 1920 as the home of Mark E. Reed, his wife Irene Simpson Reed, and their three sons Sol, Frank, and William. Mark Reed, son of a prominent state politician, came to Mason County in 1897 to work as a foreman in one of Sol Simpson's logging camps and rose to become president of Simpson Logging Company, mayor of Shelton, and a multi-term member of the Washington State House of Representatives. Irene was the eldest daughter of Sol Simpson, the company's founder. The 6,000-square-foot home was the most ambitious residence ever built in Shelton at that time, with eight bedrooms, six bathrooms, two business offices flanking a grand foyer, and exotic decorative elements brought back from the Reeds' global travels. It is now owned by Green Diamond Resource Company and remains one of the centerpieces of the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43922,
+"t": "Emery White / Mark Fredson House",
+"addr": "204 West Pine Street, Shelton",
+"ll": [
+47.215518,
+-123.101148
+],
+"img": "tour/43922.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Itinerary/DSC_5652.jpg",
+"desc": "The Emery White / Mark Fredson House is a two-story Classic Revival style building. The exact date of construction is unknown, but Emery White was already living in the house by 1888, making it one of the oldest known residences in downtown Shelton. The home is best known as the residence of Frank Fredson, who was reputed to be the best log scaler in the state of Washington — a highly skilled and well-paid trade in the heyday of the timber industry. It is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43921,
+"t": "Robert H. Allen House",
+"addr": "130 West Pine Street, Shelton",
+"ll": [
+47.215562,
+-123.100586
+],
+"img": "",
+"src": "",
+"desc": "The Robert H. Allen House is a one-and-a-half-story residence featuring Victorian Queen Anne architecture, built in the early 1900s. The home is best known as the residence of Robert Allen, a prominent local builder who shaped much of early Shelton's residential and commercial construction during the town's early decades. The Queen Anne style, with its distinctive asymmetrical massing and decorative trim, was at the height of its popularity when the home was built. It is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43920,
+"t": "Arthur B. Govey House",
+"addr": "321 North Second Street, Shelton",
+"ll": [
+47.215064,
+-123.101303
+],
+"img": "tour/43920.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Itinerary/DSC_5650.jpg",
+"desc": "The Arthur B. Govey House is a one-and-a-half-story home reflecting the influence of Craftsman design, built in 1907 for Arthur Govey. A coast redwood (Sequoia sempervirens) stands in the parking strip at the corner of Second and Pine, planted by Mr. Govey himself in 1936 — the tree has now grown for nearly ninety years on its current site. The home is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43919,
+"t": "George Grisdale House",
+"addr": "309 North Second Street, Shelton",
+"ll": [
+47.214794,
+-123.101283
+],
+"img": "tour/43919.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Itinerary/DSC_5649.jpg",
+"desc": "The George Grisdale House is a Queen Anne style home built in 1907 for George Grisdale, a nephew of Sol Simpson, founder of the Simpson Logging Company. The Queen Anne styling and 1907 construction date make it one of the older homes in the downtown historic district. The yard contains two notable specimen trees: a large copper beech near the creek and a silver birch (Betula verrucosa) on the south side. The home is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43918,
+"t": "Hack House",
+"addr": "223 North Second Street, Shelton",
+"ll": [
+47.214413,
+-123.1014
+],
+"img": "",
+"src": "",
+"desc": "The Hack House is a one-and-a-half-story Tudor Revival style home built in 1925 for L. D. Hack, a local pharmacist who also served as Shelton's mayor in the 1930s. The Tudor Revival style was a popular choice for prominent professionals during the interwar years, and this example reflects the steeply pitched gables, decorative half-timbering, and substantial chimneys characteristic of the form. It is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43917,
+"t": "Former Masonic Temple",
+"addr": "227 West Cedar Street, Shelton",
+"ll": [
+47.21425,
+-123.101375
+],
+"img": "",
+"src": "",
+"desc": "This building was originally constructed in 1925 as the Mount Moriah Masonic Temple, designed by Shelton builder Waldo G. Rex. Masonic temples of this era typically combined ceremonial meeting space on the upper floors with rentable retail or office space at street level, and the building is one of the more substantial early-twentieth-century institutional structures in downtown Shelton. It is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43915,
+"t": "Old Shelton City Hall",
+"addr": "122 West Franklin Street, Shelton",
+"ll": [
+47.214001,
+-123.100656
+],
+"img": "tour/43915.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Itinerary/DSC_5644.jpg",
+"desc": "The Old Shelton City Hall is a two-story Art Deco building designed by Olympia architect Joseph Wohleb and completed in 1932. The structure originally served as Shelton's new city hall and fire station, replacing earlier civic buildings, and it stands as a particularly clean example of the streamlined Art Deco style that Wohleb favored for public commissions during the 1930s. The original structure was preserved during the construction of a new fire department facility in 2010, and remains an important piece of Shelton's mid-twentieth-century civic architecture. It is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43912,
+"t": "Bayley Building",
+"addr": "130 West Railroad Avenue, Shelton",
+"ll": [
+47.213181,
+-123.101013
+],
+"img": "tour/43912.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Itinerary/DSC_5640.jpg",
+"desc": "The Bayley Building is a brick masonry commercial structure designed in 1928 by Olympia architect Joseph Wohleb for Alden Bayley's Mason County Title Company. The building is one of several Wohleb-designed commercial structures on Shelton's main downtown blocks and exemplifies the dignified, restrained brick commercial style of the late 1920s. It is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43908,
+"t": "Old State Bank of Shelton",
+"addr": "203 West Railroad Avenue, Shelton",
+"ll": [
+47.21277,
+-123.101555
+],
+"img": "tour/43908.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Itinerary/DSC_5638.jpg",
+"desc": "The Old State Bank of Shelton is a Commercial Vernacular style brick building constructed in 1915. It replaced the original wooden bank building that burned to the ground in a devastating August 1914 fire that destroyed nearly two blocks of downtown Shelton. The new brick construction was a deliberate fireproofing measure following that disaster, and the building remains one of several early-twentieth-century brick structures that helped stabilize Shelton's downtown core after the fire. It is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43909,
+"t": "Emil Paulson Building",
+"addr": "109 South 2nd Street, Shelton",
+"ll": [
+47.212647,
+-123.101597
+],
+"img": "",
+"src": "",
+"desc": "The Emil Paulson Building is one of several new commercial buildings that replaced the wooden structures destroyed in the catastrophic two-block fire that swept through downtown Shelton in August 1914. Like its neighbors built in the immediate aftermath, the building was constructed of more fire-resistant masonry materials as a deliberate response to the fire that had taken nearly two blocks of the downtown core. It is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43910,
+"t": "Heckman-Shick Building",
+"addr": "121-123 West Railroad Avenue, Shelton",
+"ll": [
+47.212618,
+-123.100842
+],
+"img": "tour/43910.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Itinerary/DSC_5641.jpg",
+"desc": "The Heckman-Shick Building is a Mission Revival style commercial structure designed by Olympia architect Joseph Wohleb. It was originally constructed as a one-story building in 1921 and was enlarged to its current two-story configuration in 1926. The Mission Revival styling, with its characteristic stucco walls and decorative parapet, is unusual for a commercial building of this era in the Pacific Northwest, and it stands as one of the more distinctive buildings on Shelton's main downtown commercial block. It is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43911,
+"t": "Old Shelton Hotel",
+"addr": "101 West Railroad Avenue, Shelton",
+"ll": [
+47.212707,
+-123.100257
+],
+"img": "tour/43911.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Itinerary/DSC_5642.jpg",
+"desc": "The Old Shelton Hotel was built to replace the Hotel Webb, which burned to the ground in September 1907 in a fire that took eleven lives — one of the worst tragedies in Shelton's history. The new hotel was constructed of tile block as a deliberate fireproofing measure and was completed remarkably quickly, opening in December 1907 just three months after the Hotel Webb fire. Together with the Lumbermen's Mercantile Building at 221 West Railroad, the Old Shelton Hotel served as one of the fire blocks that helped contain subsequent downtown fires. It remains a tangible reminder of the dangers of fire in the wood-built towns of the early Pacific Northwest and is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43925,
+"t": "St. David's Episcopal Church",
+"addr": "324 West Cedar Street, Shelton",
+"ll": [
+47.21,
+-123.1
+],
+"img": "tour/43925.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Itinerary/DSC_5656.jpg",
+"desc": "One-story \"T\" shaped church built in 1948 using rustic \"clinker\" brick.  William G. Reed, third son of Mark and Irene Reed, made a significant donation towards its construction in memory of his three young nephews who had died along with their parents in a house fire in Seattle in 1942.  It has the character of an English country church, with a Tudor Revival architectural style.  The east end of the building was added in 1960.  Copper beech (Faqus sylvatica purpurea) next to the building in the corner at the interior end of the parking lot.  In 1923, when this tree was a seedling, William Cowling brought it in a suitcase from Cornwall England and planted it in the yard of his new home in Shelton.  Young cedar of Lebanon (Cedrus libani) in corner near 4th and Cedar.  Young deciduous dawn redwood (Metasequoia glyptostroboides) near the alley on 4th.  (Dawn redwoods were considered extinct until they were rediscovered in China in 1945.)  Large Eastern white oak  (Platanus x acerifolia) at the Third Street end of the parking lot."
+}
+]
+},
+{
+"id": "hillside",
+"name": "Hillside Homes",
+"blurb": "The houses of Shelton's mill owners, doctors and merchants on the hill above downtown, starting at the Mason County Courthouse.",
+"meters": 1401,
+"stops": [
+{
+"id": 43945,
+"t": "Mason County Courthouse",
+"addr": "415 North 4th Street, Shelton",
+"ll": [
+47.215817,
+-123.103203
+],
+"img": "",
+"src": "",
+"desc": "The Mason County Courthouse is a classically inspired four-story sandstone building designed by Olympia architect Joseph Wohleb and completed in 1929. The front facade features an elaborate Roman portico with pilasters framing a central doorway, giving the courthouse the dignified civic presence typical of Wohleb's public commissions of the era. A giant sequoia (Sequoiadendron giganteum) stands at the corner of Fourth and Alder. The building has housed Mason County's commissioners, judges, and sheriffs since its construction and remains the seat of county government today. It is one of several Wohleb-designed structures on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43946,
+"t": "302 West Alder",
+"addr": "302 West Alder Street, Shelton",
+"ll": [
+47.216388,
+-123.102143
+],
+"img": "",
+"src": "",
+"desc": "The home at 302 West Alder Street is the second half of the original Reed family house, which once stood at 222 West Pine on the present site of the Mark Reed (Colonial) House. When construction began on the new Mark Reed mansion in 1920, the existing family home was split in half and moved: half went across the street to 403 North Third where Irene Reed's mother Mary Simpson lived, and the other half was relocated here to West Alder, where it later housed the Christian Science Reading Room. It is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43948,
+"t": "Frank Reed House",
+"addr": "522 North Third Street, Shelton",
+"ll": [
+47.216686,
+-123.101514
+],
+"img": "tour/43948.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Route B/IMG_5531.png",
+"desc": "The Frank Reed House is a Classical Revival style home designed by Olympia architect Joseph Wohleb and built in 1928 for Frank Reed, the middle son of Mark and Irene Simpson Reed. The home is best known as the site of the most notorious episode in Shelton's twentieth-century history: in June 1930, Frank's brother Sol was shot and killed in front of the house by Arnold George, an injured logger who had become fixated on his employer while recovering at Shelton Hospital. The home is one of three Wohleb-designed Reed family residences in the downtown historic district and is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43947,
+"t": "Edward Hillier House",
+"addr": "514 North Third Street, Shelton",
+"ll": [
+47.216353,
+-123.101407
+],
+"img": "tour/43947.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Route B/IMG_5530.png",
+"desc": "The Edward Hillier House is a Residential Vernacular style home built in 1935 for Edward Hillier, a director of the Simpson Logging Company. As with many of the homes built during this period for Simpson management, the residence reflects the company's central role in shaping Shelton's downtown neighborhoods during the timber era. It is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43949,
+"t": "Sol Reed Stables",
+"addr": "123 West Birch Street, Shelton",
+"ll": [
+47.216549,
+-123.100144
+],
+"img": "",
+"src": "",
+"desc": "The Sol Reed Stables, designed by prolific Olympia architect Joseph Wohleb and built in 1929, originally served as the stables for the Sol Reed house located above the site on North First Street. The stables were relocated to their current Birch Street location shortly after Sol Reed's tragic death in 1930, when he was shot in front of his brother Frank's home by a disgruntled Simpson Logging Company employee. The structure is one of several Wohleb-designed buildings still standing in Shelton and is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43950,
+"t": "Vin Connolly House",
+"addr": "328 West Laurel Street, Shelton",
+"ll": [
+47.217985,
+-123.102564
+],
+"img": "",
+"src": "",
+"desc": "The Vin Connolly House is a fine example of eclectic Craftsman Bungalow style, built in the 1920s for a local Shelton businessman. Although based on the simple box form typical of the bungalow tradition, the house displays a number of refined details, most notably three pairs of columns adorning the front porch with decorative lattice work between them. It remains one of the more elaborately ornamented small homes from its era in the downtown historic district and is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43951,
+"t": "Gabriel House",
+"addr": "720 North 4th Street, Shelton",
+"ll": [
+47.218255,
+-123.102461
+],
+"img": "",
+"src": "",
+"desc": "The Gabriel House, built in 1909, is one of the oldest and most stylized examples of Victorian architecture in Shelton. The home's ornate detailing, asymmetrical massing, and steep gabled roofline reflect the late Victorian era's emphasis on decorative woodwork and visual variety, and it stands as one of the more distinctive residential landmarks in the downtown historic district. It is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43952,
+"t": "Residential Vernacular House",
+"addr": "404 West Laurel Street, Shelton",
+"ll": [
+47.218049,
+-123.103063
+],
+"img": "",
+"src": "",
+"desc": "This Residential Vernacular house appears on the 1910 Sanborn fire insurance map of Shelton, indicating it was constructed by the late nineteenth or very early twentieth century. It is distinguished by decorative windows on the front and side and an unusual main-gable form for its period and region. The home is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43953,
+"t": "Myers House",
+"addr": "430 West Laurel Street, Shelton",
+"ll": [
+47.218131,
+-123.103722
+],
+"img": "",
+"src": "",
+"desc": "The Myers House is a Pioneer-style home originally built in 1902 and substantially enlarged in 1910. It was purchased by the Myers family in 1907 and remained continuously occupied by family members until 1982 — a span of seventy-five years under one family's ownership. The yard contains a large common horse chestnut (Aesculus hippocastanum) that has grown alongside the house for much of its history. The home is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43941,
+"t": "Collier Building",
+"addr": "428 West Birch Street, Shelton",
+"ll": [
+47.217567,
+-123.103519
+],
+"img": "tour/43941.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Route B/IMG_5527.png",
+"desc": "The Collier Building was constructed in 1947 by Dr. Boy N. Collier as his medical clinic, sited in a grove of trees across Fourth Street from the now-demolished Shelton General Hospital. The brick and concrete structure has retained its architectural integrity over the decades despite a wide range of subsequent uses, and it remains a tangible link to Shelton's mid-twentieth-century medical history. It is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43942,
+"t": "Dunbar-Gunderson House",
+"addr": "529 North 5th Street, Shelton",
+"ll": [
+47.217033,
+-123.10453
+],
+"img": "tour/43942.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Route B/IMG_5528.png",
+"desc": "The Dunbar-Gunderson House is a Colonial Revival style home built in approximately 1888, making it one of the oldest residential structures in downtown Shelton. The earliest known owner, William H. Dunbar, served as Shelton's second mayor. The home's age and continued integrity make it a notable stop on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43943,
+"t": "Alden Bayley House",
+"addr": "510 West Alder Street, Shelton",
+"ll": [
+47.216608,
+-123.104499
+],
+"img": "tour/43943.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Route B/IMG_5529.png",
+"desc": "The Alden Bayley House is a Northwest Vernacular style home built sometime before 1923 for Alden Bayley, who came to Shelton from Seattle in 1915 and purchased the Mason County Title Company. The building has been adapted to other uses since the Bayley family era but retains its early-twentieth-century residential character. It is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43944,
+"t": "Dickinson House",
+"addr": "521 West Alder Street, Shelton",
+"ll": [
+47.216248,
+-123.10508
+],
+"img": "",
+"src": "",
+"desc": "The Dickinson House is a Tudor Revival style home built in 1930 for Earl F. Dickinson, who served as Shelton's city engineer. The home is now part of the county government complex. A monkey puzzle tree (Araucaria araucana) grows in the yard — the species is native to Chile and Argentina, and was introduced to the Pacific Northwest in the late nineteenth century as an ornamental curiosity. The home is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43940,
+"t": "W. H. Snelgrove House",
+"addr": "611 West Birch Street, Shelton",
+"ll": [
+47.217092,
+-123.105917
+],
+"img": "tour/43940.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Route B/IMG_5525.png",
+"desc": "The W. H. Snelgrove House is a Craftsman style home built in 1927 for Walter H. Snelgrove, a surveyor and bridge designer for the Simpson Logging Company. The house features a distinctive side-gable design, a projecting front porch, and a large shed dormer that gives the upper floor generous interior space. The home reflects the practical, well-built character that defined Shelton's residential growth during the height of the timber industry, and is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43939,
+"t": "Busacca House",
+"addr": "612 West Birch Street, Shelton",
+"ll": [
+47.217487,
+-123.105827
+],
+"img": "tour/43939.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Route B/IMG_5526.png",
+"desc": "The Busacca House is a Craftsman style home built in 2006. Although it is one of the newest homes on the Mason County Historical Society's downtown walking tour, it is regarded as an excellent example of integrating new residential construction harmoniously into a historic neighborhood, with proportions, massing, and detailing that complement the earlier Craftsman and Victorian homes that line West Birch Street."
+},
+{
+"id": 43938,
+"t": "H. A. Ahlskog House",
+"addr": "624 West Birch Street, Shelton",
+"ll": [
+47.217486,
+-123.106068
+],
+"img": "tour/43938.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Route B/IMG_5524.png",
+"desc": "The H. A. Ahlskog House was built in 1941 for Harold Ahlskog, who worked as a manager for the Simpson Company for thirty-one years. Twin gabled dormers on the front and back of the house add visual interest to its classic Colonial Revival box shape, giving the residence a balanced and dignified street presence. It is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43937,
+"t": "Jessie & Mary M. Knight House",
+"addr": "628 West Birch Street, Shelton",
+"ll": [
+47.217525,
+-123.106309
+],
+"img": "tour/43937.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Route B/IMG_5522.png",
+"desc": "The Jessie and Mary M. Knight House is a Bungalow style home built in 1925 for Jessie Knight, who served as Shelton's postmaster from 1918 to 1945 — an unusually long tenure for a federal post in a small western town. Her mother, Mary M. Knight, lived with her in the house for several years and was a prominent local educator in her own right. The pairing of two professional women under one roof in interwar Shelton makes the home a notable stop on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43936,
+"t": "Frank Travis Sr. House",
+"addr": "704 West Birch Street, Shelton",
+"ll": [
+47.217611,
+-123.106769
+],
+"img": "tour/43936.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Route B/IMG_5521.png",
+"desc": "The Frank Travis Sr. House was built in 1929 in the Dutch Colonial style, with a gambrel roof design and a full shed dormer that gives the house the appearance of a larger, statelier home than its actual footprint suggests. Frank Travis Sr. owned a local hardware and florist business and served as Shelton's mayor from 1945 to 1948. The home is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43935,
+"t": "Charles Lewis House",
+"addr": "706 West Birch Street, Shelton",
+"ll": [
+47.217595,
+-123.107031
+],
+"img": "tour/43935.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Route B/IMG_5520.png",
+"desc": "The Charles Lewis House was built in 1929 for local attorney Charles Lewis. Multiple steep gables, distinctive leaded 6/1 windows, and an arched window in the front gable identify the home as a Tudor Revival style residence — a popular choice for Shelton's professional class during the late 1920s. It is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43934,
+"t": "Birch Street Bungalow",
+"addr": "720 West Birch Street, Shelton",
+"ll": [
+47.217619,
+-123.10725
+],
+"img": "tour/43934.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Route B/IMG_5519.png",
+"desc": "The Birch Street Bungalow is a Bungalow style home with several Craftsman features, built in the late 1920s. The original wood exterior cladding has since been replaced with vinyl siding, and additions have been made to the back and east sides of the house, but the home retains its overall bungalow proportions and place in the historic streetscape. It is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43933,
+"t": "Fred Short House",
+"addr": "728 West Birch, Shelton",
+"ll": [
+47.217619,
+-123.107476
+],
+"img": "tour/43933.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Route B/IMG_5518.png",
+"desc": "The Fred Short House is a simple Craftsman style home built in 1929 for Fred and Geneva Short. Geneva was a great-granddaughter of Shelton's founder David Shelton, giving the house a direct connection to the town's earliest pioneer family. It is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43957,
+"t": "Bell House",
+"addr": "621 West Laurel Street, Shelton",
+"ll": [
+47.21787,
+-123.106019
+],
+"img": "",
+"src": "",
+"desc": "The Bell House is a tall, steep, vertical Folk Victorian style home built before 1900, making it one of the oldest residential structures still standing in downtown Shelton. The house has undergone numerous additions and alterations over the years, including the addition of a wraparound porch, but it retains the distinctive vertical proportions and decorative elements that define late-Victorian rural architecture. The home is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43956,
+"t": "Charles Norton House",
+"addr": "626 West Laurel Street, Shelton",
+"ll": [
+47.218234,
+-123.106167
+],
+"img": "",
+"src": "",
+"desc": "The Charles Norton House is a residential vernacular-style home with an unusually well-traveled history. It was built in 1889 by blacksmith and wagon maker Charles Norton in downtown Shelton, then relocated in 1940 to a nearby location, and moved again to its current Laurel Street address in 1981. The home's survival across two relocations and well over a century of changing uses makes it one of the more unusual structures on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43954,
+"t": "J. F. Brokaw House",
+"addr": "628 West Laurel Street, Shelton",
+"ll": [
+47.218254,
+-123.106169
+],
+"img": "",
+"src": "",
+"desc": "The J. F. Brokaw House is a Tudor Revival style home built in 1929 for J. F. Brokaw, a wood buyer for the Rayonier Company. Tudor Revival was a popular style in upper-middle-class American neighborhoods of the late 1920s, and this example reflects the steeply pitched gables, decorative half-timbering, and prominent chimneys that define the form. The home is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43955,
+"t": "Wheeler House",
+"addr": "618 West Laurel Street, Shelton",
+"ll": [
+47.218258,
+-123.105909
+],
+"img": "",
+"src": "",
+"desc": "The Wheeler House is a fine example of Folk Victorian style architecture, built in 1910. The house was damaged by fire in the early 2000s and partially rebuilt afterward, but it retains much of its original character including its decorative trim and overall massing. It is included on the Mason County Historical Society's downtown walking tour."
+}
+]
+}
+]
+}

@@ -225,6 +225,19 @@
 .ea-cam input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 .ea-help{margin:22px 16px 0;padding:16px;border-radius:16px;background:#fff;box-shadow:0 1px 0 var(--line);display:grid;gap:10px}
 .ea-help h3{font:800 22px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--t2)}
+.ea-route{margin:12px;border-radius:16px;overflow:hidden;background:var(--card);box-shadow:0 6px 18px rgba(22,35,42,.1);display:block}
+.ea-route .ph{aspect-ratio:16/8;background:#0b2328;overflow:hidden;position:relative}.ea-route img{width:100%;height:100%;object-fit:cover}
+.ea-route .ph b{position:absolute;left:14px;bottom:10px;color:#fff;font:800 34px/.9 'Barlow Condensed',sans-serif;text-transform:uppercase;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.ea-route .bd{padding:12px 14px 14px;display:grid;gap:6px}.ea-route small{color:var(--mut);font-weight:600}
+.ea-go{position:sticky;top:0;z-index:5;margin:0;padding:12px;background:#0C4B52;color:#fff;display:grid;gap:8px}
+.ea-go .nx{display:flex;gap:12px;align-items:center}
+.ea-go .nx .ea-num{width:40px;height:40px;font-size:18px}
+.ea-go .nx b{font-size:18px;line-height:1.15;display:block}
+.ea-go .dist{font:800 30px/1 'Barlow Condensed',sans-serif;color:#ffb08f;white-space:nowrap}
+.ea-prog{height:6px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}.ea-prog i{display:block;height:100%;background:var(--o)}
+.ea-stop.seen .ea-num{background:#2e8b57}
+.ea-me{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px rgba(26,115,232,.25)}
+.ea-mk.cur{background:#FF5115;transform:rotate(-45deg) scale(1.25)}.ea-mk.done{background:#2e8b57}
 /* skeleton */
 .ea-sk{background:linear-gradient(90deg,#e6e0d6 0,#efe9e0 40%,#e6e0d6 80%);background-size:300% 100%;animation:ea-sk 1.2s infinite linear}
 @keyframes ea-sk{to{background-position:-150% 0}}
@@ -337,6 +350,7 @@ var S = {
     {t:'Contact Us', img:'tiles/contact.png', go:'/contact'}
   ],
   play: [
+    {t:'Shelton Walking Tours', img:'tour/43913.jpg', go:'#/tours'},
     {t:'Build a Plan', img:'tiles/build-a-plan.jpg', go:'#/plan'},
     {t:'BINGO!', img:'tiles/bingo.jpg', go:'/bingo'},
     {t:'Sunset Spotter', img:'tiles/sunset.jpg', go:'/sunset'},
@@ -347,7 +361,7 @@ var S = {
   ],
   /* The More tab. [label, link] — same link rules as above; add ',1' to open outside the app */
   more: [
-    ['Plan your trip', [['My Trips','#/plan'],['Weather & tides','#/weather'],['Share a photo','#/camera'],['Add the app to your phone','install']]],
+    ['Plan your trip', [['Shelton walking tours (GPS)','#/tours'],['My Trips','#/plan'],['Weather & tides','#/weather'],['Share a photo','#/camera'],['Add the app to your phone','install']]],
     ['Play', [['BINGO!','/bingo'],['Sunset Spotter','/sunset'],['Wild Side Passport','/passport'],['Explorer Quiz','/quiz'],['Log a sighting','/sightings']]],
     ['Guides', [['Hikes Guide','/hikesguide'],['Adventure Guide','/wildsideguide'],['Shellfish Guide','https://www.shellfishtrail.org/'],['Waterfall Trail','https://www.waterfalltrail.org/'],['Tribal Guide to Maritime Washington','https://maritimewa.org/tribal-guide/']]],
     ['Visitor information', [['Shelton Chamber, Caboose & Hoodsport visitor info','https://masonchamber.com/visit/'],['North Mason & Union visitor centers','https://northmasonchamber.com/visitor-information-center/']]],
@@ -584,7 +598,7 @@ function drawMap(el, items, opt){
     items.forEach(function(it, i){
       if (!it.ll) return; pts.push(it.ll);
       var mk = L.marker(it.ll, {icon: L.divIcon({className: '', html: '<div class="ea-mk' + (it.approx ? ' ap' : '') + '"><i>' + (opt.numbered ? (i + 1) : '') + '</i></div>', iconSize: [30, 30], iconAnchor: [15, 30], popupAnchor: [0, -28]})}).addTo(m);
-      if (!opt.mini) mk.bindPopup('<a class="pp" href="#/i/' + encodeURIComponent(it.k) + '">' + (it.img ? '<img src="' + esc(img(it.img, 500)) + '" alt="">' : '') + '<b>' + esc(it.t) + '</b><span>' + esc(it.town || '') + (it.approx ? ' (town center)' : '') + '</span></a>');
+      if (!opt.mini) mk.bindPopup('<a class="pp" href="' + (it.href || '#/i/' + encodeURIComponent(it.k)) + '">' + (it.img ? '<img src="' + esc(img(it.img, 500)) + '" alt="">' : '') + '<b>' + esc(it.t) + '</b><span>' + esc(it.town || '') + (it.approx ? ' (town center)' : '') + '</span></a>');
     });
     if (opt.line && pts.length > 1) L.polyline(pts, {color: '#FF5115', weight: 4, dashArray: '8 8'}).addTo(m);
     if (here && !opt.mini) L.circleMarker(here, {radius: 8, color: '#fff', weight: 3, fillColor: '#1a73e8', fillOpacity: 1}).addTo(m);
@@ -632,7 +646,7 @@ function topBar(o){
 var TABS = [['#/', 'anchor', 'Home'], ['#/events', 'cal', 'Events'], ['#/s/eat', 'eat', 'Eat'], ['#/s/outdoors', 'out', 'Outdoors'], ['#/plan', 'heart', 'My Trips'], ['#/more', 'more', 'More']];
 function navBar(h){
   NAV.innerHTML = TABS.map(function(t){
-    var on = t[0] === '#/' ? (h === '/' || h === '') : ('#' + h).indexOf(t[0]) === 0 || (t[0] === '#/s/eat' && /^\/l\/eat/.test(h)) || (t[0] === '#/s/outdoors' && /^\/l\/outdoors/.test(h)) || (t[0] === '#/more' && /^\/(weather|camera|web)/.test(h));
+    var on = t[0] === '#/' ? (h === '/' || h === '') : ('#' + h).indexOf(t[0]) === 0 || (t[0] === '#/s/eat' && /^\/l\/eat/.test(h)) || (t[0] === '#/s/outdoors' && /^\/l\/outdoors/.test(h)) || (t[0] === '#/more' && /^\/(weather|camera|web|tour)/.test(h));
     return '<a href="' + t[0] + '" class="' + (on ? 'on' : '') + '"' + (on ? ' aria-current="page"' : '') + '>' + ic(t[1]) + t[2] + (t[0] === '#/plan' ? '<span class="ea-badge ea-pc"></span>' : '') + '</a>';
   }).join('');
 }
@@ -831,6 +845,8 @@ function render(dataChanged){
   else if (p[0] === 'more') html = vMore();
   else if (p[0] === 'weather') html = vWeather();
   else if (p[0] === 'camera') html = vCamera();
+  else if (p[0] === 'tours') html = vTours();
+  else if (p[0] === 'tour') html = vTour(p[1], p[2], p[3]);
   else if (p[0] === 'search') { if (dataChanged && document.getElementById('ea-q')) { document.getElementById('ea-res').innerHTML = searchRes(); return; } html = vSearch(); }
   else { topBar(); html = vHome(); }
   V.classList.toggle('ea-fixed', p[0] === 'web');
@@ -838,6 +854,7 @@ function render(dataChanged){
   V.innerHTML = html; navBar(h); badge();
   if (p[0] === 'weather') loadWx();
   if (p[0] === 'camera') camInit();
+  if (p[0] !== 'tour' || p[2] !== 'go') stopWalk();
   V.scrollTop = keep;
   if (!p.length) heroDots();
 }
@@ -891,6 +908,8 @@ root.addEventListener('click', function(e){
   else if (a === 'camstyle') { cam.style = v; Array.prototype.forEach.call(root.querySelectorAll('[data-act=camstyle]'), function(x){ x.classList.toggle('on', x === b); }); camDraw(); }
   else if (a === 'camtown') { cam.town = v; Array.prototype.forEach.call(root.querySelectorAll('[data-act=camtown]'), function(x){ x.classList.toggle('on', x === b); }); camCaption(); camDraw(); }
   else if (a === 'camshare') camShare();
+  else if (a === 'walkreset') { var rr = b.getAttribute('data-v'); seen[rr] = []; store(SEEN_KEY, seen); render(); }
+  else if (a === 'walkskip') { walkAdvance(true); }
   else if (a === 'camsave') camSave();
   else if (a === 'offline') saveOffline(b);
   else if (a === 'close') { var sh = b.closest('.ea-sheet'); if (sh) sh.remove(); }
@@ -995,6 +1014,116 @@ function tides(i){
   if (c && c.day === today) return show(c.j);
   fetchJSON('https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?date=today&station=' + t.tide + '&product=predictions&datum=MLLW&interval=hilo&units=english&time_zone=lst_ldt&format=json&application=ExploreHoodCanal')
     .then(function(j){ store(key, {day: today, j: j}); show(j); }).catch(function(){ if (c) show(c.j); });
+}
+
+/* ---------- Shelton walking tours (GPS) ---------- */
+var TOURS = null, SEEN_KEY = 'ehcTourSeen.v1', seen = store(SEEN_KEY) || {}, walk = {id: null, route: null, map: null, me: null, marks: []};
+function loadTours(){
+  if (TOURS) return Promise.resolve(TOURS);
+  var c = store('ehcTours.v1'); if (c) TOURS = c;
+  return fetchJSON(asset('tours.json')).then(function(j){ TOURS = j; store('ehcTours.v1', j); return j; }).catch(function(){ return TOURS; });
+}
+function route(id){ return TOURS && TOURS.routes.filter(function(r){ return r.id === id; })[0]; }
+function m2(a, b){ return km(a, b) * 1000; }
+function ftTxt(mt){ var ft = mt * 3.28084; return ft < 900 ? Math.round(ft / 10) * 10 + ' ft' : (mt / 1609.34).toFixed(1) + ' mi'; }
+function dirTxt(a, b){
+  var r = Math.PI / 180, y = Math.sin((b[1]-a[1])*r) * Math.cos(b[0]*r), x = Math.cos(a[0]*r)*Math.sin(b[0]*r) - Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);
+  var deg = (Math.atan2(y, x) / r + 360) % 360; return ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'][Math.round(deg / 45) % 8];
+}
+function seenOf(id){ return seen[id] || []; }
+function vTours(){
+  topBar({back: true, title: 'Walking tours'});
+  if (!TOURS) { loadTours().then(function(){ if (/^#\/tours/.test(location.hash)) render(); }); return '<div class="ea-empty">Loading the tours…</div>'; }
+  return '<p class="ea-intro">Two self-guided walks through historic Shelton, with stories from the Mason County Historical Society. Turn on location and the app tells you when you reach each stop.</p>' +
+    TOURS.routes.map(function(r){ var done = seenOf(r.id).length, first = r.stops.filter(function(x){ return x.img; })[0];
+      return '<a class="ea-route" href="#/tour/' + r.id + '"><div class="ph">' + (first ? '<img src="' + esc(asset(first.img)) + '" alt="">' : '') + '<b>' + esc(r.name) + '</b></div><div class="bd"><small>' + r.stops.length + ' stops · ' + (r.meters / 1609.34).toFixed(1) + ' mi · about ' + Math.round(r.meters / 70 + r.stops.length * 2) + ' min' + (done ? ' · ' + done + ' visited' : '') + '</small><p>' + esc(r.blurb) + '</p></div></a>'; }).join('') +
+    '<p class="ea-foot">Stop history courtesy of the Mason County Historical Society. Pick up the printed tour brochure at the museum, 427 W Railroad Ave.</p>';
+}
+function vTour(id, n, sub){
+  if (!TOURS) { topBar({back: true, title: 'Walking tour'}); loadTours().then(function(){ render(); }); return '<div class="ea-empty">Loading the tour…</div>'; }
+  var r = route(id); if (!r) return vTours();
+  if (n === 'go') return vWalk(r);
+  if (n != null && n !== '') return vTourStop(r, +n);
+  topBar({back: true, title: r.name});
+  var sn = seenOf(r.id);
+  var h = '<div class="ea-planbar" style="grid-template-columns:2fr 1fr 1fr"><a class="hot" href="#/tour/' + r.id + '/go" style="flex-direction:row;justify-content:center;font-size:16px;gap:8px">' + ic('go') + (sn.length ? 'Keep walking' : 'Start walking') + '</a>' +
+    '<a href="https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=' + r.stops[0].ll.join(',') + '" target="_blank" rel="noopener">' + ic('pin') + 'Get to start</a>' +
+    '<button data-act="walkreset" data-v="' + r.id + '">' + ic('route') + 'Reset</button></div>';
+  h += '<div class="ea-sum"><span><b>' + r.stops.length + '</b> stops</span><span><b>' + (r.meters / 1609.34).toFixed(1) + '</b> mi walk · <b>' + sn.length + '</b> visited</span></div>';
+  h += '<div class="ea-minimap" id="ea-tmap" style="height:260px;margin:12px"></div>';
+  h += '<div class="ea-stops" style="gap:8px">' + r.stops.map(function(st, i){ var done = sn.indexOf(st.id) > -1;
+    return '<a class="ea-stop' + (done ? ' seen' : '') + '" href="#/tour/' + r.id + '/' + i + '"><span class="ea-num">' + (i + 1) + '</span><span class="th">' + (st.img ? '<img loading="lazy" src="' + esc(asset(st.img)) + '" alt="">' : '') + '</span><span class="bd"><h3>' + esc(st.t) + '</h3><small>' + esc(st.addr.replace(', Shelton', '')) + (done ? ' · visited' : '') + '</small></span></a>'; }).join('') + '</div>';
+  setTimeout(function(){ var el = document.getElementById('ea-tmap'); if (el) drawMap(el, r.stops.map(function(st, i){ return {k: '', href: '#/tour/' + r.id + '/' + i, t: st.t, ll: st.ll, img: st.img ? asset(st.img) : '', town: st.addr}; }), {numbered: true, line: true}); }, 0);
+  return h;
+}
+function vTourStop(r, i){
+  var st = r.stops[i]; if (!st) return vTour(r.id);
+  topBar({back: true, title: r.name});
+  var done = seenOf(r.id).indexOf(st.id) > -1;
+  return '<div class="ea-dimg">' + (st.img ? '<img src="' + esc(asset(st.img)) + '" alt="">' : '') + '</div><div class="ea-dbody"><div class="cats"><span class="ea-tag">Stop ' + (i + 1) + ' of ' + r.stops.length + '</span>' + (done ? '<span class="ea-tag" style="background:#dff1e6;color:#2e8b57">Visited</span>' : '') + '</div><h1>' + esc(st.t) + '</h1><div class="ea-meta"><div>' + ic('pin') + '<span>' + esc(st.addr) + '</span></div></div>' +
+    st.desc.split(/\n\n+/).map(function(par){ return '<p class="ex">' + esc(par) + '</p>'; }).join('') +
+    '<div class="ea-two">' + (i ? '<a class="ea-btn ghost" href="#/tour/' + r.id + '/' + (i - 1) + '">' + ic('back') + 'Previous</a>' : '<span></span>') + (i < r.stops.length - 1 ? '<a class="ea-btn" href="#/tour/' + r.id + '/' + (i + 1) + '">Next stop</a>' : '<a class="ea-btn" href="#/tour/' + r.id + '">Back to the route</a>') + '</div>' +
+    '<a class="ea-btn ghost" href="https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=' + st.ll.join(',') + '" target="_blank" rel="noopener">' + ic('go') + 'Walking directions</a></div><div style="height:24px"></div>';
+}
+function nextIdx(r){ var sn = seenOf(r.id); for (var i = 0; i < r.stops.length; i++) if (sn.indexOf(r.stops[i].id) < 0) return i; return -1; }
+function vWalk(r){
+  topBar({back: true, title: r.name});
+  walk.route = r;
+  setTimeout(startWalk, 0);
+  return '<div class="ea-go" id="ea-go">' + walkCard(r, null) + '</div><div class="ea-map" id="ea-wmap" style="height:calc(100dvh - 300px)"></div>' +
+    '<p class="ea-note" style="margin:10px 12px">Keep this screen open while you walk. When you get within about 60 feet of the next stop, its story opens. Stops you have seen turn green.</p>';
+}
+function walkCard(r, pos){
+  var i = nextIdx(r), sn = seenOf(r.id), pct = Math.round(sn.length / r.stops.length * 100);
+  if (i < 0) return '<b style="font-size:20px">You finished the ' + esc(r.name) + ' tour!</b><div class="ea-prog"><i style="width:100%"></i></div><a class="ea-btn" href="#/camera">' + ic('cam') + 'Share a photo</a>';
+  var st = r.stops[i], d = pos ? m2(pos, st.ll) : null;
+  return '<div class="nx"><span class="ea-num">' + (i + 1) + '</span><div style="flex:1"><small style="opacity:.8">Next stop</small><b>' + esc(st.t) + '</b><small style="opacity:.8">' + esc(st.addr.replace(', Shelton', '')) + (d != null ? ' · head ' + dirTxt(pos, st.ll) : ' · finding you…') + '</small></div><span class="dist">' + (d != null ? ftTxt(d) : '') + '</span></div>' +
+    '<div class="ea-prog"><i style="width:' + pct + '%"></i></div><div class="ea-two"><a class="ea-btn light" href="#/tour/' + r.id + '/' + i + '">Read about it</a><button class="ea-btn ghost" style="color:#fff" data-act="walkskip">Skip this stop</button></div>';
+}
+var wakeLock = null;
+function startWalk(){
+  var r = walk.route; if (!r) return;
+  var el = document.getElementById('ea-wmap'); if (!el) return;
+  leaflet().then(function(L){
+    if (walk.map) { try { walk.map.remove(); } catch (e) {} }
+    var mp = L.map(el, {zoomControl: true}); walk.map = mp;
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(mp);
+    L.polyline(r.stops.map(function(st){ return st.ll; }), {color: '#FF5115', weight: 4, dashArray: '6 8'}).addTo(mp);
+    walk.marks = r.stops.map(function(st, i){ return L.marker(st.ll, {icon: L.divIcon({className: '', html: '<div class="ea-mk"><i>' + (i + 1) + '</i></div>', iconSize: [30, 30], iconAnchor: [15, 30]})}).addTo(mp).on('click', function(){ location.hash = '#/tour/' + r.id + '/' + i; }); });
+    paintMarks(); mp.fitBounds(r.stops.map(function(st){ return st.ll; }), {padding: [30, 30]});
+  }).catch(function(){ el.innerHTML = '<div class="ea-empty">The map needs a connection. Arrival alerts still work.</div>'; });
+  if (navigator.geolocation && walk.id == null) walk.id = navigator.geolocation.watchPosition(onWalkPos, function(){ var g = document.getElementById('ea-go'); if (g) g.insertAdjacentHTML('beforeend', '<small>Location is off. Turn it on for this site to get arrival alerts, or tap the stops on the map.</small>'); }, {enableHighAccuracy: true, maximumAge: 5000, timeout: 20000});
+  try { if (navigator.wakeLock && !wakeLock) navigator.wakeLock.request('screen').then(function(w){ wakeLock = w; }).catch(function(){}); } catch (e) {}
+}
+function paintMarks(){
+  var r = walk.route, sn = seenOf(r.id), nx = nextIdx(r);
+  walk.marks.forEach(function(mk, i){ var d = mk.getElement && mk.getElement(); if (!d) return; var pin = d.querySelector('.ea-mk'); if (!pin) return;
+    pin.classList.toggle('done', sn.indexOf(r.stops[i].id) > -1); pin.classList.toggle('cur', i === nx); });
+}
+function onWalkPos(p){
+  var r = walk.route; if (!r) return;
+  var pos = [p.coords.latitude, p.coords.longitude]; here = pos;
+  if (walk.map && window.L) { if (!walk.me) walk.me = window.L.marker(pos, {icon: window.L.divIcon({className: '', html: '<div class="ea-me"></div>', iconSize: [18, 18], iconAnchor: [9, 9]})}).addTo(walk.map); else walk.me.setLatLng(pos); }
+  var i = nextIdx(r);
+  if (i > -1 && m2(pos, r.stops[i].ll) < 18 + Math.min(p.coords.accuracy || 0, 25)) {
+    walkAdvance(false);
+    if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+    toast('You\'re at stop ' + (i + 1) + ': ' + r.stops[i].t);
+    location.hash = '#/tour/' + r.id + '/' + i;
+    return;
+  }
+  var g = document.getElementById('ea-go'); if (g) g.innerHTML = walkCard(r, pos);
+}
+function walkAdvance(skip){
+  var r = walk.route; if (!r) return; var i = nextIdx(r); if (i < 0) return;
+  seen[r.id] = seenOf(r.id).concat([r.stops[i].id]); store(SEEN_KEY, seen);
+  paintMarks(); var g = document.getElementById('ea-go'); if (g) g.innerHTML = walkCard(r, here);
+  if (skip) toast('Skipped stop ' + (i + 1));
+}
+function stopWalk(){
+  if (walk.id != null && navigator.geolocation) navigator.geolocation.clearWatch(walk.id);
+  walk.id = null; walk.me = null;
+  if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
 }
 
 /* ---------- camera: frame a photo with the anchor + hashtags, then share ---------- */
