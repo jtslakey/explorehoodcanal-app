@@ -1,0 +1,45 @@
+name: Save tile photos
+
+# One-time copy of the Wild Side tile photos into this repository (tiles/),
+# so the app keeps them after the TrueOmni contract ends. Runs when this file
+# is added or changed, or by hand from the Actions tab.
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/save-tiles.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Download
+        run: |
+          mkdir -p tiles
+          B="https://omniexcdn.blob.core.windows.net/omnicms/1067"
+          get() { curl -fsSL "$B/$2" -o "tiles/$1" || echo "missing $2"; }
+          get festival-of-the-firs.jpg fof4.jpg
+          get events.jpg Listings/AC109.jpg
+          get tracing-the-fjord.png "August%202026/fallfjord26.png"
+          get shellfish-trail.jpg PWA/DSC_9368.JPG
+          get guides.png steamdonkyloop.png
+          get contact.png contactor2.png
+          get build-a-plan.jpg _DSA8509-8IN.jpg
+          get bingo.jpg Listings/AC14.jpg
+          get sunset.jpg canaloneal3.jpg
+          get passport.png boat2.png
+          get quiz.png biking.png
+          get tides.jpg PWA/SHELLFISH/beaches.jpg
+          get sighting.png JULY2024/eagle.png
+          ls -la tiles
+      - name: Commit
+        run: |
+          git config user.name "ehc-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add tiles
+          git diff --cached --quiet || git commit -m "Save tile photos"
+          git push
