@@ -42,5 +42,12 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+      - id: deploy1
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - name: Wait before retrying
+        if: steps.deploy1.outcome == 'failure'
+        run: sleep 45
       - id: deployment
+        if: steps.deploy1.outcome == 'failure'
         uses: actions/deploy-pages@v5
