@@ -603,7 +603,7 @@ function drawMap(el, items, opt){
     if (opt.line && pts.length > 1) L.polyline(pts, {color: '#FF5115', weight: 4, dashArray: '8 8'}).addTo(m);
     if (here && !opt.mini) L.circleMarker(here, {radius: 8, color: '#fff', weight: 3, fillColor: '#1a73e8', fillOpacity: 1}).addTo(m);
     if (pts.length === 1) m.setView(pts[0], opt.mini ? 12 : 13);
-    else if (pts.length) m.fitBounds(pts, {padding: [30, 30], maxZoom: 13});
+    else if (pts.length) m.fitBounds(pts, {padding: [30, 30], maxZoom: opt.maxZoom || 13});
     else m.setView([47.38, -123.0], 9);
     setTimeout(function(){ m.invalidateSize(); }, 60);
   }).catch(function(){ el.innerHTML = '<div class="ea-empty">The map needs a connection to load.</div>'; });
@@ -1053,7 +1053,7 @@ function vTour(id, n, sub){
   h += '<div class="ea-minimap" id="ea-tmap" style="height:260px;margin:12px"></div>';
   h += '<div class="ea-stops" style="gap:8px">' + r.stops.map(function(st, i){ var done = sn.indexOf(st.id) > -1;
     return '<a class="ea-stop' + (done ? ' seen' : '') + '" href="#/tour/' + r.id + '/' + i + '"><span class="ea-num">' + (i + 1) + '</span><span class="th">' + (st.img ? '<img loading="lazy" src="' + esc(asset(st.img)) + '" alt="">' : '') + '</span><span class="bd"><h3>' + esc(st.t) + '</h3><small>' + esc(st.addr.replace(', Shelton', '')) + (done ? ' · visited' : '') + '</small></span></a>'; }).join('') + '</div>';
-  setTimeout(function(){ var el = document.getElementById('ea-tmap'); if (el) drawMap(el, r.stops.map(function(st, i){ return {k: '', href: '#/tour/' + r.id + '/' + i, t: st.t, ll: st.ll, img: st.img ? asset(st.img) : '', town: st.addr}; }), {numbered: true, line: true}); }, 0);
+  setTimeout(function(){ var el = document.getElementById('ea-tmap'); if (el) drawMap(el, r.stops.map(function(st, i){ return {k: '', href: '#/tour/' + r.id + '/' + i, t: st.t, ll: st.ll, img: st.img ? asset(st.img) : '', town: st.addr}; }), {numbered: true, line: true, maxZoom: 17}); }, 0);
   return h;
 }
 function vTourStop(r, i){
@@ -1216,7 +1216,7 @@ function side(){
 
 /* ---------- start ---------- */
 if (ON_SITE) { document.documentElement.style.overflow = 'hidden'; }
-if ('serviceWorker' in navigator && !ON_SITE && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register('sw.js').catch(function(){});
+if ('serviceWorker' in navigator && !ON_SITE && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) { var hadCtl = !!navigator.serviceWorker.controller; navigator.serviceWorker.register('sw.js').catch(function(){}); navigator.serviceWorker.addEventListener('controllerchange', function(){ if (hadCtl && !window.__ehcReloaded) { window.__ehcReloaded = 1; location.reload(); } }); }
 render(); side(); loadData();
 })();
 </script>
