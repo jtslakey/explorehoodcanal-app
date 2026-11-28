@@ -458,7 +458,7 @@ function drawMap(el, items, opt){
     if (el._m) el._m.remove();
     var m = L.map(el, {zoomControl: !opt.mini, attributionControl: true, scrollWheelZoom: !opt.mini, dragging: !opt.mini || !L.Browser.mobile});
     el._m = m;
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {maxZoom: 18, attribution: '&copy; OpenStreetMap &copy; CARTO'}).addTo(m);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(m);
     var pts = [];
     items.forEach(function(it, i){
       if (!it.ll) return; pts.push(it.ll);
