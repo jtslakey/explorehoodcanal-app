@@ -178,7 +178,7 @@
 /* toast + sheet */
 .ea-toast{position:absolute;left:50%;bottom:84px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#0b2328;color:#fff;padding:10px 16px;border-radius:22px;font-weight:600;font-size:15px;transition:.25s;z-index:20;max-width:90%;text-align:center}
 .ea-toast.on{opacity:1;transform:translate(-50%,0)}
-.ea-sheet{position:absolute;inset:0;z-index:30;background:rgba(5,20,23,.55);display:flex;align-items:flex-end}
+.ea-sheet{position:absolute;inset:0;z-index:1200;background:rgba(5,20,23,.55);display:flex;align-items:flex-end}
 .ea-sheet>div{width:100%;background:#fff;border-radius:20px 20px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));display:grid;gap:12px}
 .ea-sheet h3{font:800 26px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--t2)}
 .ea-sheet ol{margin:0;padding-left:20px;display:grid;gap:6px;font-size:16px}
@@ -432,6 +432,9 @@ function ic(n){ return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' 
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function lc(a){ return (a || []).map(function(x){ return String(x).toLowerCase(); }); }
 function abs(u){ return !u ? '' : /^https?:/.test(u) ? u : S.site + u; }
+/* Squarespace focal point (set in the post's image editor) -> where the crop centers */
+function fpOf(f){ return f && (Math.abs(f.x - 0.5) > 0.01 || Math.abs(f.y - 0.5) > 0.01) ? [+(+f.x).toFixed(3), +(+f.y).toFixed(3)] : null; }
+function fpos(it){ return it && it.fp ? ' style="object-position:' + Math.round(it.fp[0] * 100) + '% ' + Math.round(it.fp[1] * 100) + '%"' : ''; }
 function img(u, w){ if (!u) return ''; return /squarespace-cdn\.com/.test(u) ? u.split('?')[0] + '?format=' + (w || 750) + 'w' : u; }
 function strip(h){ var d = document.createElement('div'); d.innerHTML = String(h || ''); return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
 function store(k, v){ try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
@@ -454,7 +457,7 @@ function townOf(cats, addr, title){
   return '';
 }
 function enrich(r, src){
-  var it = {k: r.u, src: src, t: r.t, u: r.u, img: r.img, cat: r.cat || [], tag: r.tag || [], addr: r.addr || '', ex: r.ex || '', d: r.d || null};
+  var it = {k: r.u, src: src, t: r.t, u: r.u, img: r.img, fp: r.fp || null, cat: r.cat || [], tag: r.tag || [], addr: r.addr || '', ex: r.ex || '', d: r.d || null};
   it.catL = lc(it.cat); it.tagL = lc(it.tag);
   it.town = townOf(it.cat, it.addr, it.t);
   if (goodPin(r.lat, r.lng)) { it.ll = [r.lat, r.lng]; }
@@ -466,7 +469,7 @@ function enrich(r, src){
 function rowFromSqs(i){
   var loc = i.location || {}, la = loc.markerLat || loc.mapLat, lo = loc.markerLng || loc.mapLng;
   return {t: strip(i.title), u: i.fullUrl, img: i.assetUrl, cat: i.categories || [], tag: i.tags || [], lat: la, lng: lo,
-          addr: [loc.addressLine1, loc.addressLine2].filter(Boolean).join(' '), ex: (strip(i.excerpt) || strip(i.body).slice(0, 400)).slice(0, 260), d: i.publishOn || null};
+          addr: [loc.addressLine1, loc.addressLine2].filter(Boolean).join(' '), ex: (strip(i.excerpt) || strip(i.body).slice(0, 400)).slice(0, 260), d: i.publishOn || null, fp: fpOf(i.mediaFocalPoint)};
 }
 function evFromFeed(e){
   var loc = e.location || {}, it = {k: 'ev:' + e.id, src: 'events', t: strip(e.title), u: e.fullUrl, img: e.assetUrl, start: e.startDate, end: e.endDate || e.startDate,
@@ -569,7 +572,7 @@ function trip(){ return T.list.filter(function(x){ return x.id === T.active; })[
 var plan = trip().items;
 function useTrip(id){ T.active = id; plan = trip().items; store(TRIPS_KEY, T); badge(); }
 function newTrip(name, items){ var id = 't' + Date.now().toString(36); T.list.push({id: id, name: name || ('Trip ' + (T.list.length + 1)), items: items || []}); useTrip(id); return id; }
-function snap(it){ return {k: it.k, t: it.t, u: it.u, img: it.img, ll: it.ll || null, town: it.town, label: it.label, start: it.start || null, src: it.src}; }
+function snap(it){ return {k: it.k, t: it.t, u: it.u, img: it.img, fp: it.fp || null, ll: it.ll || null, town: it.town, label: it.label, start: it.start || null, src: it.src}; }
 function inPlan(k){ return plan.some(function(p){ return p.k === k; }); }
 function savePlan(){ trip().items = plan; store(TRIPS_KEY, T); badge(); }
 function togglePlan(k){
@@ -620,6 +623,7 @@ function linkAttrs(u, title, ext){
   return 'href="' + esc(h) + '"' + (/^https?:/.test(h) ? ' target="_blank" rel="noopener"' : '');
 }
 function shareThing(title, url, text){
+  if (KIOSK) return qrSheet('Take it with you', url, 'Scan with your phone camera to open ' + title + ' on your phone.');
   if (navigator.share) { navigator.share({title: title, text: text || title, url: url}).catch(function(){}); return; }
   sheet('<h3>Share</h3><p>' + esc(title) + '</p><input readonly value="' + esc(url) + '" onfocus="this.select()"><button class="ea-btn" data-act="copy">Copy link</button><button class="ea-btn ghost" data-act="close">Done</button>');
 }
@@ -716,7 +720,7 @@ function vHome(){
   if (wk.length < 4) wk = EVENTS.slice(0, 8);
   var used = {}; feat.forEach(function(f){ used[f.img] = 1; });
   var h = '<section class="ea-hero" aria-label="Featured stories"><div class="ea-track" id="ea-track">' + feat.map(function(s, i){
-      return '<a class="ea-slide" href="' + esc(go(s.u, s.t)) + '"><img ' + (i ? 'loading="lazy" ' : '') + 'src="' + esc(img(s.img, 1000)) + '" alt=""><span class="ea-kick">' + esc(s.cat[0] || 'Story') + '</span><span class="ea-pin">' + ic('pin') + esc(s.t) + '</span></a>'; }).join('') +
+      return '<a class="ea-slide" href="' + esc(go(s.u, s.t)) + '"><img ' + (i ? 'loading="lazy" ' : '') + 'src="' + esc(img(s.img, 1000)) + '"' + fpos(s) + ' alt=""><span class="ea-kick">' + esc(s.cat[0] || 'Story') + '</span><span class="ea-pin">' + ic('pin') + esc(s.t) + '</span></a>'; }).join('') +
     '</div><div class="ea-dots">' + feat.map(function(s, i){ return '<button data-act="slide" data-i="' + i + '" class="' + (i ? '' : 'on') + '" aria-label="Story ' + (i + 1) + '"></button>'; }).join('') + '</div></section>';
   h += tileTabs();
   h += '<div class="ea-h"><h2>This week</h2><a href="#/events">All events</a></div><div class="ea-strip">' + (wk.length ? wk.map(evCard).join('') : '<p class="ea-intro">No events posted yet this week.</p>') + '</div>';
@@ -730,6 +734,7 @@ function vHome(){
   return h;
 }
 function installCard(){
+  if (KIOSK) return '';
   var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   var sw = 'serviceWorker' in navigator && !ON_SITE;
   if (standalone && sw) return '<div class="ea-card2"><h3>Take it off the grid</h3><p>Cell service comes and goes along the canal. Save every listing, story and photo to this phone so the guide works without a signal.</p><button class="ea-btn" data-act="offline">' + ic('dl') + '<span id="ea-off">Save the guide for offline</span></button></div>';
@@ -748,7 +753,7 @@ function vSection(id){
 function card(it){
   var d = dist(it), meta = [it.town, d != null ? miTxt(d) + ' away' : ''].filter(Boolean).join(' · ');
   var href = it.src === 'stories' ? esc(go(it.u, it.t)) : '#/i/' + encodeURIComponent(it.k);
-  return '<article class="ea-item"><a class="m" href="' + href + '">' + (it.img ? '<img loading="lazy" src="' + esc(img(it.img, 750)) + '" alt="">' : '') +
+  return '<article class="ea-item"><a class="m" href="' + href + '">' + (it.img ? '<img loading="lazy" src="' + esc(img(it.img, 750)) + '"' + fpos(it) + ' alt="">' : '') +
     '<div class="tx"><small>' + esc(it.label || '') + '</small><h3>' + esc(it.t) + '</h3><small>' + esc(meta) + '</small></div></a>' + heartBtn(it.k) + '</article>';
 }
 function row(it, sub){
@@ -808,7 +813,7 @@ function vItem(k){
   if (!it) return READY ? '<div class="ea-empty"><h3>Not found</h3>This listing may have been removed.</div>' : vLoading();
   var on = inPlan(it.k), q = it.ll && !it.approx ? it.ll[0] + ',' + it.ll[1] : encodeURIComponent(it.t + ' ' + (it.addr || it.town || '') + ' WA');
   var seenC = {}, cats = (it.cat || []).filter(function(c){ return !S.towns[c] && !/^(East|West|South|North)$/.test(c); }).concat((it.tag || []).slice(0, 6)).filter(function(c){ var k = c.toLowerCase(); if (seenC[k]) return false; seenC[k] = 1; return true; });
-  var h = '<div class="ea-dimg">' + (it.img ? '<img src="' + esc(img(it.img, 1000)) + '" alt="">' : '') + '</div><div class="ea-dbody">' +
+  var h = '<div class="ea-dimg">' + (it.img ? '<img src="' + esc(img(it.img, 1000)) + '"' + fpos(it) + ' alt="">' : '') + '</div><div class="ea-dbody">' +
     (cats.length ? '<div class="cats">' + cats.slice(0, 8).map(function(c){ return '<span class="ea-tag">' + esc(c) + '</span>'; }).join('') + '</div>' : '') +
     '<h1>' + esc(it.t) + '</h1><div class="ea-meta">' +
     (it.start ? '<div>' + ic('clock') + '<span>' + esc(fmtDay(it.start)) + ' · ' + esc(fmtTime(it.start)) + (it.end && it.end !== it.start ? ' to ' + esc(fmtTime(it.end)) : '') + '</span></div>' : '') +
@@ -924,7 +929,7 @@ function render(dataChanged){
   else if (p[0] === 'web') html = vWeb(decodeURIComponent(p[1] || ''), decodeURIComponent(p[2] || ''));
   else if (p[0] === 'more') html = vMore();
   else if (p[0] === 'weather') html = vWeather();
-  else if (p[0] === 'camera') html = vCamera();
+  else if (p[0] === 'camera') html = KIOSK ? kioskCam() : vCamera();
   else if (p[0] === 'tours') html = vTours();
   else if (p[0] === 'trips') html = vTripList();
   else if (p[0] === 'trip') html = vTrip(decodeURIComponent(p[1] || ''));
@@ -935,7 +940,7 @@ function render(dataChanged){
   if (!p.length) html = wxStrip() + html;
   V.innerHTML = html; navBar(h); badge();
   if (p[0] === 'weather') loadWx();
-  if (p[0] === 'camera') camInit();
+  if (p[0] === 'camera' && !KIOSK) camInit();
   if (p[0] !== 'tour' || p[2] !== 'go') stopWalk();
   V.scrollTop = keep;
   if (!p.length) heroDots();
@@ -1010,6 +1015,7 @@ window.addEventListener('hashchange', function(){ render(); });
 function sheet(html){ var d = document.createElement('div'); d.className = 'ea-sheet'; d.innerHTML = '<div>' + html + '</div>'; d.addEventListener('click', function(e){ if (e.target === d) d.remove(); }); root.querySelector('.ea-phone').appendChild(d); }
 function sharePlan(){
   var link = shareLink(plan, trip().name), text = trip().name + ': ' + plan.map(function(p){ return p.t; }).join(' → ');
+  if (KIOSK) return qrSheet('Take this trip with you', link, 'Scan with your phone camera. Your stops open on your phone, ready to save.');
   if (navigator.share) { navigator.share({title: trip().name, text: text, url: link}).catch(function(){}); return; }
   sheet('<h3>Share this trip</h3><p>Anyone with this link can see your stops and save them to their own phone.</p><input readonly value="' + esc(link) + '" onfocus="this.select()"><button class="ea-btn" data-act="copy">Copy link</button><button class="ea-btn ghost" data-act="close">Done</button>');
 }
@@ -1033,7 +1039,7 @@ function tileTabs(){
 function vWeb(url, title){
   var host = ''; try { host = new URL(url).hostname.replace(/^www\./, ''); } catch (e) {}
   topBar({back: true, title: title || host, ext: url});
-  return '<iframe class="ea-frame" src="' + esc(url) + '" title="' + esc(title || host) + '" allow="geolocation; camera; clipboard-write; fullscreen"></iframe>' +
+  return '<iframe class="ea-frame" src="' + esc(url) + '" title="' + esc(title || host) + '" allow="geolocation; camera; clipboard-write; fullscreen"' + (KIOSK ? ' sandbox="allow-scripts allow-same-origin allow-forms allow-modals"' : '') + '></iframe>' +
     '<div class="ea-webbar"><span>Page not showing?</span><a href="' + esc(url) + '" target="_blank" rel="noopener">Open in browser</a></div>';
 }
 
@@ -1297,6 +1303,44 @@ function side(){
   var url = ON_SITE ? location.href.split('#')[0] : S.appUrl;
   el.innerHTML = '<div class="box"><h3>Get it on your phone</h3><p>Scan with your phone camera, then add it to your home screen. No app store, no login.</p><div class="ea-qr" id="ea-qr"></div><button class="ea-btn" data-act="install">How do I install it?</button></div>';
   (function tryQR(n){ if (window.QRCode) new window.QRCode(document.getElementById('ea-qr'), {text: url, width: 176, height: 176, colorDark: '#0C4B52'}); else if (n < 40) setTimeout(function(){ tryQR(n + 1); }, 150); })(0);
+}
+
+/* ---------- kiosk mode for front-desk iPads ----------
+   Open the app once with ?kiosk to turn it on (?kiosk=0 turns it off). Links that would leave the app
+   (Drive it, directions, outside sites, Share) show a QR code instead, so visitors take them on their own phone.
+   After a couple of minutes untouched, the app clears that visitor's trips and goes back to Home. */
+var KIOSK = (function(){ var m = /[?&]kiosk(?:=([^&#]*))?/.exec(location.search); if (m) { var on = m[1] !== '0' && m[1] !== 'off'; store('ehcKiosk', on ? 1 : 0); return on; } return !!store('ehcKiosk'); })();
+var KIOSK_IDLE = +((/[?&]idle=(\d+)/.exec(location.search) || [])[1] || 120); /* seconds; ?idle=30 to test */
+function qrSheet(title, url, note){
+  sheet('<h3>' + esc(title) + '</h3><p style="color:var(--mut)">' + esc(note || 'Point your phone camera here to take it with you.') + '</p><div id="ea-kqr" style="justify-self:center;background:#fff;padding:10px;border-radius:12px"></div><button class="ea-btn" data-act="close">Done</button>');
+  (function tryQR(n){ var el = document.getElementById('ea-kqr'); if (!el) return; if (window.QRCode) new window.QRCode(el, {text: url, width: 240, height: 240, colorDark: '#0C4B52', correctLevel: window.QRCode.CorrectLevel.L}); else if (n < 40) setTimeout(function(){ tryQR(n + 1); }, 150); })(0);
+}
+function kioskCam(){
+  topBar({back: true, title: 'Share a photo'});
+  setTimeout(function(){ var el = document.getElementById('ea-kcam'); if (el && window.QRCode) new window.QRCode(el, {text: appBase() + '#/camera', width: 220, height: 220, colorDark: '#0C4B52', correctLevel: window.QRCode.CorrectLevel.L}); }, 50);
+  return '<div class="ea-empty" style="padding-top:36px"><h3>Snap it on your phone</h3><p style="margin-bottom:18px">Scan this with your phone camera to open the Explore Hood Canal camera, add our anchor and hashtags, and share your photo.</p><div id="ea-kcam" style="display:inline-block;background:#fff;padding:10px;border-radius:12px"></div></div>';
+}
+function kioskReset(){
+  stopWalk();
+  Array.prototype.forEach.call(root.querySelectorAll('.ea-sheet'), function(x){ x.remove(); });
+  T = {active: 't1', list: [{id: 't1', name: 'My Trip', items: []}]}; plan = trip().items; store(TRIPS_KEY, T); badge();
+  seen = {}; store(SEEN_KEY, seen);
+  ui = {town: '', mode: 'list', when: 'all', q: ''}; here = null; scrollMem = {};
+  if (location.hash && location.hash !== '#/' && location.hash !== '#') location.hash = '#/'; else { render(); V.scrollTop = 0; }
+}
+if (KIOSK) {
+  root.addEventListener('click', function(e){
+    var a = e.target.closest('a'); if (!a) return;
+    var h = a.getAttribute('href') || '';
+    if (a.target !== '_blank' && !/^https?:/.test(h)) return;
+    e.preventDefault(); e.stopPropagation();
+    var maps = /google\.[a-z.]+\/maps|maps\.apple|maps\.google/.test(h);
+    qrSheet(maps ? 'Take the directions with you' : 'Open it on your phone', h, maps ? 'Scan with your phone camera and the route opens in your own maps app.' : 'Scan with your phone camera to open this page on your phone.');
+  }, true);
+  var idleT;
+  var poke = function(){ clearTimeout(idleT); idleT = setTimeout(kioskReset, KIOSK_IDLE * 1000); };
+  ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function(ev){ document.addEventListener(ev, poke, {passive: true, capture: true}); });
+  poke();
 }
 
 /* ---------- start ---------- */
