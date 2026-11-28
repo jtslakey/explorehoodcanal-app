@@ -1,6 +1,6 @@
 /* Explore Hood Canal app — offline support.
    Bump VERSION whenever index.html changes so phones pick up the new app. */
-var VERSION = 'ehc-2026-11-28c';
+var VERSION = 'ehc-2026-11-28d';
 var SHELL = VERSION + '-shell', DATA = 'ehc-data', MEDIA = 'ehc-media', TILES = 'ehc-tiles';
 var SHELL_FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
@@ -52,7 +52,7 @@ function networkFirst(req, name) {
 function staleWhileRevalidate(req) {
   return caches.open(SHELL).then(function (c) {
     return c.match(req, {ignoreSearch: true}).then(function (hit) {
-      var net = fetch(req).then(function (res) { if (res && res.ok) c.put(req, res.clone()); return res; }).catch(function () { return hit; });
+      var net = fetch(req.url, {cache: 'no-cache', credentials: 'same-origin'}).then(function (res) { if (res && res.ok) c.put(req, res.clone()); return res; }).catch(function () { return hit; });
       return hit || net;
     });
   });
