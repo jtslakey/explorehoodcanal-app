@@ -5,7 +5,7 @@
 "id": "downtown",
 "name": "Downtown Shelton",
 "blurb": "Storefronts, banks and civic buildings from Shelton's logging-boom years, starting at the Historical Society museum on Railroad Avenue.",
-"meters": 2011,
+"meters": 1272,
 "stops": [
 {
 "id": 43902,
@@ -18,18 +18,6 @@
 "img": "tour/43902.jpg",
 "src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Itinerary/DSC_5623-2.jpg",
 "desc": "The Old Town Hall and Library is a Georgian Revival building constructed in 1914 in memory of Sol G. Simpson, founder of the Simpson Timber Company, and given to the community by Sol's widow Mary 'Tollie' Simpson. The building is listed on both the local Shelton historic register and the National Register of Historic Places, and today houses the Mason County Historical Society Museum. As the oldest existing civic structure in Shelton, it symbolizes the arrival of culture and institutional life in what was then a young logging town. It is included on the Mason County Historical Society's downtown walking tour."
-},
-{
-"id": 43916,
-"t": "Memorial Hall",
-"addr": "206 West Franklin Street, Shelton",
-"ll": [
-47.214458,
--123.107346
-],
-"img": "tour/43916.jpg",
-"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Itinerary/DSC_5646.jpg",
-"desc": "Memorial Hall is a Commercial Vernacular style building designed by Olympia architect Joseph Wohleb and constructed in 1924 as a memorial to the veterans of World War I. A large Portugal laurel (Prunus lusitanica) grows near the southeast corner of the building on Pine Street. As one of Wohleb's earlier Shelton commissions, the building reflects the post-war wave of veterans' memorial construction across small American towns and is included on the Mason County Historical Society's downtown walking tour."
 },
 {
 "id": 43904,
@@ -114,6 +102,18 @@
 "img": "tour/43926.jpg",
 "src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Itinerary/DSC_5658.jpg",
 "desc": "The Green Diamond Company Building is a Modified Georgian style structure constructed in 1949 as the new headquarters of the Simpson Logging Company. The building still houses the resources division of Simpson, now known as Green Diamond Resource Company, which manages the company's forest landholdings. Mature London plane trees line the front (Third Street) side of the building, and the dignified Georgian massing reflects the company's mid-century stature as one of the largest forest products operations in the Pacific Northwest. It is included on the Mason County Historical Society's downtown walking tour."
+},
+{
+"id": 43925,
+"t": "St. David's Episcopal Church",
+"addr": "324 West Cedar Street, Shelton",
+"ll": [
+47.214952,
+-123.102776
+],
+"img": "tour/43925.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Itinerary/DSC_5656.jpg",
+"desc": "One-story \"T\" shaped church built in 1948 using rustic \"clinker\" brick.  William G. Reed, third son of Mark and Irene Reed, made a significant donation towards its construction in memory of his three young nephews who had died along with their parents in a house fire in Seattle in 1942.  It has the character of an English country church, with a Tudor Revival architectural style.  The east end of the building was added in 1960.  Copper beech (Faqus sylvatica purpurea) next to the building in the corner at the interior end of the parking lot.  In 1923, when this tree was a seedling, William Cowling brought it in a suitcase from Cornwall England and planted it in the yard of his new home in Shelton.  Young cedar of Lebanon (Cedrus libani) in corner near 4th and Cedar.  Young deciduous dawn redwood (Metasequoia glyptostroboides) near the alley on 4th.  (Dawn redwoods were considered extinct until they were rediscovered in China in 1945.)  Large Eastern white oak  (Platanus x acerifolia) at the Third Street end of the parking lot."
 },
 {
 "id": 43924,
@@ -212,6 +212,18 @@
 "desc": "This building was originally constructed in 1925 as the Mount Moriah Masonic Temple, designed by Shelton builder Waldo G. Rex. Masonic temples of this era typically combined ceremonial meeting space on the upper floors with rentable retail or office space at street level, and the building is one of the more substantial early-twentieth-century institutional structures in downtown Shelton. It is included on the Mason County Historical Society's downtown walking tour."
 },
 {
+"id": 43916,
+"t": "Memorial Hall",
+"addr": "206 West Franklin Street, Shelton",
+"ll": [
+47.214036,
+-123.101535
+],
+"img": "tour/43916.jpg",
+"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Itinerary/DSC_5646.jpg",
+"desc": "Memorial Hall is a Commercial Vernacular style building designed by Olympia architect Joseph Wohleb and constructed in 1924 as a memorial to the veterans of World War I. A large Portugal laurel (Prunus lusitanica) grows near the southeast corner of the building on Pine Street. As one of Wohleb's earlier Shelton commissions, the building reflects the post-war wave of veterans' memorial construction across small American towns and is included on the Mason County Historical Society's downtown walking tour."
+},
+{
 "id": 43915,
 "t": "Old Shelton City Hall",
 "addr": "122 West Franklin Street, Shelton",
@@ -282,18 +294,6 @@
 "img": "tour/43911.jpg",
 "src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Itinerary/DSC_5642.jpg",
 "desc": "The Old Shelton Hotel was built to replace the Hotel Webb, which burned to the ground in September 1907 in a fire that took eleven lives — one of the worst tragedies in Shelton's history. The new hotel was constructed of tile block as a deliberate fireproofing measure and was completed remarkably quickly, opening in December 1907 just three months after the Hotel Webb fire. Together with the Lumbermen's Mercantile Building at 221 West Railroad, the Old Shelton Hotel served as one of the fire blocks that helped contain subsequent downtown fires. It remains a tangible reminder of the dangers of fire in the wood-built towns of the early Pacific Northwest and is included on the Mason County Historical Society's downtown walking tour."
-},
-{
-"id": 43925,
-"t": "St. David's Episcopal Church",
-"addr": "324 West Cedar Street, Shelton",
-"ll": [
-47.21,
--123.1
-],
-"img": "tour/43925.jpg",
-"src": "https://omniexcdn.blob.core.windows.net/omnicms/1067/Itinerary/DSC_5656.jpg",
-"desc": "One-story \"T\" shaped church built in 1948 using rustic \"clinker\" brick.  William G. Reed, third son of Mark and Irene Reed, made a significant donation towards its construction in memory of his three young nephews who had died along with their parents in a house fire in Seattle in 1942.  It has the character of an English country church, with a Tudor Revival architectural style.  The east end of the building was added in 1960.  Copper beech (Faqus sylvatica purpurea) next to the building in the corner at the interior end of the parking lot.  In 1923, when this tree was a seedling, William Cowling brought it in a suitcase from Cornwall England and planted it in the yard of his new home in Shelton.  Young cedar of Lebanon (Cedrus libani) in corner near 4th and Cedar.  Young deciduous dawn redwood (Metasequoia glyptostroboides) near the alley on 4th.  (Dawn redwoods were considered extinct until they were rediscovered in China in 1945.)  Large Eastern white oak  (Platanus x acerifolia) at the Third Street end of the parking lot."
 }
 ]
 },
