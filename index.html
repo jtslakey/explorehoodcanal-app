@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Explore Hood Canal</title>
+<meta name="theme-color" content="#FF5115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hood Canal">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body style="margin:0">
+<!-- ═════════════ EXPLORE HOOD CANAL APP ═════════════
+     Everything below (from here to the end of the file) is the whole app.
+     It runs two ways:
+       1. On its own at app.explorehoodcanal.com (installable, works offline)
+       2. Pasted into a Squarespace Code Block on explorehoodcanal.com/app
+     Edit the SETTINGS block near the top of the script to change sections,
+     tiles, towns and featured stories. -->
+<div id="ehc-app"><div class="ea-phone"><header class="ea-top" id="ea-top"></header><main class="ea-view" id="ea-view"></main><nav class="ea-nav" id="ea-nav"></nav><div class="ea-toast" id="ea-toast" role="status"></div></div><aside class="ea-side" id="ea-side"></aside></div>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a field guide you keep in the glovebox; confident, outdoorsy, local
+   IDEA: trailhead signage + a fold-out map; big photo bands with stencil-tall words
+   PICTURE: full-bleed photos from the site's own listings and stories
+   COLOUR/TYPE: EHC orange #FF5115, deep canal teal #0C4B52, sand ground; Barlow Condensed 800 + Barlow
+   LAYOUT: one phone-width column; on desktop a framed phone with an install panel beside it */
+#ehc-app{--o:#FF5115;--o2:#C9431A;--t:#13707A;--t2:#0C4B52;--ink:#16232A;--mut:#5B6A70;--bg:#F4F0EA;--card:#fff;--line:#E3DCD1;
+ position:fixed;inset:0;z-index:2147483000;display:flex;justify-content:center;align-items:flex-start;gap:48px;
+ background:radial-gradient(1200px 700px at 30% 0%,#17464e,#0b2328 70%);color:var(--ink);
+ font:16px/1.45 Barlow,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;text-align:left}
+#ehc-app *{box-sizing:border-box;min-width:0}
+#ehc-app a{color:inherit;text-decoration:none}
+#ehc-app img{display:block;max-width:none}
+:where(#ehc-app) button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;text-transform:none;letter-spacing:0;box-shadow:none}
+#ehc-app h1,#ehc-app h2,#ehc-app h3,#ehc-app p{margin:0;letter-spacing:0;text-transform:none}
+#ehc-app svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#ehc-app :focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+#ehc-app h1,#ehc-app h2,#ehc-app h3,#ehc-app p,#ehc-app small,#ehc-app span{font-family:inherit}#ehc-app h3{font-family:Barlow,system-ui,sans-serif}
+#ehc-app .ea-h h2,#ehc-app .ea-dbody h1,#ehc-app .ea-empty h3,#ehc-app .ea-card2 h3,#ehc-app .ea-sheet h3,#ehc-app .ea-side h3{font-family:'Barlow Condensed',sans-serif}
+.ea-phone{position:relative;width:100%;max-width:480px;height:100%;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+@media(min-width:760px){.ea-phone{height:calc(100% - 48px);margin-top:24px;border-radius:30px;box-shadow:0 30px 90px rgba(0,0,0,.5);border:8px solid #071a1e}}
+.ea-top{flex:none;display:flex;align-items:center;gap:4px;min-height:56px;padding:env(safe-area-inset-top) 6px 0;background:var(--o);color:#fff;position:relative;z-index:5}
+.ea-top .ea-ib{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;position:relative}
+.ea-top .ea-ib:active{background:rgba(0,0,0,.12)}
+.ea-logo{display:flex;align-items:center;gap:7px;padding-left:8px;font:800 19px/0.9 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.ea-logo svg{width:26px;height:30px;stroke-width:2.2}
+.ea-ttl{flex:1;text-align:center;font:800 21px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ea-sp{flex:1}
+.ea-badge{position:absolute;top:5px;right:3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#fff;color:var(--o2);font:700 11px/18px Barlow,sans-serif;text-align:center}
+.ea-view{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:relative}
+.ea-nav{flex:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--t2);padding-bottom:env(safe-area-inset-bottom)}
+.ea-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 8px;color:#9fcbd0;font-size:11.5px;font-weight:600;position:relative}
+.ea-nav a.on{color:#fff}.ea-nav a.on::before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--o)}
+.ea-nav .ea-badge{top:3px;right:calc(50% - 22px);background:var(--o);color:#fff}
+/* home */
+.ea-hero{position:relative;background:#0b2328}
+.ea-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.ea-track::-webkit-scrollbar{display:none}
+.ea-slide{flex:0 0 100%;scroll-snap-align:start;position:relative;aspect-ratio:4/3.3;overflow:hidden}
+.ea-slide img{width:100%;height:100%;object-fit:cover}
+.ea-slide::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.55))}
+.ea-pin{position:absolute;left:0;bottom:30px;z-index:2;max-width:88%;display:flex;align-items:center;gap:8px;padding:9px 16px 9px 12px;background:var(--o);color:#fff;font-weight:700;font-size:17px;line-height:1.2;border-radius:0 6px 6px 0}
+.ea-pin svg.i{width:19px;height:19px}
+.ea-kick{position:absolute;left:14px;top:12px;z-index:2;color:#fff;font:600 13px Barlow,sans-serif;background:rgba(0,0,0,.35);padding:3px 9px;border-radius:12px}
+.ea-dots{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:7px;z-index:3}
+.ea-dots button{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.55)}.ea-dots button.on{background:var(--o);width:22px;border-radius:4px}
+.ea-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:22px 16px 10px}
+.ea-h h2{font:800 25px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.02em;color:var(--t2)}
+.ea-h a{font-weight:700;color:var(--o2);font-size:15px;white-space:nowrap}
+.ea-strip{display:flex;gap:12px;overflow-x:auto;padding:0 16px 6px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.ea-strip::-webkit-scrollbar{display:none}
+.ea-ev{flex:0 0 72%;max-width:300px;scroll-snap-align:start;background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 6px 16px rgba(22,35,42,.07);position:relative}
+.ea-ev .ea-ph{aspect-ratio:16/10;background:#d9d2c6;overflow:hidden}
+.ea-ev img{width:100%;height:100%;object-fit:cover}
+.ea-ev div.b{padding:10px 12px 12px}
+.ea-date{display:inline-block;font:800 14px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--o2)}
+.ea-ev h3{font-size:16.5px;font-weight:700;line-height:1.2;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ea-ev small{display:block;color:var(--mut);font-size:13.5px;margin-top:3px}
+.ea-bands{display:grid;gap:3px;margin-top:22px}
+.ea-band{position:relative;display:block;height:122px;overflow:hidden;background:var(--t2)}
+.ea-band img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.ea-band:active img{transform:scale(1.04)}
+.ea-band::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,30,34,.62),rgba(8,30,34,.05) 70%)}
+.ea-band.r::after{background:linear-gradient(270deg,rgba(8,30,34,.62),rgba(8,30,34,.05) 70%)}
+.ea-band span{position:absolute;z-index:2;left:18px;bottom:14px;color:#fff;font:800 46px/.82 'Barlow Condensed',sans-serif;text-transform:uppercase;text-shadow:0 2px 14px rgba(0,0,0,.35)}
+.ea-band span b{display:block;font-weight:800;font-size:.62em;letter-spacing:.06em}
+.ea-band.r span{left:auto;right:18px;text-align:right}
+.ea-band small{position:absolute;z-index:2;top:12px;left:18px;color:#fff;font-weight:600;font-size:13px;opacity:.9}.ea-band.r small{left:auto;right:18px}
+.ea-chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px}
+.ea-chips.x{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.ea-chips.x::-webkit-scrollbar{display:none}
+.ea-chip{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px;border-radius:19px;background:var(--card);border:1.5px solid var(--line);font-weight:600;font-size:15px;white-space:nowrap}
+.ea-chip.on{background:var(--t2);border-color:var(--t2);color:#fff}
+.ea-chip svg.i{width:17px;height:17px}
+.ea-card2{margin:22px 16px 0;padding:18px;border-radius:16px;background:var(--t2);color:#fff;display:grid;gap:10px}
+.ea-card2 h3{font:800 24px/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.ea-card2 p{color:#cfe6e8;font-size:15px}
+.ea-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;background:var(--o);color:#fff;font-weight:700;font-size:16px}
+#ehc-app .ea-btn{color:#fff}
+.ea-btn.ghost{background:transparent;border:2px solid currentColor}#ehc-app .ea-btn.ghost{color:var(--t2)}
+.ea-btn.light{background:#fff}#ehc-app .ea-btn.light{color:var(--t2)}
+.ea-btn:disabled{opacity:.55}
+.ea-foot{padding:28px 16px 34px;color:var(--mut);font-size:13.5px;text-align:center}
+/* section grid */
+.ea-intro{padding:16px 16px 4px;color:var(--mut);font-size:15.5px}
+.ea-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px}
+.ea-tile{position:relative;aspect-ratio:1/1.08;border-radius:12px;overflow:hidden;background:var(--t2)}
+.ea-tile img{width:100%;height:100%;object-fit:cover}
+.ea-tile::after{content:"";position:absolute;inset:0;background:rgba(7,26,30,.42)}
+.ea-tile span{position:absolute;z-index:2;inset:0;display:grid;place-items:center;padding:10px;text-align:center;color:#fff;font:800 23px/.95 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.03em;text-shadow:0 2px 10px rgba(0,0,0,.4)}
+.ea-tile small{position:absolute;z-index:2;bottom:9px;left:0;right:0;text-align:center;color:#fff;font-size:12.5px;font-weight:600;opacity:.92}
+.ea-tile.wide{grid-column:1/-1;aspect-ratio:2.3/1}
+/* lists */
+.ea-bar{position:sticky;top:0;z-index:4;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line)}
+.ea-seg{display:grid;grid-template-columns:1fr 1fr;margin:0 16px 10px;background:#fff;border:1.5px solid var(--o);border-radius:10px;overflow:hidden}
+.ea-seg button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;font-weight:700;color:var(--o2)}
+.ea-seg button.on{background:var(--o);color:#fff}
+.ea-list{display:grid;gap:12px;padding:14px 12px 24px}
+.ea-item{position:relative;border-radius:14px;overflow:hidden;background:var(--t2);box-shadow:0 6px 18px rgba(22,35,42,.12)}
+.ea-item a.m{display:block;position:relative;aspect-ratio:16/9.5}
+.ea-item img{width:100%;height:100%;object-fit:cover}
+.ea-item a.m::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 38%,rgba(0,0,0,.72))}
+.ea-item .tx{position:absolute;z-index:2;left:14px;right:60px;bottom:12px;color:#fff}
+.ea-item .tx small{display:block;font-size:13px;font-weight:600;opacity:.92}
+.ea-item .tx h3{font-size:20px;font-weight:700;line-height:1.15;margin:2px 0}
+.ea-heart{position:absolute;z-index:3;top:10px;right:10px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.92);color:#c5283d;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.ea-heart.on{background:#c5283d;color:#fff}.ea-heart.on svg.i{fill:currentColor}
+.ea-row{display:flex;gap:12px;align-items:center;padding:10px 12px;background:var(--card);border-radius:12px;box-shadow:0 1px 0 var(--line)}
+.ea-row .th{flex:none;width:74px;height:74px;border-radius:10px;overflow:hidden;background:#d9d2c6}
+.ea-row .th img{width:100%;height:100%;object-fit:cover}
+.ea-row .bd{flex:1}
+.ea-row h3{font-size:16.5px;font-weight:700;line-height:1.2}
+.ea-row small{display:block;color:var(--mut);font-size:13.5px;margin-top:2px}
+.ea-row .ea-heart{position:static;flex:none;width:44px;height:44px;background:#fbe9ec;box-shadow:none}
+.ea-row .ea-heart.on{background:#c5283d}
+.ea-day{font:800 18px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--t2);padding:14px 4px 0}
+.ea-map{height:calc(100vh - 260px);height:calc(100dvh - 260px);min-height:320px;background:#dfe8e4}
+.ea-empty{padding:40px 24px;text-align:center;color:var(--mut)}
+.ea-empty h3{font:800 26px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--t2);margin-bottom:8px}
+/* detail */
+.ea-dimg{position:relative;aspect-ratio:4/3;background:#cfc7ba;overflow:hidden}
+.ea-dimg img{width:100%;height:100%;object-fit:cover}
+.ea-dbody{padding:18px 16px 8px;display:grid;gap:12px}
+.ea-dbody .cats{display:flex;flex-wrap:wrap;gap:6px}
+.ea-tag{font-size:13px;font-weight:700;color:var(--t);background:#e2efef;padding:3px 9px;border-radius:10px}
+.ea-dbody h1{font:800 34px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--ink)}
+.ea-meta{display:grid;gap:6px;color:var(--mut);font-size:15px}
+.ea-meta div{display:flex;gap:8px;align-items:flex-start}.ea-meta svg.i{width:18px;height:18px;margin-top:2px;color:var(--o2)}
+.ea-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ea-acts .ea-btn:first-child{grid-column:1/-1}
+.ea-btn.saved{background:var(--t2)}
+.ea-dbody p.ex{font-size:16.5px;line-height:1.55}
+.ea-minimap{height:180px;border-radius:12px;overflow:hidden;background:#dfe8e4}
+/* plan */
+.ea-planbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:12px}
+.ea-planbar button,.ea-planbar a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px;border-radius:12px;background:var(--card);box-shadow:0 1px 0 var(--line);font-size:12.5px;font-weight:700;color:var(--t2);text-align:center}
+.ea-planbar .hot{background:var(--o);color:#fff}
+.ea-sum{margin:0 12px;padding:12px 14px;border-radius:12px;background:var(--t2);color:#fff;font-size:15px;display:flex;justify-content:space-between;gap:10px}
+.ea-sum b{font:800 22px/1 'Barlow Condensed',sans-serif}
+.ea-stops{display:grid;gap:0;padding:10px 12px 26px}
+.ea-stop{display:flex;gap:10px;align-items:center;padding:10px;background:var(--card);border-radius:12px;box-shadow:0 1px 0 var(--line)}
+.ea-num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--o);color:#fff;display:grid;place-items:center;font-weight:700}
+.ea-stop .th{flex:none;width:62px;height:62px;border-radius:9px;overflow:hidden;background:#d9d2c6}.ea-stop .th img{width:100%;height:100%;object-fit:cover}
+.ea-stop .bd{flex:1}.ea-stop h3{font-size:16px;font-weight:700;line-height:1.2}.ea-stop small{color:var(--mut);font-size:13px}
+.ea-stop .ctl{display:flex;flex-direction:column}
+.ea-stop .ctl button{width:36px;height:30px;display:grid;place-items:center;color:var(--mut)}
+.ea-stop .ctl button:disabled{opacity:.25}
+.ea-leg{display:flex;align-items:center;gap:8px;padding:5px 0 5px 24px;color:var(--mut);font-size:13px;font-weight:600}
+.ea-leg::before{content:"";width:2px;height:18px;background:repeating-linear-gradient(var(--o) 0 4px,transparent 4px 8px)}
+.ea-note{margin:0 12px 10px;color:var(--mut);font-size:13.5px}
+/* search */
+.ea-search{padding:12px 12px 4px;position:sticky;top:0;background:var(--bg);z-index:3}
+.ea-search input{width:100%;height:48px;border-radius:12px;border:2px solid var(--line);padding:0 14px;font:16px Barlow,sans-serif;background:#fff;color:var(--ink)}
+.ea-search input:focus{border-color:var(--t);outline:none}
+/* toast + sheet */
+.ea-toast{position:absolute;left:50%;bottom:84px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#0b2328;color:#fff;padding:10px 16px;border-radius:22px;font-weight:600;font-size:15px;transition:.25s;z-index:20;max-width:90%;text-align:center}
+.ea-toast.on{opacity:1;transform:translate(-50%,0)}
+.ea-sheet{position:absolute;inset:0;z-index:30;background:rgba(5,20,23,.55);display:flex;align-items:flex-end}
+.ea-sheet>div{width:100%;background:#fff;border-radius:20px 20px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));display:grid;gap:12px}
+.ea-sheet h3{font:800 26px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--t2)}
+.ea-sheet ol{margin:0;padding-left:20px;display:grid;gap:6px;font-size:16px}
+.ea-sheet input{width:100%;height:44px;border:2px solid var(--line);border-radius:10px;padding:0 10px;font:14px Barlow,sans-serif}
+/* skeleton */
+.ea-sk{background:linear-gradient(90deg,#e6e0d6 0,#efe9e0 40%,#e6e0d6 80%);background-size:300% 100%;animation:ea-sk 1.2s infinite linear}
+@keyframes ea-sk{to{background-position:-150% 0}}
+@media(prefers-reduced-motion:reduce){.ea-sk{animation:none}.ea-band img{transition:none}}
+/* desktop side panel */
+.ea-side{display:none;width:300px;margin-top:110px;color:#fff}
+@media(min-width:1000px){.ea-side{display:grid;gap:16px}}
+.ea-side .box{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:22px;display:grid;gap:12px;justify-items:center;text-align:center}
+.ea-side h3{font:800 24px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:#ff8a5c}
+.ea-side p{color:#cfe2e4;font-size:15px}
+.ea-qr{background:#fff;padding:12px;border-radius:12px;width:200px;height:200px}
+/* leaflet pins */
+.ea-mk{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--o,#FF5115);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);display:grid;place-items:center}
+.ea-mk i{transform:rotate(45deg);color:#fff;font:700 13px Barlow,sans-serif;font-style:normal}
+.ea-mk.ap{background:#13707A;opacity:.8}
+.leaflet-popup-content{margin:10px 12px;font:15px/1.3 Barlow,sans-serif}
+.leaflet-popup-content a.pp{display:grid;gap:4px;width:190px;color:#16232A;text-decoration:none}
+.leaflet-popup-content a.pp img{width:190px;height:105px;object-fit:cover;border-radius:8px}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script>
+(function () {
+'use strict';
+/* ─────────────────────────── SETTINGS ─────────────────────────── */
+var S = {
+  site: 'https://www.explorehoodcanal.com',
+  appUrl: 'https://app.explorehoodcanal.com/',
+  /* EHC Events sheet feed (same one the site's Code Injection uses) */
+  feed: 'https://script.google.com/macros/s/AKfycbyuLd-RSvwExhNjNSstCiouRdvh44DY8LC5iweR-XjAD9Z7Fqc4Tz4VwnQqp83mD3MKQw/exec?format=sqs',
+  /* When the app runs at app.explorehoodcanal.com it reads this file, which a
+     scheduled job rebuilds from the Squarespace collections every few hours. */
+  dataUrl: 'data.json',
+  /* Story URLs to pin to the front-screen slider (newest stories fill the rest) */
+  featured: ['/stories/2026/9/16/after-the-fire-the-forest-begins-again'],
+  slides: 5,
+  /* Squarespace collections the app reads */
+  collections: ['restaurants','hikesandwalks','hoodlodging','shopping','music-nightlife','parks','sights','tastings-beer-wine','kayaking-sup','museums','golfinmasoncounty','scubadiving','wedding-venues','motorsportsinmasoncounty','boatinginmasoncounty','fishing','biking','aeronautics','rail-adventures','seafood-sales','bivalves','stories'],
+  /* Town centers (used for "near me" and for listings that have no map pin) */
+  towns: {Shelton:[47.215,-123.100],Union:[47.358,-123.098],Hoodsport:[47.406,-123.141],Belfair:[47.451,-122.827],Allyn:[47.384,-122.827],Lilliwaup:[47.468,-123.115],Brinnon:[47.678,-122.906],Quilcene:[47.823,-122.877],Tahuya:[47.376,-123.027],Potlatch:[47.364,-123.155],Grapeview:[47.312,-122.940],Matlock:[47.204,-123.420],Skokomish:[47.330,-123.160],Seabeck:[47.640,-122.830],Elma:[47.004,-123.408],McCleary:[47.053,-123.265],'Lake Cushman':[47.430,-123.220],'Harstine Island':[47.245,-122.880],Kamilche:[47.125,-123.035],'Stretch Island':[47.348,-122.840]},
+  pickTowns: ['Shelton','Union','Hoodsport','Belfair','Allyn','Lilliwaup','Brinnon','Quilcene','Tahuya','Grapeview'],
+  /* Sections and their tiles: [tile name, collection, {cat:[...], tag:[...], img:'photo URL'}]
+     A listing shows in a tile if it has ANY of the listed categories or tags.
+     Photos are picked automatically; to choose one, add img:'<image URL>' to a tile,
+     or img:'<image URL>' to a section for its band on the front screen. */
+  sections: [
+    {id:'events', l1:"What's", l2:'Happening', note:'Live from the events calendar', events:true},
+    {id:'eat', l1:'Eat &', l2:'Drink', note:'Oysters, diners, pubs and patios', subs:[
+      ['Breakfast & Coffee','restaurants',{cat:['Breakfast & Coffee','Coffee & Bakery']}],
+      ['Seafood','restaurants',{cat:['Seafood'],tag:['Seafood']}],
+      ['Pubs & Bars','restaurants',{cat:['Pubs & Bars']}],
+      ['Burgers & Diners','restaurants',{cat:['American']}],
+      ['Mexican','restaurants',{cat:['Mexican']}],
+      ['Asian','restaurants',{cat:['Asian']}],
+      ['Pizza & Italian','restaurants',{cat:['Italian'],tag:['Pizza']}],
+      ['Eat Outside','restaurants',{tag:['Outdoor Seating','Waterfront']}],
+      ['Wine, Beer & Spirits','tastings-beer-wine'],
+      ['Buy Fresh Shellfish','seafood-sales'],
+      ['All Dining','restaurants']]},
+    {id:'outdoors', l1:'Get', l2:'Outdoors', note:'Trails, falls, parks and fairways', subs:[
+      ['Hikes','hikesandwalks',{cat:['Hikes']}],
+      ['Easy Walks','hikesandwalks',{cat:['Walks'],tag:['Easy']}],
+      ['Waterfalls','hikesandwalks',{tag:['Waterfall']}],
+      ['Dog-Friendly Trails','hikesandwalks',{tag:['Dog Friendly']}],
+      ['Kid-Friendly Trails','hikesandwalks',{tag:['Kid Friendly']}],
+      ['Big Views','hikesandwalks',{tag:['Views']}],
+      ['Old Growth','hikesandwalks',{tag:['Old Growth']}],
+      ['Parks','parks'],
+      ['Golf & Disc Golf','golfinmasoncounty'],
+      ['Biking','biking'],
+      ['Motorsports','motorsportsinmasoncounty'],
+      ['Skydiving','aeronautics'],
+      ['Rail Adventures','rail-adventures']]},
+    {id:'water', l1:'On the', l2:'Water', note:'Paddle, dive, fish and dig', subs:[
+      ['Kayak & Paddleboard','kayaking-sup'],
+      ['Scuba Diving','scubadiving'],
+      ['Shellfish Beaches','bivalves'],
+      ['Buy Fresh Shellfish','seafood-sales'],
+      ['Boating & Marinas','boatinginmasoncounty'],
+      ['Fishing','fishing'],
+      ['Waterfront Stays','hoodlodging',{tag:['waterfront']}]]},
+    {id:'culture', l1:'Art &', l2:'Culture', note:'Museums, music, makers and tastings', subs:[
+      ['Live Music','music-nightlife',{cat:['Live Music']}],
+      ['Nightlife & Trivia','music-nightlife',{cat:['Nightlife','Trivia','Casino']}],
+      ['Museums','museums'],
+      ['Sights','sights'],
+      ['Tastings','tastings-beer-wine'],
+      ['Shopping','shopping'],
+      ['Wedding Venues','wedding-venues']]},
+    {id:'stay', l1:'Places', l2:'to Stay', note:'Cabins, beach houses and campsites', subs:[
+      ['Waterfront','hoodlodging',{tag:['waterfront']}],
+      ['Cabins','hoodlodging',{cat:['Cabins']}],
+      ['Vacation Homes','hoodlodging',{cat:['House Rental']}],
+      ['Resorts & Motels','hoodlodging',{cat:['Resort','Motel']}],
+      ['Camp, RV & Glamping','hoodlodging',{cat:['Camp','RV','Glamping']}],
+      ['Lake Cushman','hoodlodging',{cat:['Lake Cushman']}],
+      ['Pets Welcome','hoodlodging',{tag:['Pets ok']}],
+      ['Hot Tub','hoodlodging',{tag:['hot tub']}],
+      ['All Lodging','hoodlodging']]},
+    {id:'stories', l1:'Canal', l2:'Stories', note:'Guides and stories from the canal', stories:true}
+  ]
+};
+/* ───────────────────────── END OF SETTINGS ───────────────────────── */
+
+var root = document.getElementById('ehc-app'), V = document.getElementById('ea-view'),
+    TOP = document.getElementById('ea-top'), NAV = document.getElementById('ea-nav');
+var ON_SITE = /explorehoodcanal\.com$/.test(location.hostname) && !/^app\./.test(location.hostname);
+var IDX = {}, COLS = {}, EVENTS = [], STORIES = [], READY = false, here = null, scrollMem = {}, curHash = '';
+var ui = {town:'', mode:'list', when:'all', q:''};
+var PLAN_KEY = 'ehcPlan.v1', DATA_KEY = 'ehcData.v2';
+
+/* ---------- small helpers ---------- */
+var ICON = {
+  anchor:'<circle cx="12" cy="4.5" r="2"/><path d="M12 6.5V21M8 10h8M4.5 13.5a7.5 7.5 0 0 0 15 0M4.5 13.5 3 15M19.5 13.5 21 15"/>',
+  eat:'<path d="M7 3v7a2 2 0 0 0 2 2v9M5 3v5M9 3v5M17 3c-2.5 2-2.5 7 0 9v9"/>',
+  out:'<path d="M3 20 9.5 9l4 6.5 2.5-4L21 20z"/><path d="M12.6 4.8 14 3l1.4 1.8"/>',
+  water:'<path d="M2 8c2.5-2.5 4.5 2.5 7 0s4.5 2.5 7 0 4.5 2.5 6 1M2 13c2.5-2.5 4.5 2.5 7 0s4.5 2.5 7 0 4.5 2.5 6 1M2 18c2.5-2.5 4.5 2.5 7 0s4.5 2.5 7 0 4.5 2.5 6 1"/>',
+  bed:'<path d="M3 19V6M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11" r="2"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  heart:'<path d="M12 20s-7-4.4-9-8.8A5 5 0 0 1 12 7.5a5 5 0 0 1 9 3.7C19 15.6 12 20 12 20z"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+  back:'<path d="M15 5l-7 7 7 7"/>',
+  map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/>',
+  list:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+  share:'<path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/>',
+  route:'<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',
+  pin:'<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+  go:'<path d="M3 11 21 3l-8 18-2-8z"/>',
+  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  up:'<path d="m6 15 6-6 6 6"/>', down:'<path d="m6 9 6 6 6-6"/>',
+  near:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+  dl:'<path d="M12 3v12M7 10l5 5 5-5M5 20h14"/>',
+  ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>'
+};
+function ic(n){ return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + ICON[n] + '</svg>'; }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function lc(a){ return (a || []).map(function(x){ return String(x).toLowerCase(); }); }
+function abs(u){ return !u ? '' : /^https?:/.test(u) ? u : S.site + u; }
+function img(u, w){ if (!u) return ''; return /squarespace-cdn\.com/.test(u) ? u.split('?')[0] + '?format=' + (w || 750) + 'w' : u; }
+function strip(h){ var d = document.createElement('div'); d.innerHTML = String(h || ''); return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
+function store(k, v){ try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+function km(a, b){ var R = 6371, r = Math.PI / 180, dLa = (b[0]-a[0])*r, dLo = (b[1]-a[1])*r;
+  var x = Math.sin(dLa/2)*Math.sin(dLa/2) + Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dLo/2)*Math.sin(dLo/2);
+  return 2 * R * Math.asin(Math.sqrt(x)); }
+function mi(a, b){ return km(a, b) * 0.621371; }
+function miTxt(m){ return m < 10 ? m.toFixed(1) + ' mi' : Math.round(m) + ' mi'; }
+function fmtDay(t){ return new Date(t).toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'}); }
+function fmtTime(t){ return new Date(t).toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'}).replace(':00', ''); }
+function toast(msg){ var t = document.getElementById('ea-toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function(){ t.classList.remove('on'); }, 2600); }
+function goodPin(la, lo){ return la && lo && la > 46.4 && la < 48.4 && lo > -124.4 && lo < -122.2; }
+
+/* ---------- data ---------- */
+var TOWN_LIST = Object.keys(S.towns).sort(function(a, b){ return b.length - a.length; });
+function townOf(cats, addr, title){
+  for (var i = 0; i < cats.length; i++) if (S.towns[cats[i]]) return cats[i];
+  var hay = (addr || '') + ' ' + (title || '');
+  for (var j = 0; j < TOWN_LIST.length; j++) if (hay.indexOf(TOWN_LIST[j]) > -1) return TOWN_LIST[j];
+  return '';
+}
+function enrich(r, src){
+  var it = {k: r.u, src: src, t: r.t, u: r.u, img: r.img, cat: r.cat || [], tag: r.tag || [], addr: r.addr || '', ex: r.ex || '', d: r.d || null};
+  it.catL = lc(it.cat); it.tagL = lc(it.tag);
+  it.town = townOf(it.cat, it.addr, it.t);
+  if (goodPin(r.lat, r.lng)) { it.ll = [r.lat, r.lng]; }
+  else if (it.town) { it.ll = S.towns[it.town]; it.approx = true; }
+  it.label = it.cat.filter(function(c){ return !S.towns[c] && !/^(East|West|South|North|Hood Canal)$/.test(c); })[0] || '';
+  it.text = (it.t + ' ' + it.town + ' ' + it.cat.join(' ') + ' ' + it.tag.join(' ')).toLowerCase();
+  return it;
+}
+function rowFromSqs(i){
+  var loc = i.location || {}, la = loc.markerLat || loc.mapLat, lo = loc.markerLng || loc.mapLng;
+  return {t: strip(i.title), u: i.fullUrl, img: i.assetUrl, cat: i.categories || [], tag: i.tags || [], lat: la, lng: lo,
+          addr: [loc.addressLine1, loc.addressLine2].filter(Boolean).join(' '), ex: (strip(i.excerpt) || strip(i.body).slice(0, 400)).slice(0, 260), d: i.publishOn || null};
+}
+function evFromFeed(e){
+  var loc = e.location || {}, it = {k: 'ev:' + e.id, src: 'events', t: strip(e.title), u: e.fullUrl, img: e.assetUrl, start: e.startDate, end: e.endDate || e.startDate,
+    cat: e.categories || [], tag: e.tags || [], addr: [loc.addressTitle, loc.addressLine1, loc.addressLine2].filter(Boolean).join(', '), ex: strip(e.excerpt).slice(0, 400)};
+  it.catL = lc(it.cat); it.tagL = lc(it.tag); it.town = townOf([], (loc.addressLine2 || '') + ' ' + it.addr, it.t);
+  if (goodPin(loc.markerLat, loc.markerLng)) it.ll = [loc.markerLat, loc.markerLng]; else if (it.town) { it.ll = S.towns[it.town]; it.approx = true; }
+  it.label = 'Event'; it.text = (it.t + ' ' + it.town + ' ' + it.addr + ' event').toLowerCase();
+  return it;
+}
+function ingest(raw){ /* raw = {cols:{src:[rows]}, events:[feed items], at} */
+  IDX = {}; COLS = {};
+  Object.keys(raw.cols || {}).forEach(function(src){
+    COLS[src] = (raw.cols[src] || []).filter(function(r){ return r && r.u && r.t; }).map(function(r){ var it = enrich(r, src); IDX[it.k] = it; return it; });
+  });
+  STORIES = (COLS.stories || []).slice().sort(function(a, b){ return (b.d || 0) - (a.d || 0); });
+  var now = Date.now();
+  EVENTS = (raw.events || []).map(evFromFeed).filter(function(e){ return (e.end || e.start) >= now - 6 * 3600e3; }).sort(function(a, b){ return a.start - b.start; });
+  EVENTS.forEach(function(e){ IDX[e.k] = e; });
+}
+function fetchJSON(u){ return fetch(u, {credentials: 'omit'}).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); }); }
+function getCol(src){ /* live, same-origin Squarespace collection with paging */
+  var out = [], n = 0;
+  function page(u){ return fetch(u, {credentials: 'same-origin'}).then(function(r){ return r.json(); }).then(function(d){
+    out = out.concat(d.items || []); var p = d.pagination;
+    if (p && p.nextPage && ++n < 30) return page(p.nextPageUrl + (p.nextPageUrl.indexOf('?') > -1 ? '&' : '?') + 'format=json');
+    return out; }); }
+  return page('/' + src + '?format=json').then(function(items){ return items.map(rowFromSqs); }).catch(function(){ return null; });
+}
+function loadData(){
+  var cached = store(DATA_KEY);
+  if (cached && cached.cols) { ingest(cached); READY = true; render(); }
+  var evP = fetchJSON(S.feed).then(function(j){ return j.upcoming || j.items || []; }).catch(function(){ return null; });
+  var colP;
+  if (ON_SITE) {
+    colP = Promise.all(S.collections.map(getCol)).then(function(list){
+      var cols = {}; S.collections.forEach(function(s, i){ if (list[i]) cols[s] = list[i]; else if (cached && cached.cols && cached.cols[s]) cols[s] = cached.cols[s]; }); return cols; });
+  } else {
+    colP = fetchJSON(S.dataUrl).then(function(d){ fileEvents = d.events; return d.cols; }).catch(function(){ return cached ? cached.cols : {}; });
+  }
+  var fileEvents = null;
+  return Promise.all([colP, evP]).then(function(res){
+    var raw = {cols: res[0] || {}, events: res[1] || fileEvents || (cached ? cached.events : []), at: Date.now()};
+    ingest(raw); READY = true; store(DATA_KEY, raw); render(true);
+  });
+}
+
+/* ---------- plan (no login: saved on this phone) ---------- */
+var plan = store(PLAN_KEY) || [];
+function snap(it){ return {k: it.k, t: it.t, u: it.u, img: it.img, ll: it.ll || null, town: it.town, label: it.label, start: it.start || null, src: it.src}; }
+function inPlan(k){ return plan.some(function(p){ return p.k === k; }); }
+function savePlan(){ store(PLAN_KEY, plan); badge(); }
+function togglePlan(k){
+  if (inPlan(k)) { plan = plan.filter(function(p){ return p.k !== k; }); toast('Removed from My Plan'); }
+  else { var it = IDX[k]; if (!it) return; plan.push(snap(it)); toast('Added to My Plan (' + plan.length + ')'); warmImages([img(it.img, 750)]); }
+  savePlan();
+  Array.prototype.forEach.call(root.querySelectorAll('[data-heart="' + CSS.escape(k) + '"]'), function(b){ setHeart(b, inPlan(k)); });
+}
+function setHeart(b, on){
+  b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  if (b.classList.contains('ea-btn')) { b.classList.toggle('saved', on); b.innerHTML = ic('heart') + (on ? 'In My Plan' : 'Add to My Plan'); }
+}
+function heartBtn(k){ var on = inPlan(k); return '<button class="ea-heart' + (on ? ' on' : '') + '" data-heart="' + esc(k) + '" aria-pressed="' + on + '" aria-label="Add to My Plan">' + ic('heart') + '</button>'; }
+function badge(){ Array.prototype.forEach.call(root.querySelectorAll('.ea-pc'), function(b){ b.textContent = plan.length; b.style.display = plan.length ? '' : 'none'; }); }
+function smartOrder(list){
+  var pts = list.filter(function(p){ return p.ll; }), rest = list.filter(function(p){ return !p.ll; });
+  if (pts.length < 3 && !here) return pts.concat(rest);
+  var start = here || pts[0].ll, out = [], left = pts.slice();
+  if (!here) { out.push(left.shift()); start = out[0].ll; }
+  while (left.length) { var bi = 0, bd = 1e9; left.forEach(function(p, i){ var d = km(start, p.ll); if (d < bd) { bd = d; bi = i; } }); var nx = left.splice(bi, 1)[0]; out.push(nx); start = nx.ll; }
+  for (var pass = 0; pass < 4; pass++) for (var i = 0; i < out.length - 2; i++) for (var j = i + 2; j < out.length; j++) { /* 2-opt */
+    var a = out[i].ll, b = out[i+1].ll, c = out[j].ll, d2 = out[j+1] ? out[j+1].ll : null;
+    var cur = km(a, b) + (d2 ? km(c, d2) : 0), nw = km(a, c) + (d2 ? km(b, d2) : 0);
+    if (nw + 0.01 < cur) out = out.slice(0, i+1).concat(out.slice(i+1, j+1).reverse(), out.slice(j+1)); }
+  return out.concat(rest);
+}
+function gmaps(list){
+  var pts = list.map(function(p){ return p.ll ? p.ll[0] + ',' + p.ll[1] : encodeURIComponent(p.t + ' ' + (p.town || '') + ' WA'); });
+  if (!pts.length) return '#';
+  var u = 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + pts[pts.length - 1];
+  if (pts.length > 1) u += '&waypoints=' + pts.slice(0, -1).slice(0, 9).join('%7C');
+  return u;
+}
+function shareLink(list){ return (ON_SITE ? location.href.split('#')[0] : S.appUrl) + '#/share/' + list.map(function(p){ return encodeURIComponent(p.k); }).join('~'); }
+
+/* ---------- lazy map ---------- */
+var LP = null;
+function leaflet(){
+  if (window.L) return Promise.resolve(window.L);
+  if (!LP) LP = new Promise(function(res, rej){
+    var c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(c);
+    var s = document.createElement('script'); s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; s.onload = function(){ res(window.L); }; s.onerror = rej; document.head.appendChild(s);
+  });
+  return LP;
+}
+function drawMap(el, items, opt){
+  opt = opt || {};
+  leaflet().then(function(L){
+    if (!document.body.contains(el)) return;
+    if (el._m) el._m.remove();
+    var m = L.map(el, {zoomControl: !opt.mini, attributionControl: true, scrollWheelZoom: !opt.mini, dragging: !opt.mini || !L.Browser.mobile});
+    el._m = m;
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {maxZoom: 18, attribution: '&copy; OpenStreetMap &copy; CARTO'}).addTo(m);
+    var pts = [];
+    items.forEach(function(it, i){
+      if (!it.ll) return; pts.push(it.ll);
+      var mk = L.marker(it.ll, {icon: L.divIcon({className: '', html: '<div class="ea-mk' + (it.approx ? ' ap' : '') + '"><i>' + (opt.numbered ? (i + 1) : '') + '</i></div>', iconSize: [30, 30], iconAnchor: [15, 30], popupAnchor: [0, -28]})}).addTo(m);
+      if (!opt.mini) mk.bindPopup('<a class="pp" href="#/i/' + encodeURIComponent(it.k) + '">' + (it.img ? '<img src="' + esc(img(it.img, 500)) + '" alt="">' : '') + '<b>' + esc(it.t) + '</b><span>' + esc(it.town || '') + (it.approx ? ' (town center)' : '') + '</span></a>');
+    });
+    if (opt.line && pts.length > 1) L.polyline(pts, {color: '#FF5115', weight: 4, dashArray: '8 8'}).addTo(m);
+    if (here && !opt.mini) L.circleMarker(here, {radius: 8, color: '#fff', weight: 3, fillColor: '#1a73e8', fillOpacity: 1}).addTo(m);
+    if (pts.length === 1) m.setView(pts[0], opt.mini ? 12 : 13);
+    else if (pts.length) m.fitBounds(pts, {padding: [30, 30], maxZoom: 13});
+    else m.setView([47.38, -123.0], 9);
+    setTimeout(function(){ m.invalidateSize(); }, 60);
+  }).catch(function(){ el.innerHTML = '<div class="ea-empty">The map needs a connection to load.</div>'; });
+}
+
+/* ---------- section helpers ---------- */
+function sec(id){ return S.sections.filter(function(s){ return s.id === id; })[0]; }
+function subsOf(s){
+  if (s.stories) { var cats = {}; STORIES.forEach(function(x){ x.cat.forEach(function(c){ cats[c] = (cats[c] || 0) + 1; }); });
+    return Object.keys(cats).sort(function(a, b){ return cats[b] - cats[a]; }).map(function(c){ return [c, 'stories', {cat: [c]}]; }); }
+  return s.subs || [];
+}
+function itemsOf(sub){
+  var list = COLS[sub[1]] || [], f = sub[2];
+  if (!f) return list;
+  var cs = lc(f.cat), ts = lc(f.tag);
+  return list.filter(function(it){ return cs.some(function(c){ return it.catL.indexOf(c) > -1; }) || ts.some(function(t){ return it.tagL.indexOf(t) > -1; }); });
+}
+function firstImg(list, skip){ skip = skip || {}; for (var i = 0; i < list.length; i++) if (list[i].img && !skip[list[i].img]) { skip[list[i].img] = 1; return list[i].img; } return list[0] ? list[0].img : ''; }
+function secImg(s, used){
+  if (s.img) return s.img;
+  if (s.events) return firstImg(EVENTS, used);
+  if (s.stories) return firstImg(STORIES.slice(3), used);
+  var subs = subsOf(s); for (var i = 0; i < subs.length; i++) { var u = firstImg(itemsOf(subs[i]), used); if (u) return u; } return '';
+}
+function dist(it){ return here && it.ll ? mi(here, it.ll) : null; }
+function sortNear(list){ return here ? list.slice().sort(function(a, b){ return (dist(a) == null ? 1e9 : dist(a)) - (dist(b) == null ? 1e9 : dist(b)); }) : list; }
+
+/* ---------- chrome ---------- */
+function topBar(o){
+  o = o || {};
+  var left = o.title && !o.back ? '' : o.back ? '<button class="ea-ib" data-act="back" aria-label="Back">' + ic('back') + '</button>' :
+    '<a class="ea-logo" href="#/" aria-label="Explore Hood Canal home"><svg class="i" viewBox="0 0 24 24">' + ICON.anchor + '</svg><span>Explore<br>Hood Canal</span></a>';
+  TOP.innerHTML = left + (o.title ? '<div class="ea-ttl">' + esc(o.title) + '</div>' : '<span class="ea-sp"></span>') +
+    '<a class="ea-ib" href="#/search" aria-label="Search">' + ic('search') + '</a>' +
+    '<a class="ea-ib" href="#/plan" aria-label="My Plan">' + ic('heart') + '<span class="ea-badge ea-pc"></span></a>';
+}
+var TABS = [['#/', 'anchor', 'Home'], ['#/events', 'cal', 'Events'], ['#/s/eat', 'eat', 'Eat'], ['#/s/outdoors', 'out', 'Outdoors'], ['#/s/stay', 'bed', 'Stay'], ['#/plan', 'heart', 'My Plan']];
+function navBar(h){
+  NAV.innerHTML = TABS.map(function(t){
+    var on = t[0] === '#/' ? (h === '/' || h === '') : ('#' + h).indexOf(t[0]) === 0 || (t[0] === '#/s/eat' && /^\/l\/eat/.test(h)) || (t[0] === '#/s/outdoors' && /^\/l\/outdoors/.test(h)) || (t[0] === '#/s/stay' && /^\/l\/stay/.test(h));
+    return '<a href="' + t[0] + '" class="' + (on ? 'on' : '') + '"' + (on ? ' aria-current="page"' : '') + '>' + ic(t[1]) + t[2] + (t[1] === 'heart' ? '<span class="ea-badge ea-pc"></span>' : '') + '</a>';
+  }).join('');
+}
+
+/* ---------- views ---------- */
+function vLoading(){
+  return '<div class="ea-sk" style="aspect-ratio:4/3.3"></div><div class="ea-h"><h2>This week</h2></div><div class="ea-strip">' +
+    [1, 2].map(function(){ return '<div class="ea-ev"><div class="ea-ph ea-sk"></div><div class="b"><div class="ea-sk" style="height:46px;border-radius:6px"></div></div></div>'; }).join('') + '</div>';
+}
+function evCard(e){
+  return '<div class="ea-ev"><a href="#/i/' + encodeURIComponent(e.k) + '"><div class="ea-ph">' + (e.img ? '<img loading="lazy" src="' + esc(img(e.img, 600)) + '" alt="">' : '') + '</div><div class="b"><span class="ea-date">' + esc(fmtDay(e.start)) + '</span><h3>' + esc(e.t) + '</h3><small>' + esc(e.town || 'Mason County') + ' · ' + esc(fmtTime(e.start)) + '</small></div></a>' + heartBtn(e.k) + '</div>';
+}
+function vHome(){
+  if (!READY) return vLoading();
+  var feat = [], seen = {};
+  S.featured.forEach(function(u){ var s = IDX[u]; if (s) { feat.push(s); seen[u] = 1; } });
+  STORIES.forEach(function(s){ if (feat.length < S.slides && !seen[s.k] && s.img) feat.push(s); });
+  var now = Date.now(), wk = EVENTS.filter(function(e){ return e.start < now + 8 * 864e5; }).slice(0, 12);
+  if (wk.length < 4) wk = EVENTS.slice(0, 8);
+  var used = {}; feat.forEach(function(f){ used[f.img] = 1; });
+  var h = '<section class="ea-hero" aria-label="Featured stories"><div class="ea-track" id="ea-track">' + feat.map(function(s, i){
+      return '<a class="ea-slide" href="' + esc(abs(s.u)) + '"><img ' + (i ? 'loading="lazy" ' : '') + 'src="' + esc(img(s.img, 1000)) + '" alt=""><span class="ea-kick">' + esc(s.cat[0] || 'Story') + '</span><span class="ea-pin">' + ic('pin') + esc(s.t) + '</span></a>'; }).join('') +
+    '</div><div class="ea-dots">' + feat.map(function(s, i){ return '<button data-act="slide" data-i="' + i + '" class="' + (i ? '' : 'on') + '" aria-label="Story ' + (i + 1) + '"></button>'; }).join('') + '</div></section>';
+  h += '<div class="ea-h"><h2>This week</h2><a href="#/events">All events</a></div><div class="ea-strip">' + (wk.length ? wk.map(evCard).join('') : '<p class="ea-intro">No events posted yet this week.</p>') + '</div>';
+  h += '<div class="ea-bands">' + S.sections.map(function(s, i){
+      var u = secImg(s, used);
+      return '<a class="ea-band' + (i % 2 ? ' r' : '') + '" href="' + (s.events ? '#/events' : '#/s/' + s.id) + '">' + (u ? '<img loading="lazy" src="' + esc(img(u, 1000)) + '" alt="">' : '') + '<small>' + esc(s.note || '') + '</small><span><b>' + esc(s.l1) + '</b>' + esc(s.l2) + '</span></a>'; }).join('') + '</div>';
+  h += '<div class="ea-h"><h2>Pick your town</h2></div><div class="ea-chips">' + S.pickTowns.map(function(t){ return '<a class="ea-chip" href="#/t/' + encodeURIComponent(t) + '">' + ic('pin') + esc(t) + '</a>'; }).join('') + '</div>';
+  h += installCard();
+  h += '<p class="ea-foot">Listings and events come straight from ExploreHoodCanal.com.<br><a href="' + esc(S.site) + '" style="text-decoration:underline">Visit the full site</a></p>';
+  return h;
+}
+function installCard(){
+  var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  var sw = 'serviceWorker' in navigator && !ON_SITE;
+  if (standalone && sw) return '<div class="ea-card2"><h3>Take it off the grid</h3><p>Cell service comes and goes along the canal. Save every listing, story and photo to this phone so the guide works without a signal.</p><button class="ea-btn" data-act="offline">' + ic('dl') + '<span id="ea-off">Save the guide for offline</span></button></div>';
+  if (standalone) return '';
+  return '<div class="ea-card2"><h3>Put the canal on your phone</h3><p>Add Explore Hood Canal to your home screen. No app store, no account, and it stays up to date on its own.</p><button class="ea-btn" data-act="install">' + ic('dl') + 'Add to home screen</button></div>';
+}
+function vSection(id){
+  var s = sec(id); if (!s) return vHome();
+  topBar({back: true, title: s.l1 + ' ' + s.l2});
+  if (!READY) return '<div class="ea-grid">' + [1, 2, 3, 4].map(function(){ return '<div class="ea-tile ea-sk"></div>'; }).join('') + '</div>';
+  var used = {}, subs = subsOf(s), tiles = subs.map(function(sub, i){ var list = itemsOf(sub); return {i: i, sub: sub, n: list.length, img: (sub[2] && sub[2].img) || firstImg(list, used)}; }).filter(function(t){ return t.n; });
+  return '<p class="ea-intro">' + esc(s.note || '') + '</p><div class="ea-grid">' + tiles.map(function(t, j){
+    var wide = (j === tiles.length - 1 && tiles.length % 2 === 1);
+    return '<a class="ea-tile' + (wide ? ' wide' : '') + '" href="#/l/' + s.id + '/' + t.i + '">' + (t.img ? '<img loading="lazy" src="' + esc(img(t.img, 500)) + '" alt="">' : '') + '<span>' + esc(t.sub[0]) + '</span><small>' + t.n + (s.stories ? ' stories' : ' places') + '</small></a>'; }).join('') + '</div>';
+}
+function card(it){
+  var d = dist(it), meta = [it.town, d != null ? miTxt(d) + ' away' : ''].filter(Boolean).join(' · ');
+  var href = it.src === 'stories' ? esc(abs(it.u)) : '#/i/' + encodeURIComponent(it.k);
+  return '<article class="ea-item"><a class="m" href="' + href + '">' + (it.img ? '<img loading="lazy" src="' + esc(img(it.img, 750)) + '" alt="">' : '') +
+    '<div class="tx"><small>' + esc(it.label || '') + '</small><h3>' + esc(it.t) + '</h3><small>' + esc(meta) + '</small></div></a>' + heartBtn(it.k) + '</article>';
+}
+function row(it, sub){
+  return '<div class="ea-row"><a class="th" href="#/i/' + encodeURIComponent(it.k) + '">' + (it.img ? '<img loading="lazy" src="' + esc(img(it.img, 300)) + '" alt="">' : '') + '</a><a class="bd" href="#/i/' + encodeURIComponent(it.k) + '"><h3>' + esc(it.t) + '</h3><small>' + esc(sub) + '</small></a>' + heartBtn(it.k) + '</div>';
+}
+function townChips(list){
+  var c = {}; list.forEach(function(it){ if (it.town) c[it.town] = (c[it.town] || 0) + 1; });
+  var towns = Object.keys(c).sort(function(a, b){ return c[b] - c[a]; });
+  if (towns.length < 2) return '';
+  return '<div class="ea-chips x" style="margin-top:2px"><button class="ea-chip' + (here ? ' on' : '') + '" data-act="near">' + ic('near') + 'Near me</button><button class="ea-chip' + (!ui.town ? ' on' : '') + '" data-act="town" data-v="">All towns</button>' +
+    towns.map(function(t){ return '<button class="ea-chip' + (ui.town === t ? ' on' : '') + '" data-act="town" data-v="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div>';
+}
+function listShell(title, list, renderList){
+  topBar({back: true, title: title});
+  var shown = ui.town ? list.filter(function(it){ return it.town === ui.town; }) : list;
+  var h = '<div class="ea-bar"><div class="ea-seg" role="tablist"><button role="tab" data-act="mode" data-v="list" class="' + (ui.mode === 'list' ? 'on' : '') + '" aria-selected="' + (ui.mode === 'list') + '">' + ic('list') + 'List</button><button role="tab" data-act="mode" data-v="map" class="' + (ui.mode === 'map' ? 'on' : '') + '" aria-selected="' + (ui.mode === 'map') + '">' + ic('map') + 'Map</button></div>' + townChips(list) + '</div>';
+  if (ui.mode === 'map') { h += '<div class="ea-map" id="ea-map"></div>'; setTimeout(function(){ var el = document.getElementById('ea-map'); if (el) drawMap(el, shown); }, 0); }
+  else h += shown.length ? renderList(sortNear(shown)) : '<div class="ea-empty"><h3>Nothing here yet</h3>Try another town.</div>';
+  return h;
+}
+function vList(id, idx){
+  var s = sec(id), sub = s && subsOf(s)[idx]; if (!sub) return vSection(id);
+  if (!READY) { topBar({back: true, title: sub[0]}); return '<div class="ea-list">' + [1, 2].map(function(){ return '<div class="ea-item ea-sk" style="aspect-ratio:16/9.5"></div>'; }).join('') + '</div>'; }
+  return listShell(sub[0], itemsOf(sub), function(l){ return '<div class="ea-list">' + l.map(card).join('') + '</div>'; });
+}
+function vEvents(){
+  if (!READY) { topBar({back: true, title: "What's Happening"}); return vLoading(); }
+  var now = new Date(), day = 864e5, sod = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  var dow = now.getDay(), fri = sod + ((5 - dow + 7) % 7) * day; if (dow === 6) fri = sod - day; if (dow === 0) fri = sod - 2 * day;
+  var W = {all: [0, 1e15], today: [0, sod + day], weekend: [fri, fri + 3 * day], week: [0, sod + 7 * day]};
+  var w = W[ui.when] || W.all, list = EVENTS.filter(function(e){ return e.start < w[1] && (e.end || e.start) >= w[0]; });
+  var whenChips = '<div class="ea-chips x" style="margin:0 0 8px">' + [['all', 'Everything'], ['today', 'Today'], ['weekend', 'This weekend'], ['week', 'Next 7 days']].map(function(c){ return '<button class="ea-chip' + (ui.when === c[0] ? ' on' : '') + '" data-act="when" data-v="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>';
+  var h = listShell("What's Happening", list, function(l){
+    var out = '<div class="ea-list" style="gap:8px">', last = '';
+    (here ? l : l.slice().sort(function(a, b){ return a.start - b.start; })).forEach(function(e){ var d = fmtDay(e.start); if (d !== last && !here) { out += '<div class="ea-day">' + esc(d) + '</div>'; last = d; } out += row(e, fmtTime(e.start) + ' · ' + (e.town || 'Mason County') + (here && dist(e) != null ? ' · ' + miTxt(dist(e)) : '')); });
+    return out + '</div>'; });
+  return h.replace('<div class="ea-seg"', whenChips + '<div class="ea-seg"');
+}
+function vTown(t){
+  topBar({back: true, title: t});
+  if (!READY) return vLoading();
+  var ev = EVENTS.filter(function(e){ return e.town === t; }).slice(0, 10), h = '';
+  if (ev.length) h += '<div class="ea-h"><h2>Coming up</h2></div><div class="ea-strip">' + ev.map(evCard).join('') + '</div>';
+  var groups = [['Eat & drink', ['restaurants', 'tastings-beer-wine', 'seafood-sales']], ['Get outside', ['hikesandwalks', 'parks', 'golfinmasoncounty', 'kayaking-sup', 'scubadiving', 'bivalves', 'biking', 'fishing', 'boatinginmasoncounty']], ['See & do', ['museums', 'sights', 'music-nightlife', 'shopping', 'motorsportsinmasoncounty', 'aeronautics', 'rail-adventures']], ['Stay', ['hoodlodging']]];
+  groups.forEach(function(g){
+    var l = []; g[1].forEach(function(src){ (COLS[src] || []).forEach(function(it){ if (it.town === t) l.push(it); }); });
+    if (l.length) h += '<div class="ea-h"><h2>' + esc(g[0]) + '</h2><span style="color:var(--mut);font-weight:600">' + l.length + '</span></div><div class="ea-strip">' + l.slice(0, 14).map(function(it){
+      return '<div class="ea-ev"><a href="#/i/' + encodeURIComponent(it.k) + '"><div class="ea-ph">' + (it.img ? '<img loading="lazy" src="' + esc(img(it.img, 600)) + '" alt="">' : '') + '</div><div class="b"><span class="ea-date">' + esc(it.label || '') + '</span><h3>' + esc(it.t) + '</h3></div></a>' + heartBtn(it.k) + '</div>'; }).join('') + '</div>';
+  });
+  var st = STORIES.filter(function(s){ return s.town === t || s.tagL.indexOf(t.toLowerCase()) > -1; }).slice(0, 8);
+  if (st.length) h += '<div class="ea-h"><h2>Stories</h2></div><div class="ea-list">' + st.slice(0, 3).map(card).join('') + '</div>';
+  return h + '<div style="height:24px"></div>';
+}
+function vItem(k){
+  var it = IDX[k] || plan.filter(function(p){ return p.k === k; })[0];
+  topBar({back: true, title: ''});
+  if (!it) return READY ? '<div class="ea-empty"><h3>Not found</h3>This listing may have been removed.</div>' : vLoading();
+  var on = inPlan(it.k), q = it.ll && !it.approx ? it.ll[0] + ',' + it.ll[1] : encodeURIComponent(it.t + ' ' + (it.addr || it.town || '') + ' WA');
+  var seenC = {}, cats = (it.cat || []).filter(function(c){ return !S.towns[c] && !/^(East|West|South|North)$/.test(c); }).concat((it.tag || []).slice(0, 6)).filter(function(c){ var k = c.toLowerCase(); if (seenC[k]) return false; seenC[k] = 1; return true; });
+  var h = '<div class="ea-dimg">' + (it.img ? '<img src="' + esc(img(it.img, 1000)) + '" alt="">' : '') + '</div><div class="ea-dbody">' +
+    (cats.length ? '<div class="cats">' + cats.slice(0, 8).map(function(c){ return '<span class="ea-tag">' + esc(c) + '</span>'; }).join('') + '</div>' : '') +
+    '<h1>' + esc(it.t) + '</h1><div class="ea-meta">' +
+    (it.start ? '<div>' + ic('clock') + '<span>' + esc(fmtDay(it.start)) + ' · ' + esc(fmtTime(it.start)) + (it.end && it.end !== it.start ? ' to ' + esc(fmtTime(it.end)) : '') + '</span></div>' : '') +
+    ((it.addr || it.town) ? '<div>' + ic('pin') + '<span>' + esc(it.addr || it.town) + (dist(it) != null ? ' · ' + miTxt(dist(it)) + ' away' : '') + '</span></div>' : '') + '</div>' +
+    '<div class="ea-acts"><button class="ea-btn' + (on ? ' saved' : '') + '" data-heart="' + esc(it.k) + '" aria-pressed="' + on + '">' + ic('heart') + (on ? 'In My Plan' : 'Add to My Plan') + '</button>' +
+    '<a class="ea-btn ghost" href="https://www.google.com/maps/dir/?api=1&destination=' + q + '" target="_blank" rel="noopener">' + ic('go') + 'Directions</a>' +
+    '<a class="ea-btn ghost" href="' + esc(abs(it.u)) + '" target="_blank" rel="noopener">' + ic('ext') + 'Full page</a></div>' +
+    (it.ex ? '<p class="ex">' + esc(it.ex) + (it.ex.length > 250 ? '…' : '') + '</p>' : '') +
+    (it.ll ? '<div class="ea-minimap" id="ea-mini"></div>' : '') + '</div>';
+  if (it.ll && READY) {
+    var near = Object.keys(IDX).map(function(k2){ return IDX[k2]; }).filter(function(x){ return x.k !== it.k && x.ll && !x.approx && x.src !== 'stories' && x.src !== it.src && x.src !== 'events'; })
+      .map(function(x){ return {x: x, d: mi(it.ll, x.ll)}; }).sort(function(a, b){ return a.d - b.d; }).slice(0, 10);
+    if (near.length) h += '<div class="ea-h"><h2>Make a day of it</h2></div><div class="ea-strip" style="padding-bottom:24px">' + near.map(function(n){
+      return '<div class="ea-ev"><a href="#/i/' + encodeURIComponent(n.x.k) + '"><div class="ea-ph">' + (n.x.img ? '<img loading="lazy" src="' + esc(img(n.x.img, 600)) + '" alt="">' : '') + '</div><div class="b"><span class="ea-date">' + esc(n.x.label || '') + '</span><h3>' + esc(n.x.t) + '</h3><small>' + (n.d < 0.3 ? 'Right nearby' : miTxt(n.d) + ' away') + '</small></div></a>' + heartBtn(n.x.k) + '</div>'; }).join('') + '</div>';
+    setTimeout(function(){ var el = document.getElementById('ea-mini'); if (el) drawMap(el, [it], {mini: true}); }, 0);
+  }
+  return h;
+}
+function vPlan(){
+  topBar({back: false, title: 'My Plan'});
+  if (!plan.length) return '<div class="ea-empty" style="padding-top:60px"><h3>Start your plan</h3><p style="margin-bottom:18px">Tap the heart on any event, restaurant, trail or place to stay. Your plan stays on this phone. No account needed.</p><a class="ea-btn" href="#/">Start exploring</a></div>';
+  var total = 0; for (var i = 1; i < plan.length; i++) if (plan[i].ll && plan[i-1].ll) total += mi(plan[i-1].ll, plan[i].ll);
+  var h = '<div class="ea-planbar"><button class="hot" data-act="smart">' + ic('route') + 'Smart route</button><button data-act="mode" data-v="' + (ui.mode === 'map' ? 'list' : 'map') + '">' + ic(ui.mode === 'map' ? 'list' : 'map') + (ui.mode === 'map' ? 'List' : 'Map') + '</button><a href="' + esc(gmaps(plan)) + '" target="_blank" rel="noopener">' + ic('go') + 'Drive it</a><button data-act="share">' + ic('share') + 'Share</button></div>';
+  h += '<div class="ea-sum"><span><b>' + plan.length + '</b> stop' + (plan.length > 1 ? 's' : '') + '</span><span>about <b>' + Math.round(total * 1.3) + '</b> mi of driving</span></div>';
+  if (ui.mode === 'map') { h += '<div class="ea-map" id="ea-map" style="margin-top:10px"></div>'; setTimeout(function(){ var el = document.getElementById('ea-map'); if (el) drawMap(el, plan, {numbered: true, line: true}); }, 0); return h; }
+  h += '<div class="ea-stops">' + plan.map(function(p, i){
+    var leg = i && p.ll && plan[i-1].ll ? '<div class="ea-leg">≈ ' + miTxt(mi(plan[i-1].ll, p.ll) * 1.3) + '</div>' : (i ? '<div class="ea-leg"></div>' : '');
+    return leg + '<div class="ea-stop"><span class="ea-num">' + (i + 1) + '</span><a class="th" href="#/i/' + encodeURIComponent(p.k) + '">' + (p.img ? '<img loading="lazy" src="' + esc(img(p.img, 300)) + '" alt="">' : '') + '</a><a class="bd" href="#/i/' + encodeURIComponent(p.k) + '"><h3>' + esc(p.t) + '</h3><small>' + esc([p.label, p.town, p.start ? fmtDay(p.start) : ''].filter(Boolean).join(' · ')) + '</small></a>' +
+      '<div class="ctl"><button data-act="mv" data-i="' + i + '" data-d="-1" aria-label="Move up"' + (i ? '' : ' disabled') + '>' + ic('up') + '</button><button data-act="mv" data-i="' + i + '" data-d="1" aria-label="Move down"' + (i < plan.length - 1 ? '' : ' disabled') + '>' + ic('down') + '</button></div>' +
+      '<button class="ea-heart on" style="position:static;width:40px;height:40px;background:#fbe9ec;color:#c5283d;box-shadow:none" data-act="rm" data-i="' + i + '" aria-label="Remove">' + ic('trash') + '</button></div>';
+  }).join('') + '</div><p class="ea-note">Mileage is an estimate. "Drive it" opens the whole route in Google Maps, starting from where you are.</p><div style="padding:0 12px 28px"><button class="ea-btn ghost" style="width:100%" data-act="clear">Clear my plan</button></div>';
+  return h;
+}
+function vShare(payload){
+  topBar({back: false, title: 'Shared plan'});
+  var keys = payload.split('~').map(decodeURIComponent), list = keys.map(function(k){ return IDX[k]; }).filter(Boolean);
+  if (!READY) return vLoading();
+  if (!list.length) return '<div class="ea-empty"><h3>Plan not found</h3>These places may have been removed.</div>';
+  vShare.list = list;
+  return '<p class="ea-intro">Someone shared a ' + list.length + '-stop Hood Canal plan with you.</p><div class="ea-list" style="gap:8px">' + list.map(function(it, i){ return row(it, (i + 1) + ' · ' + (it.town || '')); }).join('') + '</div><div style="display:grid;gap:8px;padding:0 12px 28px"><button class="ea-btn" data-act="takeplan">Use this as my plan</button><button class="ea-btn ghost" data-act="addplan">Add these to my plan</button></div>';
+}
+function vSearch(){
+  topBar({back: true, title: 'Search'});
+  setTimeout(function(){ var i = document.getElementById('ea-q'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 30);
+  return '<div class="ea-search"><input id="ea-q" type="search" placeholder="Oysters, waterfalls, cabins, Hoodsport…" value="' + esc(ui.q) + '" aria-label="Search the guide" autocomplete="off"></div><div id="ea-res">' + searchRes() + '</div>';
+}
+function searchRes(){
+  var q = ui.q.trim().toLowerCase(); if (q.length < 2) return '<p class="ea-intro">Search every listing, event and story.</p>';
+  var words = q.split(/\s+/), res = Object.keys(IDX).map(function(k){ return IDX[k]; }).filter(function(it){ return words.every(function(w){ return it.text.indexOf(w) > -1; }); });
+  res.sort(function(a, b){ return (b.t.toLowerCase().indexOf(q) > -1) - (a.t.toLowerCase().indexOf(q) > -1); });
+  if (!res.length) return '<div class="ea-empty"><h3>No matches</h3>Try a town or a simpler word.</div>';
+  return '<div class="ea-list" style="gap:8px">' + res.slice(0, 60).map(function(it){ return row(it, [it.src === 'events' ? fmtDay(it.start) : it.label, it.town].filter(Boolean).join(' · ')); }).join('') + '</div>';
+}
+
+/* ---------- router ---------- */
+function render(dataChanged){
+  var h = (location.hash || '#/').slice(1) || '/';
+  if (h.charAt(0) !== '/') h = '/';
+  var p = h.split('/').filter(Boolean);
+  var same = h === curHash;
+  if (!same) { scrollMem[curHash] = V.scrollTop; if (curHash.split('/')[1] !== p[0] || (p[0] === 'l' && curHash !== h)) { ui.town = ''; ui.mode = 'list'; } curHash = h; }
+  var keep = same ? V.scrollTop : (scrollMem[h] || 0);
+  var html;
+  if (!p.length) { topBar(); html = vHome(); }
+  else if (p[0] === 's') html = sec(p[1]) && sec(p[1]).events ? vEvents() : vSection(p[1]);
+  else if (p[0] === 'l') html = vList(p[1], +p[2]);
+  else if (p[0] === 'events') html = vEvents();
+  else if (p[0] === 't') html = vTown(decodeURIComponent(p[1] || ''));
+  else if (p[0] === 'i') html = vItem(decodeURIComponent(p.slice(1).join('/')));
+  else if (p[0] === 'plan') html = vPlan();
+  else if (p[0] === 'share') html = vShare(p.slice(1).join('/'));
+  else if (p[0] === 'search') { if (dataChanged && document.getElementById('ea-q')) { document.getElementById('ea-res').innerHTML = searchRes(); return; } html = vSearch(); }
+  else { topBar(); html = vHome(); }
+  V.innerHTML = html; navBar(h); badge();
+  V.scrollTop = keep;
+  if (!p.length) heroDots();
+}
+function heroDots(){
+  var tr = document.getElementById('ea-track'); if (!tr) return;
+  tr.addEventListener('scroll', function(){ var i = Math.round(tr.scrollLeft / tr.clientWidth);
+    Array.prototype.forEach.call(root.querySelectorAll('.ea-dots button'), function(b, j){ b.classList.toggle('on', i === j); }); }, {passive: true});
+  clearInterval(heroDots.t);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) heroDots.t = setInterval(function(){
+    if (!document.body.contains(tr)) return clearInterval(heroDots.t);
+    var n = tr.children.length, i = Math.round(tr.scrollLeft / tr.clientWidth); tr.scrollTo({left: ((i + 1) % n) * tr.clientWidth, behavior: 'smooth'}); }, 6000);
+}
+
+/* ---------- events ---------- */
+root.addEventListener('click', function(e){
+  var hb = e.target.closest('[data-heart]'); if (hb) { e.preventDefault(); togglePlan(hb.getAttribute('data-heart')); return; }
+  var b = e.target.closest('[data-act]'); if (!b) return;
+  var a = b.getAttribute('data-act'), v = b.getAttribute('data-v');
+  if (a === 'back') { if (history.length > 1 && curHash !== '/') history.back(); else location.hash = '#/'; }
+  else if (a === 'mode') { ui.mode = v; render(); }
+  else if (a === 'town') { ui.town = v; render(); }
+  else if (a === 'when') { ui.when = v; render(); }
+  else if (a === 'near') {
+    if (here) { here = null; render(); return; }
+    if (!navigator.geolocation) return toast('Location is not available here');
+    toast('Finding you…');
+    navigator.geolocation.getCurrentPosition(function(pos){ here = [pos.coords.latitude, pos.coords.longitude]; ui.town = ''; render(); toast('Sorted by distance from you'); },
+      function(){ toast('Location permission was declined'); }, {enableHighAccuracy: false, timeout: 10000, maximumAge: 300000});
+  }
+  else if (a === 'slide') { var tr = document.getElementById('ea-track'); if (tr) tr.scrollTo({left: +b.getAttribute('data-i') * tr.clientWidth, behavior: 'smooth'}); }
+  else if (a === 'mv') { var i = +b.getAttribute('data-i'), d = +b.getAttribute('data-d'), x = plan[i]; plan[i] = plan[i + d]; plan[i + d] = x; savePlan(); render(); }
+  else if (a === 'rm') { plan.splice(+b.getAttribute('data-i'), 1); savePlan(); render(); toast('Removed'); }
+  else if (a === 'clear') { var old = plan.slice(); plan = []; savePlan(); render(); toast('Plan cleared'); clearUndo(old); }
+  else if (a === 'smart') { plan = smartOrder(plan); savePlan(); render(); toast(here ? 'Ordered from where you are' : 'Ordered to cut down on driving'); }
+  else if (a === 'share') sharePlan();
+  else if (a === 'takeplan' || a === 'addplan') { var add = (vShare.list || []).map(snap); plan = a === 'takeplan' ? add : plan.concat(add.filter(function(s){ return !inPlan(s.k); })); savePlan(); location.hash = '#/plan'; toast('Plan saved to this phone'); }
+  else if (a === 'install') installApp();
+  else if (a === 'offline') saveOffline(b);
+  else if (a === 'close') { var sh = b.closest('.ea-sheet'); if (sh) sh.remove(); }
+  else if (a === 'copy') { var inp = root.querySelector('.ea-sheet input'); if (inp && navigator.clipboard) navigator.clipboard.writeText(inp.value).then(function(){ toast('Link copied'); }, function(){ inp.select(); }); else if (inp) inp.select(); }
+});
+function clearUndo(old){
+  var t = document.getElementById('ea-toast'); t.innerHTML = 'Plan cleared · <button style="color:#ff9a72;font-weight:700;text-decoration:underline" id="ea-undo">Undo</button>'; t.style.pointerEvents = 'auto';
+  document.getElementById('ea-undo').onclick = function(){ plan = old; savePlan(); render(); t.classList.remove('on'); };
+  setTimeout(function(){ t.style.pointerEvents = 'none'; }, 4000);
+}
+root.addEventListener('input', function(e){ if (e.target.id === 'ea-q') { ui.q = e.target.value; document.getElementById('ea-res').innerHTML = searchRes(); } });
+window.addEventListener('hashchange', function(){ render(); });
+function sheet(html){ var d = document.createElement('div'); d.className = 'ea-sheet'; d.innerHTML = '<div>' + html + '</div>'; d.addEventListener('click', function(e){ if (e.target === d) d.remove(); }); root.querySelector('.ea-phone').appendChild(d); }
+function sharePlan(){
+  var link = shareLink(plan), text = 'My Hood Canal plan: ' + plan.map(function(p){ return p.t; }).join(' → ');
+  if (navigator.share) { navigator.share({title: 'My Hood Canal plan', text: text, url: link}).catch(function(){}); return; }
+  sheet('<h3>Share your plan</h3><p>Anyone with this link can see your stops and save them to their own phone.</p><input readonly value="' + esc(link) + '" onfocus="this.select()"><button class="ea-btn" data-act="copy">Copy link</button><button class="ea-btn ghost" data-act="close">Done</button>');
+}
+var deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferredPrompt = e; });
+function installApp(){
+  if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt.userChoice.then(function(){ deferredPrompt = null; }); return; }
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  sheet('<h3>Add to your home screen</h3>' + (ios ?
+    '<ol><li>Tap the <b>Share</b> button at the bottom of Safari.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. The canal is now an icon on your phone.</li></ol>' :
+    '<ol><li>Open your browser menu (the three dots).</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Confirm. Look for the Explore Hood Canal icon.</li></ol>') +
+    '<button class="ea-btn" data-act="close">Got it</button>');
+}
+function warmImages(urls){ if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({type: 'warm', urls: urls}); }
+function saveOffline(btn){
+  if (!navigator.serviceWorker || !navigator.serviceWorker.controller) return toast('Offline saving needs the installed app');
+  var urls = []; Object.keys(IDX).forEach(function(k){ var it = IDX[k]; if (it.img) urls.push(img(it.img, it.src === 'stories' ? 1000 : 750)); if (it.img) urls.push(img(it.img, 300)); });
+  btn.disabled = true; var lab = document.getElementById('ea-off');
+  navigator.serviceWorker.addEventListener('message', function on(e){ if (e.data && e.data.type === 'warm-progress') { lab.textContent = 'Saving photos… ' + e.data.done + ' of ' + e.data.total; if (e.data.done >= e.data.total) { lab.textContent = 'Saved. The guide works offline.'; navigator.serviceWorker.removeEventListener('message', on); } } });
+  navigator.serviceWorker.controller.postMessage({type: 'warm', urls: urls, report: true});
+}
+/* desktop side panel */
+function side(){
+  var el = document.getElementById('ea-side'); if (!el || innerWidth < 1000) return;
+  var url = ON_SITE ? location.href.split('#')[0] : S.appUrl;
+  el.innerHTML = '<div class="box"><h3>Get it on your phone</h3><p>Scan with your phone camera, then add it to your home screen. No app store, no login.</p><div class="ea-qr" id="ea-qr"></div><button class="ea-btn" data-act="install">How do I install it?</button></div>';
+  (function tryQR(n){ if (window.QRCode) new window.QRCode(document.getElementById('ea-qr'), {text: url, width: 176, height: 176, colorDark: '#0C4B52'}); else if (n < 40) setTimeout(function(){ tryQR(n + 1); }, 150); })(0);
+}
+
+/* ---------- start ---------- */
+if (ON_SITE) { document.documentElement.style.overflow = 'hidden'; }
+if ('serviceWorker' in navigator && !ON_SITE && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register('sw.js').catch(function(){});
+render(); side(); loadData();
+})();
+</script>
+</body>
+</html>
