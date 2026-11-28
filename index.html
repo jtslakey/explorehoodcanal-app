@@ -361,7 +361,7 @@ var S = {
   ],
   /* The More tab. [label, link] — same link rules as above; add ',1' to open outside the app */
   more: [
-    ['Plan your trip', [['Shelton walking tours (GPS)','#/tours'],['My Trips','#/plan'],['Weather & tides','#/weather'],['Share a photo','#/camera'],['Add the app to your phone','install']]],
+    ['Plan your trip', [['Shelton walking tours (GPS)','#/tours'],['Ready-made trips','#/trips'],['My Trips','#/plan'],['Weather & tides','#/weather'],['Share a photo','#/camera'],['Add the app to your phone','install']]],
     ['Play', [['BINGO!','/bingo'],['Sunset Spotter','/sunset'],['Wild Side Passport','/passport'],['Explorer Quiz','/quiz'],['Log a sighting','/sightings']]],
     ['Guides', [['Hikes Guide','/hikesguide'],['Adventure Guide','/wildsideguide'],['Shellfish Guide','https://www.shellfishtrail.org/'],['Waterfall Trail','https://www.waterfalltrail.org/'],['Tribal Guide to Maritime Washington','https://maritimewa.org/tribal-guide/']]],
     ['Visitor information', [['Shelton Chamber, Caboose & Hoodsport visitor info','https://masonchamber.com/visit/'],['North Mason & Union visitor centers','https://northmasonchamber.com/visitor-information-center/']]],
@@ -485,6 +485,53 @@ function ingest(raw){ /* raw = {cols:{src:[rows]}, events:[feed items], at} */
   var now = Date.now();
   EVENTS = (raw.events || []).map(evFromFeed).filter(function(e){ return (e.end || e.start) >= now - 6 * 3600e3; }).sort(function(a, b){ return a.start - b.start; });
   EVENTS.forEach(function(e){ IDX[e.k] = e; });
+  TRIPS = (raw.trips || []).map(parseTrip).filter(function(t){ return t && t.stops.length; });
+}
+
+/* ---------- ready-made trips: blog posts in the Trips collection on the site ----------
+   Each post: a short intro paragraph, then a numbered list. Each line starts with a link:
+   a listing on the site, or a Google Maps link for places that aren't listings.
+   The words after the link are the note for that stop. Tag the post "walking" for GPS walking mode. */
+var TRIPS = [];
+function tripRow(i){ return {id: i.urlId || (i.fullUrl || '').split('/').pop(), t: strip(i.title), u: i.fullUrl, img: i.assetUrl, ex: strip(i.excerpt), tag: i.tags || [], cat: i.categories || [], d: i.publishOn || null, body: tripBody(i.body)}; }
+function tripBody(b){ b = (b || '').replace(/<style[\s\S]*?<\/style>/g, ''); var m = /data-sqsp-text-block-content>([\s\S]*?)<\/div>/.exec(b); return m ? m[1] : b; }
+function llFromMaps(h){
+  var d = h; try { d = decodeURIComponent(h); } catch (e) {}
+  var m = /[?&](?:query|q|ll|destination|center)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/.exec(d) || /@(-?\d+\.\d+),(-?\d+\.\d+)/.exec(d);
+  return m && goodPin(+m[1], +m[2]) ? [+m[1], +m[2]] : null;
+}
+function nearTown(ll){ var best = '', bd = 1e9; Object.keys(S.towns).forEach(function(t){ var d = mi(ll, S.towns[t]); if (d < bd) { bd = d; best = t; } }); return bd < 8 ? best : ''; }
+function parseTrip(r){
+  if (!r || !r.id) return null;
+  var doc = new DOMParser().parseFromString(r.body || '', 'text/html'), intro = [], stops = [];
+  Array.prototype.forEach.call(doc.querySelectorAll('p,h2,h3,h4'), function(p){ if (!p.closest('li')) { var t = p.textContent.trim(); if (t) intro.push(t); } });
+  Array.prototype.forEach.call(doc.querySelectorAll('li'), function(li, i){
+    if (li.parentNode && li.parentNode.closest && li.parentNode.closest('li')) return;
+    var a = li.querySelector('a'), h = a ? (a.getAttribute('href') || '') : '', name = a ? a.textContent.trim() : '', note = li.textContent.replace(/\s+/g, ' ').trim();
+    if (name && note.indexOf(name) === 0) note = note.slice(name.length);
+    note = note.replace(/^[\s\-–—:·.,]+/, '').trim();
+    var path = h.replace(/^https?:\/\/(www\.)?explorehoodcanal\.com/i, '').split(/[?#]/)[0].replace(/(.)\/$/, '$1');
+    var it = path.charAt(0) === '/' ? IDX[path] : null;
+    if (!it) {
+      var ll = h ? llFromMaps(h) : null; if (!name && !note) return;
+      var k = 'trip:' + r.id + ':' + i, town = ll ? nearTown(ll) : townOf([], note, name);
+      it = {k: k, src: 'trips', custom: true, t: name || note, u: /^https?:/.test(h) ? h : '', img: '', cat: [], tag: [], addr: town, ex: name ? note : '', town: town, label: 'Stop', catL: [], tagL: []};
+      if (ll) it.ll = ll; else if (town) { it.ll = S.towns[town]; it.approx = true; }
+      it.text = (it.t + ' ' + town + ' ' + note).toLowerCase(); IDX[k] = it;
+    }
+    stops.push({it: it, note: note});
+  });
+  var tagL = lc(r.tag || []);
+  var cover = r.img || (stops.filter(function(s){ return s.it.img; })[0] || {it: {}}).it.img || '';
+  return {id: r.id, t: r.t, u: r.u, img: cover, intro: intro.join('\n\n') || r.ex || '', ex: r.ex || intro[0] || '', tag: r.tag || [], walking: tagL.indexOf('walking') > -1 || tagL.indexOf('walk') > -1, stops: stops};
+}
+function tripById(id){ return TRIPS.filter(function(t){ return t.id === id; })[0]; }
+function tripMiles(tr){ var m = 0, s = tr.stops; for (var i = 1; i < s.length; i++) if (s[i].it.ll && s[i-1].it.ll) m += mi(s[i-1].it.ll, s[i].it.ll); return m; }
+function tripRoute(id){ /* lets a walking trip use the walking-tour engine */
+  var tr = tripById(id); if (!tr) return null;
+  var st = tr.stops.filter(function(s){ return s.it.ll; });
+  return {id: 'trip-' + id, name: tr.t, blurb: tr.ex, meters: tripMiles(tr) * 1609.34, trip: id,
+    stops: st.map(function(s){ return {id: s.it.k, t: s.it.t, addr: s.it.addr || s.it.town || '', ll: s.it.ll, img: s.it.img ? img(s.it.img, 750) : '', desc: s.note || s.it.ex || ''}; })};
 }
 function fetchJSON(u){ return fetch(u, {credentials: 'omit'}).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); }); }
 function getCol(src){ /* live, same-origin Squarespace collection with paging */
@@ -499,16 +546,17 @@ function loadData(){
   var cached = store(DATA_KEY);
   if (cached && cached.cols) { ingest(cached); READY = true; render(); }
   var evP = fetchJSON(S.feed).then(function(j){ return j.upcoming || j.items || []; }).catch(function(){ return null; });
-  var colP;
+  var colP, fileTrips = null;
+  var trP = ON_SITE ? fetch('/trips?format=json', {credentials: 'same-origin'}).then(function(r){ return r.json(); }).then(function(d){ return (d.items || []).map(tripRow); }).catch(function(){ return null; }) : Promise.resolve(null);
   if (ON_SITE) {
     colP = Promise.all(S.collections.map(getCol)).then(function(list){
       var cols = {}; S.collections.forEach(function(s, i){ if (list[i]) cols[s] = list[i]; else if (cached && cached.cols && cached.cols[s]) cols[s] = cached.cols[s]; }); return cols; });
   } else {
-    colP = fetchJSON(S.dataUrl).then(function(d){ fileEvents = d.events; return d.cols; }).catch(function(){ return cached ? cached.cols : {}; });
+    colP = fetchJSON(S.dataUrl).then(function(d){ fileEvents = d.events; fileTrips = d.trips; return d.cols; }).catch(function(){ return cached ? cached.cols : {}; });
   }
   var fileEvents = null;
-  return Promise.all([colP, evP]).then(function(res){
-    var raw = {cols: res[0] || {}, events: res[1] || fileEvents || (cached ? cached.events : []), at: Date.now()};
+  return Promise.all([colP, evP, trP]).then(function(res){
+    var raw = {cols: res[0] || {}, events: res[1] || fileEvents || (cached ? cached.events : []), trips: res[2] || fileTrips || (cached ? cached.trips : []) || [], at: Date.now()};
     ingest(raw); READY = true; store(DATA_KEY, raw); render(true);
   });
 }
@@ -671,6 +719,7 @@ function vHome(){
       return '<a class="ea-slide" href="' + esc(go(s.u, s.t)) + '"><img ' + (i ? 'loading="lazy" ' : '') + 'src="' + esc(img(s.img, 1000)) + '" alt=""><span class="ea-kick">' + esc(s.cat[0] || 'Story') + '</span><span class="ea-pin">' + ic('pin') + esc(s.t) + '</span></a>'; }).join('') +
     '</div><div class="ea-dots">' + feat.map(function(s, i){ return '<button data-act="slide" data-i="' + i + '" class="' + (i ? '' : 'on') + '" aria-label="Story ' + (i + 1) + '"></button>'; }).join('') + '</div></section>';
   h += tileTabs();
+  if (TRIPS.length) h += '<div class="ea-h"><h2>Ready-made trips</h2><a href="#/trips">See all</a></div><div class="ea-strip">' + TRIPS.map(tripCard).join('') + '</div>';
   h += '<div class="ea-h"><h2>This week</h2><a href="#/events">All events</a></div><div class="ea-strip">' + (wk.length ? wk.map(evCard).join('') : '<p class="ea-intro">No events posted yet this week.</p>') + '</div>';
   h += '<div class="ea-bands">' + S.sections.map(function(s, i){
       var u = secImg(s, used);
@@ -767,7 +816,7 @@ function vItem(k){
     ((it.addr || it.town) ? '<div>' + ic('pin') + '<span>' + esc(it.addr || it.town) + (dist(it) != null ? ' · ' + miTxt(dist(it)) + ' away' : '') + '</span></div>' : '') + '</div>' +
     '<div class="ea-acts"><button class="ea-btn' + (on ? ' saved' : '') + '" data-heart="' + esc(it.k) + '" aria-pressed="' + on + '">' + ic('heart') + (on ? 'In ' + esc(trip().name) : 'Add to ' + esc(trip().name)) + '</button>' +
     '<a class="ea-btn ghost" href="https://www.google.com/maps/dir/?api=1&destination=' + q + '" target="_blank" rel="noopener">' + ic('go') + 'Directions</a>' +
-    '<a class="ea-btn ghost" href="' + esc(go(it.u, it.t)) + '">' + ic('ext') + 'Full page</a>' +
+    (it.custom ? '' : '<a class="ea-btn ghost" href="' + esc(go(it.u, it.t)) + '">' + ic('ext') + 'Full page</a>') +
     '<button class="ea-btn ghost" data-act="shareitem" data-k="' + esc(it.k) + '">' + ic('share') + 'Share</button></div>' +
     (it.ex ? '<p class="ex">' + esc(it.ex) + (it.ex.length > 250 ? '…' : '') + '</p>' : '') +
     (it.ll ? '<div class="ea-minimap" id="ea-mini"></div>' : '') + '</div>';
@@ -786,8 +835,8 @@ function tripBar(){
 }
 function vPlan(){
   topBar({back: false, title: trip().name});
-  if (!plan.length) return tripBar() + '<div class="ea-empty" style="padding-top:44px"><h3>Start this trip</h3><p style="margin-bottom:18px">Tap the heart on any event, restaurant, trail or place to stay and it lands here. Make as many trips as you like: a Saturday in Hoodsport, an oyster weekend, a rainy-day list. Everything stays on this phone, no account needed.</p><a class="ea-btn" href="#/">Start exploring</a></div>';
-  return tripBar() + vPlanBody();
+  if (!plan.length) return tripBar() + '<div class="ea-empty" style="padding-top:44px"><h3>Start this trip</h3><p style="margin-bottom:18px">Tap the heart on any event, restaurant, trail or place to stay and it lands here. Make as many trips as you like: a Saturday in Hoodsport, an oyster weekend, a rainy-day list. Everything stays on this phone, no account needed.</p><a class="ea-btn" href="#/">Start exploring</a>' + (TRIPS.length ? '<a class="ea-btn ghost" href="#/trips" style="margin-top:10px">Browse ready-made trips</a>' : '') + '</div>';
+  return tripBar() + vPlanBody() + (TRIPS.length ? '<p class="ea-note" style="text-align:center;padding-bottom:24px"><a href="#/trips" style="color:var(--o2);font-weight:700">Browse ready-made trips</a></p>' : '');
 }
 function vPlanBody(){
   var total = 0; for (var i = 1; i < plan.length; i++) if (plan[i].ll && plan[i-1].ll) total += mi(plan[i-1].ll, plan[i].ll);
@@ -800,6 +849,38 @@ function vPlanBody(){
       '<div class="ctl"><button data-act="mv" data-i="' + i + '" data-d="-1" aria-label="Move up"' + (i ? '' : ' disabled') + '>' + ic('up') + '</button><button data-act="mv" data-i="' + i + '" data-d="1" aria-label="Move down"' + (i < plan.length - 1 ? '' : ' disabled') + '>' + ic('down') + '</button></div>' +
       '<button class="ea-heart on" style="position:static;width:40px;height:40px;background:#fbe9ec;color:#c5283d;box-shadow:none" data-act="rm" data-i="' + i + '" aria-label="Remove">' + ic('trash') + '</button></div>';
   }).join('') + '</div><p class="ea-note">Mileage is an estimate. "Drive it" opens the whole route in Google Maps, starting from where you are.</p><div style="padding:0 12px 28px"><button class="ea-btn ghost" style="width:100%" data-act="clear">Clear my plan</button></div>';
+  return h;
+}
+function tripCard(tr){
+  return '<div class="ea-ev"><a href="#/trip/' + encodeURIComponent(tr.id) + '"><div class="ea-ph">' + (tr.img ? '<img loading="lazy" src="' + esc(img(tr.img, 600)) + '" alt="">' : '') + '</div><div class="b"><span class="ea-date">' + (tr.walking ? 'Walking trip' : 'Day trip') + '</span><h3>' + esc(tr.t) + '</h3><small>' + tr.stops.length + ' stops · ' + esc(tr.stops[0].it.town || 'Hood Canal') + '</small></div></a></div>';
+}
+function vTripList(){
+  topBar({back: true, title: 'Ready-made trips'});
+  if (!READY) return vLoading();
+  if (!TRIPS.length) return '<div class="ea-empty"><h3>No trips yet</h3>Check back soon.</div>';
+  return '<p class="ea-intro">Days we have planned for you. Open one, then save it to My Trips to change it up, add stops or share it.</p>' + TRIPS.map(function(tr){
+    return '<a class="ea-route" href="#/trip/' + encodeURIComponent(tr.id) + '"><div class="ph">' + (tr.img ? '<img loading="lazy" src="' + esc(img(tr.img, 1000)) + '" alt="">' : '') + '<b>' + esc(tr.t) + '</b></div><div class="bd"><small>' + tr.stops.length + ' stops' + (tr.walking ? ' · walking' : tripMiles(tr) < 1 ? '' : ' · about ' + Math.round(tripMiles(tr) * 1.3) + ' mi of driving') + '</small><p>' + esc(tr.ex) + '</p></div></a>'; }).join('') + '<div style="height:20px"></div>';
+}
+function tripSaved(id){ return T.list.filter(function(t){ return t.from === id; })[0]; }
+function vTrip(id){
+  var tr = READY && tripById(id);
+  topBar({back: true, title: tr ? tr.t : 'Trip'});
+  if (!READY) return vLoading();
+  if (!tr) return '<div class="ea-empty"><h3>Trip not found</h3>It may have been taken down. <a href="#/trips" style="color:var(--o2)">See all trips</a></div>';
+  var list = tr.stops.map(function(s){ return s.it; }), saved = tripSaved(id);
+  var h = '<div class="ea-route" style="margin:0;border-radius:0;box-shadow:none"><div class="ph">' + (tr.img ? '<img src="' + esc(img(tr.img, 1000)) + '" alt="">' : '') + '<b>' + esc(tr.t) + '</b></div></div>';
+  h += '<div class="ea-planbar" style="margin-top:12px">' +
+    (saved ? '<button class="hot" data-act="opentrip" data-v="' + esc(saved.id) + '">' + ic('heart') + 'In My Trips</button>' : '<button class="hot" data-act="savetrip" data-v="' + esc(id) + '">' + ic('heart') + 'Save trip</button>') +
+    (tr.walking ? '<a href="#/tour/trip-' + encodeURIComponent(id) + '/go">' + ic('go') + 'Start walking</a>' : '<a href="' + esc(gmaps(list)) + '" target="_blank" rel="noopener">' + ic('go') + 'Drive it</a>') +
+    '<button data-act="sharetrip" data-v="' + esc(id) + '">' + ic('share') + 'Share</button></div>';
+  h += tr.intro.split(/\n\n+/).map(function(par){ return '<p class="ea-intro">' + esc(par) + '</p>'; }).join('');
+  h += '<div class="ea-sum"><span><b>' + tr.stops.length + '</b> stops</span><span>' + (tripMiles(tr) < 1 ? 'all close together' : tr.walking ? 'about <b>' + (tripMiles(tr)).toFixed(1) + '</b> mi on foot' : 'about <b>' + Math.round(tripMiles(tr) * 1.3) + '</b> mi of driving') + '</span></div>';
+  h += '<div class="ea-minimap" id="ea-trmap" style="height:240px;margin:12px"></div>';
+  h += '<div class="ea-stops" style="gap:8px">' + tr.stops.map(function(s, i){ var it = s.it, href = '#/i/' + encodeURIComponent(it.k);
+    return '<div class="ea-stop" style="align-items:flex-start"><span class="ea-num">' + (i + 1) + '</span><a class="th" href="' + href + '">' + (it.img ? '<img loading="lazy" src="' + esc(img(it.img, 300)) + '" alt="">' : '') + '</a><a class="bd" href="' + href + '"><h3>' + esc(it.t) + '</h3><small>' + esc([it.custom ? '' : it.label, it.town].filter(Boolean).join(' · ')) + '</small>' + (s.note ? '<p style="margin:4px 0 0;font-size:14px;line-height:1.35;color:var(--ink)">' + esc(s.note) + '</p>' : '') + '</a></div>'; }).join('') + '</div>';
+  h += '<p class="ea-note">' + (saved ? 'This trip is in My Trips, where you can reorder it, add stops or remove some.' : 'Save it to My Trips to reorder stops, add your own, or take it offline.') + '</p><div style="height:24px"></div>';
+  setTimeout(function(){ var el = document.getElementById('ea-trmap'); if (el) drawMap(el, list, {numbered: true, line: true, maxZoom: tr.walking ? 17 : 15}); }, 0);
+  warmImages(list.filter(function(x){ return x.img; }).map(function(x){ return img(x.img, 300); }));
   return h;
 }
 function vShare(name, payload){
@@ -846,6 +927,8 @@ function render(dataChanged){
   else if (p[0] === 'weather') html = vWeather();
   else if (p[0] === 'camera') html = vCamera();
   else if (p[0] === 'tours') html = vTours();
+  else if (p[0] === 'trips') html = vTripList();
+  else if (p[0] === 'trip') html = vTrip(decodeURIComponent(p[1] || ''));
   else if (p[0] === 'tour') html = vTour(p[1], p[2], p[3]);
   else if (p[0] === 'search') { if (dataChanged && document.getElementById('ea-q')) { document.getElementById('ea-res').innerHTML = searchRes(); return; } html = vSearch(); }
   else { topBar(); html = vHome(); }
@@ -896,6 +979,9 @@ root.addEventListener('click', function(e){
   else if (a === 'install') { e.preventDefault(); installApp(); }
   else if (a === 'hometab') { ui.homeTab = v; var w = document.getElementById('ea-tilewrap'); if (w) w.outerHTML = tileTabs(); }
   else if (a === 'trip') { useTrip(v); render(); }
+  else if (a === 'savetrip') { var tr = tripById(v); if (!tr) return; newTrip(tr.t, tr.stops.map(function(s){ return snap(s.it); })); trip().from = tr.id; store(TRIPS_KEY, T); toast('Saved to My Trips'); render(); }
+  else if (a === 'opentrip') { useTrip(v); location.hash = '#/plan'; }
+  else if (a === 'sharetrip') { var tr2 = tripById(v); if (tr2) shareThing(tr2.t, appBase() + '#/trip/' + encodeURIComponent(tr2.id), tr2.t + ': ' + tr2.stops.map(function(s){ return s.it.t; }).join(' → ')); }
   else if (a === 'newtrip') tripSheet('new');
   else if (a === 'tripmenu') tripSheet('edit');
   else if (a === 'tripsave') { var nm = (root.querySelector('.ea-sheet input') || {}).value || ''; nm = nm.trim().slice(0, 40);
@@ -1023,7 +1109,7 @@ function loadTours(){
   var c = store('ehcTours.v1'); if (c) TOURS = c;
   return fetchJSON(asset('tours.json')).then(function(j){ TOURS = j; store('ehcTours.v1', j); return j; }).catch(function(){ return TOURS; });
 }
-function route(id){ return TOURS && TOURS.routes.filter(function(r){ return r.id === id; })[0]; }
+function route(id){ if (/^trip-/.test(id || '')) return tripRoute(id.slice(5)); return TOURS && TOURS.routes.filter(function(r){ return r.id === id; })[0]; }
 function m2(a, b){ return km(a, b) * 1000; }
 function ftTxt(mt){ var ft = mt * 3.28084; return ft < 900 ? Math.round(ft / 10) * 10 + ' ft' : (mt / 1609.34).toFixed(1) + ' mi'; }
 function dirTxt(a, b){
