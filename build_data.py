@@ -84,6 +84,33 @@ def trips():
     return out
 
 
+def tour_stops():
+    """Walking tours: one post per stop in the Walking Tours blog. Category = which tour, tag "start" = first stop."""
+    items, url, n = [], f"{SITE}/walking-tours?format=json", 0
+    while url and n < 30:
+        n += 1
+        d = get(url)
+        items += d.get("items") or []
+        p = d.get("pagination") or {}
+        url = f"{SITE}{p['nextPageUrl']}&format=json" if p.get("nextPage") else None
+        time.sleep(0.3)
+    out = []
+    for i in items:
+        loc = i.get("location") or {}
+        lat, lng = loc.get("markerLat"), loc.get("markerLng")
+        if not (lat and lng and 46.4 < lat < 48.4 and -124.4 < lng < -122.2):
+            continue
+        inner = trip_body(i.get("body"))
+        paras = [strip(x) for x in re.findall(r"<p[^>]*>([\s\S]*?)</p>", inner)]
+        img = i.get("assetUrl") or ""
+        out.append({"id": i.get("urlId") or i.get("id"), "t": strip(i.get("title")), "u": i.get("fullUrl"),
+                    "img": img if "squarespace-cdn.com" in img else "", "fp": focal(i.get("mediaFocalPoint")),
+                    "cat": i.get("categories") or [], "tag": i.get("tags") or [],
+                    "ll": [round(lat, 6), round(lng, 6)], "addr": loc.get("addressLine1") or "",
+                    "desc": "\n\n".join(p for p in paras if p) or strip(inner)})
+    return out
+
+
 def main(out="data.json"):
     data = {"built": int(time.time() * 1000), "cols": {}, "events": [], "trips": []}
     for slug in COLLECTIONS:
@@ -92,6 +119,12 @@ def main(out="data.json"):
             print(slug, len(data["cols"][slug]))
         except Exception as e:  # keep going; one bad collection shouldn't sink the build
             print(slug, "FAILED", e, file=sys.stderr)
+    try:
+        data["tourStops"] = tour_stops()
+        print("tour stops", len(data["tourStops"]))
+    except Exception as e:
+        print("tour stops FAILED", e, file=sys.stderr)
+        data["tourStops"] = []
     try:
         data["trips"] = trips()
         print("trips", len(data["trips"]))
