@@ -236,6 +236,21 @@
 .ea-go .dist{font:800 30px/1 'Barlow Condensed',sans-serif;color:#ffb08f;white-space:nowrap}
 .ea-prog{height:6px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}.ea-prog i{display:block;height:100%;background:var(--o)}
 .ea-stop.seen .ea-num{background:#2e8b57}
+.ea-stop.cur{box-shadow:0 0 0 2px var(--o)}
+button.ea-stop{width:100%;text-align:left;font:inherit;color:inherit;border:0}
+.ea-pbar,.ea-pstrip{display:flex;align-items:center;gap:12px;margin:12px;padding:12px 14px;border-radius:14px;background:#FFF4EC;border:1.5px solid #FFD2BD}
+.ea-pbar .em,.ea-pstrip .em{font-size:30px;line-height:1}.ea-pbar .tx,.ea-pstrip .tx{flex:1;display:grid;gap:3px}.ea-pbar small,.ea-pstrip small{color:var(--mut);font-size:13px}
+.ea-pbar .ar{font-size:28px;color:var(--o2)}.ea-pbar .ea-prog{margin:4px 0 0}
+.ea-phead{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px}.ea-phead div{background:var(--t2);color:#fff;border-radius:14px;padding:14px;display:grid;gap:2px}
+.ea-phead b{font:800 34px/1 'Barlow Condensed',sans-serif}.ea-phead small{opacity:.85;font-size:14px}
+.ea-pauto{display:flex;align-items:center;gap:12px;margin:0 12px 4px;padding:12px 14px;background:var(--card);border-radius:12px;box-shadow:0 1px 0 var(--line)}.ea-pauto span{flex:1;display:grid;gap:2px}.ea-pauto small{color:var(--mut);font-size:13px}
+.ea-pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+.ea-pcard{position:relative;display:grid;gap:6px;align-content:start;padding:14px 12px;background:var(--card);border-radius:14px;box-shadow:0 1px 0 var(--line);border:2px solid transparent}
+.ea-pcard .em{font-size:34px;line-height:1}.ea-pcard b{font:800 19px/1.05 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--t2)}.ea-pcard small{color:var(--mut);font-size:12.5px}
+.ea-pcard .ck{display:none;position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:#2e8b57;color:#fff;place-items:center;font-weight:700}
+.ea-pcard.full{border-color:#2e8b57;background:#F1FAF4}.ea-pcard.full .ck{display:grid}
+.ea-pdone{margin:12px;padding:14px;border-radius:14px;background:#F1FAF4;border:2px solid #2e8b57;display:grid;gap:10px;text-align:center}.ea-pdone b{font:800 22px/1.1 'Barlow Condensed',sans-serif;color:#1f6b42}
+.ea-pok{margin:0;color:#2e8b57;font-weight:700}.ea-pmsg{padding:10px 12px;border-radius:10px;background:#EEF4F5;font-size:15px}.ea-pmsg.ok{background:#dff1e6;color:#1f6b42;font-weight:700}.ea-pmsg.err{background:#FDECE6;color:#9a3412}
 .ea-me{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px rgba(26,115,232,.25)}
 .ea-mk.cur{background:#FF5115;transform:rotate(-45deg) scale(1.25)}.ea-mk.done{background:#2e8b57}
 /* skeleton */
@@ -354,15 +369,15 @@ var S = {
     {t:'Build a Plan', img:'tiles/build-a-plan.jpg', go:'#/plan'},
     {t:'BINGO!', img:'tiles/bingo.jpg', go:'/bingo'},
     {t:'Sunset Spotter', img:'tiles/sunset.jpg', go:'/sunset'},
-    {t:'Wild Side Passport', img:'tiles/passport.png', go:'/passport'},
+    {t:'Wild Side Passport', img:'tiles/passport.png', go:'#/passport'},
     {t:'Explorer Quiz', img:'tiles/quiz.png', go:'/quiz'},
     {t:'Tides', img:'tiles/tides.jpg', go:'/tides'},
     {t:'Log a Sighting!', img:'tiles/sighting.png', go:'/sightings'}
   ],
   /* The More tab. [label, link] — same link rules as above; add ',1' to open outside the app */
   more: [
-    ['Plan your trip', [['Shelton walking tours (GPS)','#/tours'],['Ready-made trips','#/trips'],['My Trips','#/plan'],['Weather & tides','#/weather'],['Share a photo','#/camera'],['Add the app to your phone','install']]],
-    ['Play', [['BINGO!','/bingo'],['Sunset Spotter','/sunset'],['Wild Side Passport','/passport'],['Explorer Quiz','/quiz'],['Log a sighting','/sightings']]],
+    ['Plan your trip', [['Passport: stamps & badges','#/passport'],['Shelton walking tours (GPS)','#/tours'],['Ready-made trips','#/trips'],['My Trips','#/plan'],['Weather & tides','#/weather'],['Share a photo','#/camera'],['Add the app to your phone','install']]],
+    ['Play', [['BINGO!','/bingo'],['Sunset Spotter','/sunset'],['Wild Side Passport','#/passport'],['Explorer Quiz','/quiz'],['Log a sighting','/sightings']]],
     ['Guides', [['Hikes Guide','/hikesguide'],['Adventure Guide','/wildsideguide'],['Shellfish Guide','https://www.shellfishtrail.org/'],['Waterfall Trail','https://www.waterfalltrail.org/'],['Tribal Guide to Maritime Washington','https://maritimewa.org/tribal-guide/']]],
     ['Visitor information', [['Shelton Chamber, Caboose & Hoodsport visitor info','https://masonchamber.com/visit/'],['North Mason & Union visitor centers','https://northmasonchamber.com/visitor-information-center/']]],
     ['Roads & traffic', [['WSDOT real-time traffic map','https://wsdot.com/Travel/Real-time/Map/',1],['Mason County road closures','https://masoncountywa.gov/departments/public_works/road_closures.php'],['City of Shelton road work','https://www.sheltonwa.gov/government/departments/public_works/road_construction_and_traffic_impacts.php']]],
@@ -384,9 +399,12 @@ var S = {
   handle: '@explorehoodcanal',
   /* walking tours come from the Walking Tours blog: one post per stop, category = tour, tag "start" = first stop.
      Add a line here to give a tour its blurb (and a short link name); tours show in this order, then any new ones. */
+  /* Passport: every walking tour, plus every trip tagged "passport", is a passport trail.
+     A trail's badge is its emoji here (trips: by the post's URL slug). New trails get 🏅. */
+  badges: {'oyster-trail': '🦪', 'waterfall-chase': '💧', 'olympic-edge-hikes': '⛰️', 'tollie-to-trestle-history-loop': '🚂'},
   tours: [
-    ['Downtown Shelton', "Storefronts, banks and civic buildings from Shelton's logging-boom years, starting at the Historical Society museum on Railroad Avenue.", 'downtown'],
-    ['Hillside Homes', "The houses of Shelton's mill owners, doctors and merchants on the hill above downtown, starting at the Mason County Courthouse.", 'hillside']
+    ['Downtown Shelton', "Storefronts, banks and civic buildings from Shelton's logging-boom years, starting at the Historical Society museum on Railroad Avenue.", 'downtown', '🏛️'],
+    ['Hillside Homes', "The houses of Shelton's mill owners, doctors and merchants on the hill above downtown, starting at the William G. Reed Public Library.", 'hillside', '🏡']
   ]
 };
 /* ───────────────────────── END OF SETTINGS ───────────────────────── */
@@ -534,7 +552,7 @@ function buildTours(rows){
    a listing on the site, or a Google Maps link for places that aren't listings.
    The words after the link are the note for that stop. Tag the post "walking" for GPS walking mode. */
 var TRIPS = [];
-function tripRow(i){ return {id: i.urlId || (i.fullUrl || '').split('/').pop(), t: strip(i.title), u: i.fullUrl, img: i.assetUrl, ex: strip(i.excerpt), tag: i.tags || [], cat: i.categories || [], d: i.publishOn || null, body: tripBody(i.body)}; }
+function tripRow(i){ return {id: i.urlId || (i.fullUrl || '').split('/').pop(), t: strip(i.title), u: i.fullUrl, img: realImg(i.assetUrl), ex: strip(i.excerpt), tag: i.tags || [], cat: i.categories || [], d: i.publishOn || null, body: tripBody(i.body)}; }
 function tripBody(b){ b = (b || '').replace(/<style[\s\S]*?<\/style>/g, ''); var m = /data-sqsp-text-block-content>([\s\S]*?)<\/div>/.exec(b); return m ? m[1] : b; }
 function llFromMaps(h){
   var d = h; try { d = decodeURIComponent(h); } catch (e) {}
@@ -548,23 +566,27 @@ function parseTrip(r){
   Array.prototype.forEach.call(doc.querySelectorAll('p,h2,h3,h4'), function(p){ if (!p.closest('li')) { var t = p.textContent.trim(); if (t) intro.push(t); } });
   Array.prototype.forEach.call(doc.querySelectorAll('li'), function(li, i){
     if (li.parentNode && li.parentNode.closest && li.parentNode.closest('li')) return;
-    var a = li.querySelector('a'), h = a ? (a.getAttribute('href') || '') : '', name = a ? a.textContent.trim() : '', note = li.textContent.replace(/\s+/g, ' ').trim();
+    var links = li.querySelectorAll('a'), a = links[0], h = a ? (a.getAttribute('href') || '') : '', name = a ? a.textContent.trim() : '', note = li.textContent.replace(/\s+/g, ' ').trim();
     if (name && note.indexOf(name) === 0) note = note.slice(name.length);
+    var more = Array.prototype.slice.call(links, 1).map(function(x){ var t = x.textContent.trim(); if (t && note.slice(-t.length) === t) note = note.slice(0, -t.length).trim(); return x.getAttribute('href') || ''; });
+    var mapLL = null, sitePath = ''; more.forEach(function(x){ var ll2 = llFromMaps(x); if (ll2) mapLL = mapLL || ll2; else if (!sitePath) sitePath = x.replace(/^https?:\/\/(www\.)?explorehoodcanal\.com/i, '').split(/[?#]/)[0].replace(/(.)\/$/, '$1'); });
     note = note.replace(/^[\s\-–—:·.,]+/, '').trim();
     var path = h.replace(/^https?:\/\/(www\.)?explorehoodcanal\.com/i, '').split(/[?#]/)[0].replace(/(.)\/$/, '$1');
     var it = path.charAt(0) === '/' ? IDX[path] : null;
+    if (it && !it.ll && mapLL) { it = Object.assign({}, it, {k: 'trip:' + r.id + ':' + i, ll: mapLL, approx: false, town: it.town || nearTown(mapLL)}); IDX[it.k] = it; }
     if (!it) {
       var ll = h ? llFromMaps(h) : null; if (!name && !note) return;
       var k = 'trip:' + r.id + ':' + i, town = ll ? nearTown(ll) : townOf([], note, name);
       it = {k: k, src: 'trips', custom: true, t: name || note, u: /^https?:/.test(h) ? h : '', img: '', cat: [], tag: [], addr: town, ex: name ? note : '', town: town, label: 'Stop', catL: [], tagL: []};
       if (ll) it.ll = ll; else if (town) { it.ll = S.towns[town]; it.approx = true; }
+      var pic = sitePath.charAt(0) === '/' ? IDX[sitePath] : null; if (pic) { it.img = pic.img; it.fp = pic.fp; it.more = pic.k; }
       it.text = (it.t + ' ' + town + ' ' + note).toLowerCase(); IDX[k] = it;
     }
     stops.push({it: it, note: note});
   });
   var tagL = lc(r.tag || []);
   var cover = r.img || (stops.filter(function(s){ return s.it.img; })[0] || {it: {}}).it.img || '';
-  return {id: r.id, t: r.t, u: r.u, img: cover, intro: intro.join('\n\n') || r.ex || '', ex: r.ex || intro[0] || '', tag: r.tag || [], walking: tagL.indexOf('walking') > -1 || tagL.indexOf('walk') > -1, stops: stops};
+  return {id: r.id, t: r.t, u: r.u, img: cover, intro: intro.join('\n\n') || r.ex || '', ex: r.ex || intro[0] || '', tag: r.tag || [], walking: tagL.indexOf('walking') > -1 || tagL.indexOf('walk') > -1, passport: tagL.indexOf('passport') > -1, stops: stops};
 }
 function tripById(id){ return TRIPS.filter(function(t){ return t.id === id; })[0]; }
 function tripMiles(tr){ var m = 0, s = tr.stops; for (var i = 1; i < s.length; i++) if (s[i].it.ll && s[i-1].it.ll) m += mi(s[i-1].it.ll, s[i].it.ll); return m; }
@@ -597,7 +619,7 @@ function loadData(){
   var evP = fetchJSON(S.feed).then(function(j){ return j.upcoming || j.items || []; }).catch(function(){ return null; });
   var colP, fileTrips = null, fileTours = null;
   var tsP = ON_SITE ? getRaw('walking-tours').then(function(items){ return items.map(tourRow); }).catch(function(){ return null; }) : Promise.resolve(null);
-  var trP = ON_SITE ? fetch('/trips?format=json', {credentials: 'same-origin'}).then(function(r){ return r.json(); }).then(function(d){ return (d.items || []).map(tripRow); }).catch(function(){ return null; }) : Promise.resolve(null);
+  var trP = ON_SITE ? getRaw('trips').then(function(items){ return items.map(tripRow); }).catch(function(){ return null; }) : Promise.resolve(null);
   if (ON_SITE) {
     colP = Promise.all(S.collections.map(getCol)).then(function(list){
       var cols = {}; S.collections.forEach(function(s, i){ if (list[i]) cols[s] = list[i]; else if (cached && cached.cols && cached.cols[s]) cols[s] = cached.cols[s]; }); return cols; });
@@ -655,7 +677,14 @@ function gmaps(list){
   return u;
 }
 function appBase(){ return ON_SITE ? location.href.split('#')[0] : S.appUrl; }
-function shareLink(list, name){ return appBase() + '#/share/' + encodeURIComponent(name || 'Hood Canal trip') + '/' + list.map(function(p){ return encodeURIComponent(p.k); }).join('~'); }
+function shareKey(p){ return (p.custom || /^trip:/.test(p.k || '')) && p.ll ? '@' + p.ll[0].toFixed(5) + ',' + p.ll[1].toFixed(5) + '|' + p.t : p.k; }
+function shareLink(list, name){ return appBase() + '#/share/' + encodeURIComponent(name || 'Hood Canal trip') + '/' + list.map(function(p){ return encodeURIComponent(shareKey(p)); }).join('~'); }
+function pinItem(k){ /* "@lat,lng|Name": a place that is not a listing */
+  if (IDX[k]) return IDX[k];
+  var m = /^@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)\|(.+)$/.exec(k || ''); if (!m || !goodPin(+m[1], +m[2])) return null;
+  var ll = [+m[1], +m[2]], town = nearTown(ll), t = m[3].slice(0, 80);
+  return IDX[k] = {k: k, src: 'pins', custom: true, t: t, u: '', img: '', cat: [], tag: [], addr: town, ex: '', town: town, label: 'Stop', catL: [], tagL: [], ll: ll, text: (t + ' ' + town).toLowerCase()};
+}
 function asset(u){ return /^https?:/.test(u) ? u : (ON_SITE ? S.appUrl : '') + u; }
 /* where a link goes: app screen, page inside the app, or outside */
 function go(u, title, ext){
@@ -869,7 +898,7 @@ function vItem(k){
     '<div class="ea-acts"><button class="ea-btn' + (on ? ' saved' : '') + '" data-heart="' + esc(it.k) + '" aria-pressed="' + on + '">' + ic('heart') + (on ? 'In ' + esc(trip().name) : 'Add to ' + esc(trip().name)) + '</button>' +
     '<a class="ea-btn ghost" href="https://www.google.com/maps/dir/?api=1&destination=' + q + '" target="_blank" rel="noopener">' + ic('go') + 'Directions</a>' +
     (it.custom ? '' : '<a class="ea-btn ghost" href="' + esc(go(it.u, it.t)) + '">' + ic('ext') + 'Full page</a>') +
-    '<button class="ea-btn ghost" data-act="shareitem" data-k="' + esc(it.k) + '">' + ic('share') + 'Share</button></div>' +
+    '<button class="ea-btn ghost" data-act="shareitem" data-k="' + esc(it.k) + '">' + ic('share') + 'Share</button></div>' + passStrip(it.k) +
     (it.ex ? '<p class="ex">' + esc(it.ex) + (it.ex.length > 250 ? '…' : '') + '</p>' : '') +
     (it.ll ? '<div class="ea-minimap" id="ea-mini"></div>' : '') + '</div>';
   if (it.ll && READY) {
@@ -911,7 +940,7 @@ function vTripList(){
   if (!READY) return vLoading();
   if (!TRIPS.length) return '<div class="ea-empty"><h3>No trips yet</h3>Check back soon.</div>';
   return '<p class="ea-intro">Days we have planned for you. Open one, then save it to My Trips to change it up, add stops or share it.</p>' + TRIPS.map(function(tr){
-    return '<a class="ea-route" href="#/trip/' + encodeURIComponent(tr.id) + '"><div class="ph">' + (tr.img ? '<img loading="lazy" src="' + esc(img(tr.img, 1000)) + '" alt="">' : '') + '<b>' + esc(tr.t) + '</b></div><div class="bd"><small>' + tr.stops.length + ' stops' + (tr.walking ? ' · walking' : tripMiles(tr) < 1 ? '' : ' · about ' + Math.round(tripMiles(tr) * 1.3) + ' mi of driving') + '</small><p>' + esc(tr.ex) + '</p></div></a>'; }).join('') + '<div style="height:20px"></div>';
+    return '<a class="ea-route" href="#/trip/' + encodeURIComponent(tr.id) + '"><div class="ph">' + (tr.img ? '<img loading="lazy" src="' + esc(img(tr.img, 1000)) + '" alt="">' : '') + '<b>' + esc(tr.t) + '</b></div><div class="bd"><small>' + (tr.passport ? (S.badges[tr.id] || '🏅') + ' Passport trail · ' : '') + tr.stops.length + ' stops' + (tr.walking ? ' · walking' : tripMiles(tr) < 1 ? '' : ' · about ' + Math.round(tripMiles(tr) * 1.3) + ' mi of driving') + '</small><p>' + esc(tr.ex) + '</p></div></a>'; }).join('') + '<div style="height:20px"></div>';
 }
 function tripSaved(id){ return T.list.filter(function(t){ return t.from === id; })[0]; }
 function vTrip(id){
@@ -926,10 +955,11 @@ function vTrip(id){
     (tr.walking ? '<a href="#/tour/trip-' + encodeURIComponent(id) + '/go">' + ic('go') + 'Start walking</a>' : '<a href="' + esc(gmaps(list)) + '" target="_blank" rel="noopener">' + ic('go') + 'Drive it</a>') +
     '<button data-act="sharetrip" data-v="' + esc(id) + '">' + ic('share') + 'Share</button></div>';
   h += tr.intro.split(/\n\n+/).map(function(par){ return '<p class="ea-intro">' + esc(par) + '</p>'; }).join('');
+  if (tr.passport) { var pt = passTrail(tr.id); if (pt) h += passBar(pt); }
   h += '<div class="ea-sum"><span><b>' + tr.stops.length + '</b> stops</span><span>' + (tripMiles(tr) < 1 ? 'all close together' : tr.walking ? 'about <b>' + (tripMiles(tr)).toFixed(1) + '</b> mi on foot' : 'about <b>' + Math.round(tripMiles(tr) * 1.3) + '</b> mi of driving') + '</span></div>';
   h += '<div class="ea-minimap" id="ea-trmap" style="height:240px;margin:12px"></div>';
-  h += '<div class="ea-stops" style="gap:8px">' + tr.stops.map(function(s, i){ var it = s.it, href = '#/i/' + encodeURIComponent(it.k);
-    return '<div class="ea-stop" style="align-items:flex-start"><span class="ea-num">' + (i + 1) + '</span><a class="th" href="' + href + '">' + (it.img ? '<img loading="lazy" src="' + esc(img(it.img, 300)) + '" alt="">' : '') + '</a><a class="bd" href="' + href + '"><h3>' + esc(it.t) + '</h3><small>' + esc([it.custom ? '' : it.label, it.town].filter(Boolean).join(' · ')) + '</small>' + (s.note ? '<p style="margin:4px 0 0;font-size:14px;line-height:1.35;color:var(--ink)">' + esc(s.note) + '</p>' : '') + '</a></div>'; }).join('') + '</div>';
+  h += '<div class="ea-stops" style="gap:8px">' + tr.stops.map(function(s, i){ var it = s.it, href = '#/i/' + encodeURIComponent(it.more || it.k);
+    return '<div class="ea-stop" style="align-items:flex-start"><span class="ea-num">' + (i + 1) + '</span><a class="th" href="' + href + '">' + (it.img ? '<img loading="lazy" src="' + esc(img(it.img, 300)) + '" alt="">' : '') + '</a><a class="bd" href="' + href + '"><h3>' + (tr.passport && STAMPS[it.k] ? '✓ ' : '') + esc(it.t) + '</h3><small>' + esc([it.custom ? '' : it.label, it.town].filter(Boolean).join(' · ')) + '</small>' + (s.note ? '<p style="margin:4px 0 0;font-size:14px;line-height:1.35;color:var(--ink)">' + esc(s.note) + '</p>' : '') + '</a></div>'; }).join('') + '</div>';
   h += '<p class="ea-note">' + (saved ? 'This trip is in My Trips, where you can reorder it, add stops or remove some.' : 'Save it to My Trips to reorder stops, add your own, or take it offline.') + '</p><div style="height:24px"></div>';
   setTimeout(function(){ var el = document.getElementById('ea-trmap'); if (el) drawMap(el, list, {numbered: true, line: true, maxZoom: tr.walking ? 17 : 15}); }, 0);
   warmImages(list.filter(function(x){ return x.img; }).map(function(x){ return img(x.img, 300); }));
@@ -938,10 +968,10 @@ function vTrip(id){
 function vShare(name, payload){
   if (payload == null) { payload = name; name = 'Shared trip'; }
   topBar({back: false, title: name});
-  var keys = payload.split('~').map(decodeURIComponent), list = keys.map(function(k){ return IDX[k]; }).filter(Boolean);
   if (!READY) return vLoading();
+  var keys = payload.split('~').map(function(x){ try { return decodeURIComponent(x); } catch (e) { return x; } }), list = keys.map(function(k){ return IDX[k] || pinItem(k); }).filter(Boolean);
   if (!list.length) return '<div class="ea-empty"><h3>Trip not found</h3>These places may have been removed.</div>';
-  vShare.list = list; vShare.name = name;
+  vShare.list = list; vShare.nm = name;
   return '<p class="ea-intro">Someone shared a ' + list.length + '-stop Hood Canal trip with you: <b>' + esc(name) + '</b>.</p><div class="ea-list" style="gap:8px">' + list.map(function(it, i){ return row(it, (i + 1) + ' · ' + (it.town || '')); }).join('') + '</div><div style="display:grid;gap:8px;padding:0 12px 28px"><button class="ea-btn" data-act="takeplan">Save as a new trip</button><button class="ea-btn ghost" data-act="addplan">Add these to ' + esc(trip().name) + '</button></div>';
 }
 function vSearch(){
@@ -963,7 +993,7 @@ function render(dataChanged){
   if (h.charAt(0) !== '/') h = '/';
   var p = h.split('/').filter(Boolean);
   var same = h === curHash;
-  if (!same) { scrollMem[curHash] = V.scrollTop; if (curHash.split('/')[1] !== p[0] || (p[0] === 'l' && curHash !== h)) { ui.town = ''; ui.mode = 'list'; } curHash = h; }
+  if (!same) { Array.prototype.forEach.call(root.querySelectorAll('.ea-sheet'), function(x){ x.remove(); }); scrollMem[curHash] = V.scrollTop; if (curHash.split('/')[1] !== p[0] || (p[0] === 'l' && curHash !== h)) { ui.town = ''; ui.mode = 'list'; } curHash = h; }
   var keep = same ? V.scrollTop : (scrollMem[h] || 0);
   var html;
   if (!p.length) { topBar(); html = vHome(); }
@@ -982,6 +1012,8 @@ function render(dataChanged){
   else if (p[0] === 'trips') html = vTripList();
   else if (p[0] === 'trip') html = vTrip(decodeURIComponent(p[1] || ''));
   else if (p[0] === 'tour') html = vTour(p[1], p[2], p[3]);
+  else if (p[0] === 'passport') html = p[1] === 'import' ? vPassImport(p.slice(2).join('/')) : p[1] ? vPassTrail(decodeURIComponent(p[1])) : vPassport();
+  else if (p[0] === 'import') html = vQuizImport(decodeURIComponent(p[1] || ''), p.slice(2).join('/'));
   else if (p[0] === 'search') { if (dataChanged && document.getElementById('ea-q')) { document.getElementById('ea-res').innerHTML = searchRes(); return; } html = vSearch(); }
   else { topBar(); html = vHome(); }
   V.classList.toggle('ea-fixed', p[0] === 'web');
@@ -1026,7 +1058,7 @@ root.addEventListener('click', function(e){
   else if (a === 'smart') { plan = smartOrder(plan); savePlan(); render(); toast(here ? 'Ordered from where you are' : 'Ordered to cut down on driving'); }
   else if (a === 'share') sharePlan();
   else if (a === 'takeplan' || a === 'addplan') { var add = (vShare.list || []).map(snap);
-    if (a === 'takeplan') newTrip(vShare.name || 'Shared trip', add); else { plan = plan.concat(add.filter(function(s){ return !inPlan(s.k); })); savePlan(); }
+    if (a === 'takeplan') newTrip(vShare.nm || 'Shared trip', add); else { plan = plan.concat(add.filter(function(s){ return !inPlan(s.k); })); savePlan(); }
     location.hash = '#/plan'; toast('Saved to this phone'); }
   else if (a === 'install') { e.preventDefault(); installApp(); }
   else if (a === 'hometab') { ui.homeTab = v; var w = document.getElementById('ea-tilewrap'); if (w) w.outerHTML = tileTabs(); }
@@ -1046,7 +1078,19 @@ root.addEventListener('click', function(e){
   else if (a === 'camstyle') { cam.style = v; Array.prototype.forEach.call(root.querySelectorAll('[data-act=camstyle]'), function(x){ x.classList.toggle('on', x === b); }); camDraw(); }
   else if (a === 'camtown') { cam.town = v; Array.prototype.forEach.call(root.querySelectorAll('[data-act=camtown]'), function(x){ x.classList.toggle('on', x === b); }); camCaption(); camDraw(); }
   else if (a === 'camshare') camShare();
-  else if (a === 'walkreset') { var rr = b.getAttribute('data-v'); seen[rr] = []; store(SEEN_KEY, seen); render(); }
+  else if (a === 'walkreset') { var rr = b.getAttribute('data-v'), rt = route(rr), had = rt ? rt.stops.filter(function(s){ return STAMPS[s.id]; }) : [];
+    if (had.length && !confirm('Start this tour over? This clears your ' + had.length + ' passport check-in' + (had.length > 1 ? 's' : '') + ' on it.')) return;
+    had.forEach(function(s){ unstamp(s.id); }); seen[rr] = []; store(SEEN_KEY, seen); render(); }
+  else if (a === 'stamp') openStamp(v);
+  else if (a === 'stampgps') stampGps(v, b);
+  else if (a === 'stampphoto') { var fi = document.getElementById('ea-stampfile'); if (fi) { fi.value = ''; fi.click(); } }
+  else if (a === 'unstamp') { unstamp(v); var sh4 = b.closest('.ea-sheet'); if (sh4) sh4.remove(); render(); toast('Check-in removed'); }
+  else if (a === 'badge') badgeSheet(v);
+  else if (a === 'badgedl') badgeSave(v, false);
+  else if (a === 'badgeshare') badgeSave(v, true);
+  else if (a === 'autostamp') { if (autoOn()) { store('ehcAutoStamp', 0); stopAuto(); toast('Auto check-in is off'); render(); } else autoStart(true); }
+  else if (a === 'passqr') qrSheet('Take the Passport with you', appBase() + '#/passport', 'Scan with your phone camera. Check in at stops and earn badges on your phone.');
+  else if (a === 'passimport') passImportDo();
   else if (a === 'walkskip') { walkAdvance(true); }
   else if (a === 'camsave') camSave();
   else if (a === 'offline') saveOffline(b);
@@ -1169,7 +1213,10 @@ function dirTxt(a, b){
   var r = Math.PI / 180, y = Math.sin((b[1]-a[1])*r) * Math.cos(b[0]*r), x = Math.cos(a[0]*r)*Math.sin(b[0]*r) - Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);
   var deg = (Math.atan2(y, x) / r + 360) % 360; return ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'][Math.round(deg / 45) % 8];
 }
-function seenOf(id){ return seen[id] || []; }
+function seenOf(id){ /* stops done on this route: passport stamps, plus stops skipped on a walk */
+  var r = route(id), sk = seen[id] || []; if (!r) return sk;
+  return r.stops.filter(function(s){ return STAMPS[s.id] || sk.indexOf(s.id) > -1; }).map(function(s){ return s.id; });
+}
 function vTours(){
   topBar({back: true, title: 'Walking tours'});
   if (!TOURS) { loadTours().then(function(){ if (/^#\/tours/.test(location.hash)) render(); }); return '<div class="ea-empty">Loading the tours…</div>'; }
@@ -1255,7 +1302,7 @@ function onWalkPos(p){
 }
 function walkAdvance(skip){
   var r = walk.route; if (!r) return; var i = nextIdx(r); if (i < 0) return;
-  seen[r.id] = seenOf(r.id).concat([r.stops[i].id]); store(SEEN_KEY, seen);
+  if (skip) { seen[r.id] = (seen[r.id] || []).concat([r.stops[i].id]); store(SEEN_KEY, seen); } else stamp(r.stops[i].id, 'walk');
   paintMarks(); var g = document.getElementById('ea-go'); if (g) g.innerHTML = walkCard(r, here);
   if (skip) toast('Skipped stop ' + (i + 1));
 }
@@ -1263,6 +1310,272 @@ function stopWalk(){
   if (walk.id != null && navigator.geolocation) navigator.geolocation.clearWatch(walk.id);
   walk.id = null; walk.me = null;
   if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
+}
+
+/* ---------- passport: check-ins (stamps) and badges ----------
+   Every walking tour, and every trip tagged "passport", is a trail. A stop is stamped when you
+   arrive (walk mode, or auto check-in), or by a GPS or photo check-in. Saved on this phone only. */
+var STAMP_KEY = 'ehcStamps.v1', PHOTO_KEY = 'ehcStampPhotos.v1', BADGE_KEY = 'ehcBadges.v1';
+var STAMPS = store(STAMP_KEY) || {};
+(function(){ /* tour stops visited before the passport came to the app */
+  if (store('ehcStampsMig')) return;
+  Object.keys(seen).forEach(function(r){ (seen[r] || []).forEach(function(id){ if (!STAMPS[id]) STAMPS[id] = {d: Date.now(), m: 'walk'}; }); });
+  seen = {}; store(SEEN_KEY, seen); store(STAMP_KEY, STAMPS); store('ehcStampsMig', 1);
+})();
+function photos(){ return store(PHOTO_KEY) || {}; }
+function stamp(k, m, photo){
+  if (!k || KIOSK) return false;
+  var fresh = !STAMPS[k];
+  if (fresh) { STAMPS[k] = {d: Date.now(), m: m}; store(STAMP_KEY, STAMPS); }
+  if (photo) { var ph = photos(); ph[k] = photo; try { localStorage.setItem(PHOTO_KEY, JSON.stringify(ph)); } catch (e) { toast('Checked in. This phone is out of room for the photo.'); } }
+  if (fresh) checkBadges(k);
+  return fresh;
+}
+function unstamp(k){ delete STAMPS[k]; store(STAMP_KEY, STAMPS); var ph = photos(); if (ph[k]) { delete ph[k]; store(PHOTO_KEY, ph); } }
+function passTrails(){
+  var out = [];
+  ((TOURS && TOURS.routes) || []).forEach(function(r){
+    var meta = (S.tours || []).filter(function(x){ return x[2] === r.id || x[0] === r.name; })[0];
+    out.push({id: r.id, kind: 'walk', tour: true, name: r.name, emoji: (meta && meta[3]) || '🚶', blurb: r.blurb, href: '#/tour/' + r.id,
+      img: (r.stops.filter(function(x){ return x.img; })[0] || {}).img ? asset(r.stops.filter(function(x){ return x.img; })[0].img) : '',
+      stops: r.stops.map(function(st, i){ return {k: st.id, t: st.t, ll: st.ll, img: st.img ? asset(st.img) : '', sub: (st.addr || '').replace(', Shelton', ''), href: '#/tour/' + r.id + '/' + i}; })});
+  });
+  TRIPS.forEach(function(tr){
+    if (!tr.passport) return;
+    out.push({id: tr.id, kind: tr.walking ? 'walk' : 'drive', name: tr.t, emoji: S.badges[tr.id] || '🏅', blurb: tr.ex, href: '#/trip/' + encodeURIComponent(tr.id), img: tr.img ? img(tr.img, 600) : '',
+      stops: tr.stops.filter(function(s){ return s.it.ll; }).map(function(s){ var it = s.it; return {k: it.k, t: it.t, ll: it.ll, img: it.img ? img(it.img, 300) : '', sub: it.town || '', href: '#/i/' + encodeURIComponent(it.more || it.k), note: s.note}; })});
+  });
+  out.forEach(function(t){ t.done = t.stops.filter(function(s){ return STAMPS[s.k]; }).length; t.full = t.stops.length > 0 && t.done === t.stops.length; });
+  return out;
+}
+function passTrail(id){ return passTrails().filter(function(t){ return t.id === id; })[0]; }
+function checkBadges(k){
+  var got = store(BADGE_KEY) || {};
+  passTrails().forEach(function(t){
+    if (!t.full || got[t.id] || !t.stops.some(function(s){ return s.k === k; })) return;
+    got[t.id] = Date.now(); store(BADGE_KEY, got);
+    setTimeout(function(){ toast(t.emoji + ' Badge earned: ' + t.name + '!'); if (navigator.vibrate) navigator.vibrate([80, 60, 80, 60, 200]); }, 900);
+  });
+}
+function passBar(t){
+  var pct = t.stops.length ? Math.round(t.done / t.stops.length * 100) : 0;
+  return '<a class="ea-pbar" href="#/passport/' + encodeURIComponent(t.id) + '"><span class="em">' + t.emoji + '</span><span class="tx"><b>Passport trail</b><small>' + (t.full ? 'Badge earned · all ' + t.stops.length + ' stops' : t.done + ' of ' + t.stops.length + ' stops checked in') + '</small><span class="ea-prog"><i style="width:' + pct + '%"></i></span></span>' + '<span class="ar">›</span></a>';
+}
+function passStrip(k){
+  if (!READY || !k) return '';
+  var hits = passTrails().filter(function(t){ return t.stops.some(function(s){ return s.k === k; }); }); if (!hits.length) return '';
+  var on = STAMPS[k];
+  return '<div class="ea-pstrip"><span class="em">' + hits[0].emoji + '</span><span class="tx"><b>Passport stop</b><small>' + hits.map(function(t){ return esc(t.name); }).join(' · ') + '</small></span>' +
+    (KIOSK ? '' : on ? '<button class="ea-chip on" data-act="stamp" data-v="' + esc(k) + '">✓ Checked in</button>' : '<button class="ea-chip" data-act="stamp" data-v="' + esc(k) + '">Check in</button>') + '</div>';
+}
+function vPassport(){
+  topBar({back: true, title: 'Passport'});
+  if (!READY) return vLoading();
+  if (!TOURS) loadTours().then(function(){ if (/^#\/passport/.test(location.hash)) render(); });
+  var tr = passTrails(), all = 0, got = 0, badges = 0;
+  tr.forEach(function(t){ all += t.stops.length; got += t.done; if (t.full) badges++; });
+  var h = '<div class="ea-phead"><div><b>' + got + '</b><small>of ' + all + ' stops</small></div><div><b>' + badges + '</b><small>of ' + tr.length + ' badges</small></div></div>';
+  h += '<p class="ea-intro">' + (KIOSK ? 'Collect a stamp at every stop and earn a badge for each trail you finish. It works on your phone: scan to take it with you.'
+    : got ? 'Keep going! Arrive at a stop and the app checks you in, or check in with your location or a photo.' : 'Collect a stamp at every stop and earn a badge for each trail you finish. Arrive at a stop and the app checks you in, or check in with your location or a photo. Your stamps are saved on this phone.') + '</p>';
+  h += KIOSK ? '<div style="padding:0 12px"><button class="ea-btn" data-act="passqr">' + ic('share') + 'Take the Passport on your phone</button></div>'
+    : '<div class="ea-pauto"><span><b>Auto check-in</b><small>' + (autoOn() ? 'On: stops stamp when you arrive while the app is open.' : 'Stamp stops automatically while the app is open.') + '</small></span><button class="ea-chip' + (autoOn() ? ' on' : '') + '" data-act="autostamp">' + (autoOn() ? 'On' : 'Turn on') + '</button></div>';
+  h += '<div class="ea-pgrid">' + tr.map(function(t){ var pct = t.stops.length ? Math.round(t.done / t.stops.length * 100) : 0;
+    return '<a class="ea-pcard' + (t.full ? ' full' : '') + '" href="#/passport/' + encodeURIComponent(t.id) + '"><span class="ck">✓</span><span class="em">' + t.emoji + '</span><b>' + esc(t.name) + '</b><span class="ea-prog"><i style="width:' + pct + '%"></i></span><small>' + (t.full ? 'Badge earned' : t.done + ' of ' + t.stops.length + ' stops') + ' · ' + (t.kind === 'walk' ? 'walk' : 'drive') + '</small></a>'; }).join('') + '</div>';
+  if (!tr.length) h += '<div class="ea-empty">Loading the trails…</div>';
+  return h + '<div style="height:24px"></div>';
+}
+function nextStop(t){ for (var i = 0; i < t.stops.length; i++) if (!STAMPS[t.stops[i].k]) return i; return -1; }
+function vPassTrail(id){
+  topBar({back: true, title: 'Passport'});
+  if (!READY) return vLoading();
+  if (!TOURS) loadTours().then(function(){ if (/^#\/passport/.test(location.hash)) render(); });
+  var t = passTrail(id); if (!t) return TOURS ? vPassport() : '<div class="ea-empty">Loading the trail…</div>';
+  var ph = photos(), nx = nextStop(t), pct = t.stops.length ? Math.round(t.done / t.stops.length * 100) : 0;
+  var h = '<div class="ea-route" style="margin:0;border-radius:0;box-shadow:none"><div class="ph">' + (t.img ? '<img src="' + esc(t.img) + '" alt="">' : '') + '<b>' + t.emoji + ' ' + esc(t.name) + '</b></div></div>';
+  h += '<div class="ea-sum"><span><b>' + t.done + '</b> of ' + t.stops.length + ' stops</span><span>' + (t.full ? '<b>Badge earned</b>' : t.kind === 'walk' ? 'walking trail' : 'driving trail') + '</span></div><div class="ea-prog" style="margin:0 12px"><i style="width:' + pct + '%"></i></div>';
+  if (t.full) h += '<div class="ea-pdone"><b>' + t.emoji + ' You finished the ' + esc(t.name) + '!</b><button class="ea-btn" data-act="badge" data-v="' + esc(t.id) + '">Get your badge</button></div>';
+  else if (!KIOSK) {
+    var go = t.kind === 'walk' ? '<a class="hot" href="' + (t.tour ? t.href : '#/tour/trip-' + encodeURIComponent(t.id)) + '/go">' + ic('go') + (t.done ? 'Keep walking' : 'Start walking') + '</a>'
+      : '<a class="hot" href="https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + t.stops[nx].ll.join(',') + '" target="_blank" rel="noopener">' + ic('go') + 'Drive to next</a>';
+    h += '<div class="ea-planbar" style="margin-top:12px">' + go + '<button data-act="stamp" data-v="' + esc(t.stops[nx].k) + '">' + ic('pin') + 'Check in</button><a href="' + esc(t.href) + '">' + ic('route') + 'Trail details</a></div>';
+  }
+  if (t.blurb) h += '<p class="ea-intro">' + esc(t.blurb) + '</p>';
+  if (KIOSK) h += '<div style="padding:0 12px 6px"><button class="ea-btn" data-act="passqr">' + ic('share') + 'Take the Passport on your phone</button></div>';
+  h += '<div class="ea-stops" style="gap:8px">' + t.stops.map(function(st, i){ var on = STAMPS[st.k], pic = ph[st.k] || st.img;
+    return '<button class="ea-stop' + (on ? ' seen' : '') + (i === nx ? ' cur' : '') + '" data-act="stamp" data-v="' + esc(st.k) + '"><span class="ea-num">' + (on ? '✓' : i + 1) + '</span><span class="th">' + (pic ? '<img loading="lazy" src="' + esc(pic) + '" alt="">' : '') + '</span><span class="bd"><h3>' + esc(st.t) + '</h3><small>' + esc(st.sub) + (on ? ' · checked in ' + fmtDay(on.d) : i === nx ? ' · next' : '') + '</small></span></button>'; }).join('') + '</div>';
+  h += '<p class="ea-note">' + (t.kind === 'walk' ? 'Walking mode stamps each stop as you reach it.' : 'Check in within about 800 feet of a stop, or with a photo taken there.') + ' Stamps stay on this phone.</p><div style="height:24px"></div>';
+  return h;
+}
+function stopInfo(k){ var tr = passTrails(); for (var i = 0; i < tr.length; i++) for (var j = 0; j < tr[i].stops.length; j++) if (tr[i].stops[j].k === k) return {t: tr[i], s: tr[i].stops[j], i: j}; return null; }
+function openStamp(k){
+  var f = stopInfo(k); if (!f) return;
+  var on = STAMPS[k], pic = photos()[k], s = f.s;
+  var how = on ? {gps: 'with your location', walk: 'on the walking tour', photo: 'with a photo', auto: 'when you arrived', old: 'on the old passport page'}[on.m] || '' : '';
+  sheet('<small style="color:var(--mut);text-transform:uppercase;font-weight:700;letter-spacing:.04em">' + f.t.emoji + ' ' + esc(f.t.name) + ' · stop ' + (f.i + 1) + ' of ' + f.t.stops.length + '</small><h3>' + esc(s.t) + '</h3>' +
+    (pic ? '<img src="' + esc(pic) + '" alt="" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px">' : '') +
+    (s.note ? '<p style="margin:0;font-size:15px;line-height:1.4">' + esc(s.note) + '</p>' : '') +
+    (on ? '<p class="ea-pok">✓ Checked in ' + fmtDay(on.d) + (how ? ' ' + how : '') + '</p>' : '') +
+    '<div id="ea-stampmsg" class="ea-pmsg" style="display:none"></div>' +
+    (KIOSK ? '<button class="ea-btn" data-act="passqr">Check in on your phone</button>'
+      : on ? '<button class="ea-btn ghost" data-act="unstamp" data-v="' + esc(k) + '">Remove check-in</button>'
+      : '<button class="ea-btn" data-act="stampgps" data-v="' + esc(k) + '">' + ic('pin') + 'Check in with my location</button><button class="ea-btn ghost" data-act="stampphoto">' + ic('cam') + 'Check in with a photo</button><input type="file" id="ea-stampfile" accept="image/*" capture="environment" hidden>') +
+    (s.href && location.hash !== s.href ? '<a class="ea-btn ghost" href="' + esc(s.href) + '">More about this stop</a>' : '') +
+    '<button class="ea-btn ghost" data-act="close">Close</button>');
+  var fi = document.getElementById('ea-stampfile');
+  if (fi) fi.addEventListener('change', function(){ var file = fi.files && fi.files[0]; if (!file) return; shrinkPhoto(file, function(url){
+    stamp(k, 'photo', url); var sh = fi.closest('.ea-sheet'); if (sh) sh.remove(); render(); toast('Checked in: ' + s.t); }); });
+}
+function shrinkPhoto(file, cb){
+  var u = URL.createObjectURL(file), im = new Image();
+  im.onload = function(){ var c = document.createElement('canvas'), r = Math.min(1, 420 / Math.max(im.width, im.height)); c.width = Math.round(im.width * r); c.height = Math.round(im.height * r);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); cb(c.toDataURL('image/jpeg', 0.7)); };
+  im.onerror = function(){ URL.revokeObjectURL(u); cb(''); };
+  im.src = u;
+}
+function stampMsg(cls, t){ var m = document.getElementById('ea-stampmsg'); if (!m) return; m.style.display = ''; m.className = 'ea-pmsg ' + cls; m.textContent = t; }
+function stampGps(k, btn){
+  var f = stopInfo(k); if (!f) return;
+  if (!navigator.geolocation) return stampMsg('err', 'Location is not available on this phone. Try the photo check-in.');
+  btn.disabled = true; stampMsg('', 'Finding you…');
+  navigator.geolocation.getCurrentPosition(function(p){
+    var d = m2([p.coords.latitude, p.coords.longitude], f.s.ll), lim = f.t.kind === 'walk' ? 120 : 250;
+    if (d <= lim + Math.min(p.coords.accuracy || 0, 100)) { stamp(k, 'gps'); stampMsg('ok', '✓ Checked in!'); if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+      setTimeout(function(){ var sh = btn.closest('.ea-sheet'); if (sh) sh.remove(); render(); }, 900); }
+    else { btn.disabled = false; stampMsg('err', 'You are about ' + ftTxt(d) + ' away. Get within ' + ftTxt(lim) + ', or check in with a photo.'); }
+  }, function(){ btn.disabled = false; stampMsg('err', 'Could not get your location. Turn on location for this app, or check in with a photo.'); }, {enableHighAccuracy: true, timeout: 15000, maximumAge: 30000});
+}
+/* auto check-in: while the app is open, stamp passport stops you reach */
+var autoW = null;
+function autoOn(){ return !!store('ehcAutoStamp') && !KIOSK; }
+function autoStart(ask){
+  if (!navigator.geolocation || KIOSK) { if (ask) toast('Location is not available here'); return; }
+  if (autoW != null) return;
+  autoW = navigator.geolocation.watchPosition(function(p){
+    if (ask) { ask = false; store('ehcAutoStamp', 1); toast('Auto check-in is on'); if (/^#\/passport/.test(location.hash)) render(); }
+    onAutoPos(p);
+  }, function(){ autoW = null; if (ask) toast('Location permission was declined'); }, {enableHighAccuracy: false, maximumAge: 30000, timeout: 60000});
+}
+function stopAuto(){ if (autoW != null && navigator.geolocation) navigator.geolocation.clearWatch(autoW); autoW = null; }
+function onAutoPos(p){
+  if (!READY) return;
+  var pos = [p.coords.latitude, p.coords.longitude], acc = p.coords.accuracy || 999, hit = [];
+  passTrails().forEach(function(t){ t.stops.forEach(function(s){
+    if (STAMPS[s.k] || !s.ll) return;
+    var lim = t.kind === 'walk' ? (acc <= 35 ? 25 + acc : -1) : (acc <= 400 ? 250 : -1);
+    if (m2(pos, s.ll) < lim && stamp(s.k, 'auto')) hit.push(s.t); }); });
+  if (hit.length) { toast('Passport stamp: ' + hit[0] + (hit.length > 1 ? ' and ' + (hit.length - 1) + ' more' : '')); if (navigator.vibrate) navigator.vibrate([120, 60, 120]); if (/^#\/(passport|trip|tour|i)\//.test(location.hash) || location.hash === '#/passport') render(); }
+}
+setTimeout(function(){ if (autoOn() && navigator.permissions && navigator.permissions.query) {
+  try { navigator.permissions.query({name: 'geolocation'}).then(function(st){ if (st.state === 'granted') autoStart(false); }).catch(function(){}); } catch (e) {} } }, 0);
+/* badge certificate */
+function badgeSheet(id){
+  var t = passTrail(id); if (!t || !t.full) return;
+  sheet('<h3>' + t.emoji + ' Your badge</h3><input id="ea-bname" type="text" maxlength="40" placeholder="Your name (optional)" value="' + esc(store('ehcBadgeName') || '') + '"><canvas id="ea-bcv" width="1200" height="900" style="width:100%;border-radius:12px;background:#F7F1E6"></canvas>' +
+    '<div class="ea-two"><button class="ea-btn" data-act="badgeshare" data-v="' + esc(id) + '">' + ic('share') + 'Share</button><button class="ea-btn ghost" data-act="badgedl" data-v="' + esc(id) + '">Save image</button></div><button class="ea-btn ghost" data-act="close">Close</button>');
+  var inp = document.getElementById('ea-bname');
+  inp.addEventListener('input', function(){ store('ehcBadgeName', inp.value); drawBadge(t, inp.value); });
+  drawBadge(t, inp.value);
+}
+function drawBadge(t, who){
+  var c = document.getElementById('ea-bcv'); if (!c) return; var x = c.getContext('2d'), W = 1200, H = 900;
+  var g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0C4B52'); g.addColorStop(1, '#1C7780'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  function rr(a, b, w, h, r){ x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
+  x.fillStyle = '#FBF7EF'; rr(40, 40, W - 80, H - 80, 28); x.fill(); x.strokeStyle = '#FF5115'; x.lineWidth = 6; rr(56, 56, W - 112, H - 112, 20); x.stroke();
+  x.textAlign = 'center'; x.fillStyle = '#0C4B52'; x.font = '700 34px Barlow, -apple-system, Arial'; x.fillText('EXPLORE HOOD CANAL · WILD SIDE PASSPORT', W / 2, 140);
+  x.font = '130px -apple-system, "Apple Color Emoji", "Segoe UI Emoji", Arial'; x.fillText(t.emoji, W / 2, 300);
+  x.fillStyle = '#FF5115'; x.font = '800 76px "Barlow Condensed", Barlow, Arial'; x.fillText(t.name.toUpperCase(), W / 2, 400, W - 160);
+  x.fillStyle = '#2C322B'; x.font = '28px Barlow, -apple-system, Arial'; x.fillText('Completed by', W / 2, 480);
+  var nm = (who || '').trim() || 'A Hood Canal Explorer'; x.fillStyle = '#0C4B52'; x.font = 'italic 700 56px Georgia, serif'; x.fillText(nm, W / 2, 555, W - 200);
+  var nw = Math.min(x.measureText(nm).width, W - 200); x.strokeStyle = '#FF5115'; x.lineWidth = 3; x.beginPath(); x.moveTo(W / 2 - nw / 2 - 20, 575); x.lineTo(W / 2 + nw / 2 + 20, 575); x.stroke();
+  var when = (store(BADGE_KEY) || {})[t.id] || Date.now();
+  x.fillStyle = '#2C322B'; x.font = '26px Barlow, -apple-system, Arial'; x.fillText(new Date(when).toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'}) + ' · all ' + t.stops.length + ' stops', W / 2, 625);
+  x.font = '20px Barlow, -apple-system, Arial'; x.fillStyle = '#55605A';
+  if (t.stops.length <= 8) t.stops.forEach(function(s, i){ x.fillText('✓  ' + s.t, W / 2, 680 + i * 22, W - 200); });
+  else { var names = t.stops.map(function(s){ return s.t; }), lines = [], cur = ''; names.forEach(function(n){ var nx2 = cur ? cur + '  ·  ' + n : n; if (x.measureText(nx2).width > W - 220) { lines.push(cur); cur = n; } else cur = nx2; }); lines.push(cur);
+    lines.slice(0, 7).forEach(function(l, i){ x.fillText(l, W / 2, 680 + i * 22); }); }
+  x.fillStyle = '#0C4B52'; x.font = '700 22px Barlow, -apple-system, Arial'; x.fillText('explorehoodcanal.com  ·  #ExploreHoodCanal', W / 2, H - 76);
+}
+function badgeSave(id, share){
+  var t = passTrail(id), c = document.getElementById('ea-bcv'); if (!t || !c) return;
+  c.toBlob(function(b){
+    var f = new File([b], 'hood-canal-badge-' + id + '.png', {type: 'image/png'});
+    if (share && navigator.canShare && navigator.canShare({files: [f]})) return navigator.share({files: [f], title: 'Hood Canal Passport', text: 'I finished the ' + t.name + ' on Hood Canal! ' + S.hashtags}).catch(function(){});
+    var u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); }, 4000);
+    if (share) toast('Saved the badge image. Share it from your photos.');
+  }, 'image/png');
+}
+/* stamps from the old passport page on the website (#/passport/import/<json>) */
+var OLD_TRAILS = {oyster_trail: 'oyster-trail', waterfall_chase: 'waterfall-chase', olympic_edge_hikes: 'olympic-edge-hikes', history_loop: 'tollie-to-trestle-history-loop', route_a: 'downtown', route_b: 'hillside'};
+function nameWords(t){ return (t || '').toLowerCase().replace(/[’'"]/g, '').replace(/&/g, ' and ').split(/[^a-z0-9]+/).filter(function(w){ return w && !/^(the|of|at|and|a|from|co|house|building|aka|former|old)$/.test(w); }).map(function(w){ return w.replace(/s$/, ''); }); }
+function passMatch(trail, name){
+  var a = nameWords(name), best = null, bs = 0;
+  trail.stops.forEach(function(s){ var b = nameWords(s.t), n = a.filter(function(w){ return b.indexOf(w) > -1; }).length, sc = n / Math.max(1, Math.min(a.length, b.length)) * (n / Math.max(a.length, b.length) >= 0.34 ? 1 : 0.5);
+    if (sc > bs) { bs = sc; best = s; } });
+  return bs >= 0.66 ? best : null;
+}
+function passImportList(payload){
+  var list = []; try { list = JSON.parse(decodeURIComponent(payload)); } catch (e) { try { list = JSON.parse(payload); } catch (e2) {} }
+  var tr = passTrails(), out = [], miss = 0;
+  (Array.isArray(list) ? list : []).forEach(function(x){ var t = tr.filter(function(y){ return y.id === OLD_TRAILS[x[0]]; })[0], s = t && passMatch(t, x[1]);
+    if (s) out.push({k: s.k, t: s.t, d: Date.parse(x[2]) || Date.now(), trail: t}); else miss++; });
+  return {list: out, miss: miss};
+}
+function vPassImport(payload){
+  topBar({back: false, title: 'Passport'});
+  if (!READY || !TOURS) { if (!TOURS) loadTours().then(function(){ render(); }); return vLoading(); }
+  var r = passImportList(payload); vPassImport.r = r;
+  if (KIOSK) return vPassport();
+  if (!r.list.length) return '<div class="ea-empty"><h3>No stamps to move</h3><a href="#/passport" style="color:var(--o2)">Open the Passport</a></div>';
+  var fresh = r.list.filter(function(x){ return !STAMPS[x.k]; }).length;
+  return '<p class="ea-intro">Moving <b>' + r.list.length + '</b> stamp' + (r.list.length > 1 ? 's' : '') + ' from the passport on the website' + (fresh < r.list.length ? ' (' + (r.list.length - fresh) + ' already here)' : '') + '.' + (r.miss ? ' ' + r.miss + ' could not be matched to a stop.' : '') + ' Photo check-ins come over as stamps, without the photo.</p>' +
+    '<div class="ea-list" style="gap:6px;padding:0 12px">' + r.list.map(function(x){ return '<div class="ea-pstrip" style="margin:0"><span class="em">' + x.trail.emoji + '</span><span class="tx"><b>' + esc(x.t) + '</b><small>' + esc(x.trail.name) + '</small></span></div>'; }).join('') + '</div>' +
+    '<div style="display:grid;gap:8px;padding:14px 12px 28px"><button class="ea-btn" data-act="passimport">Add them to my Passport</button><a class="ea-btn ghost" href="#/passport">Not now</a></div>';
+}
+function passImportDo(){
+  var r = vPassImport.r; if (!r) return;
+  r.list.forEach(function(x){ if (!STAMPS[x.k]) STAMPS[x.k] = {d: x.d, m: 'old'}; }); store(STAMP_KEY, STAMPS);
+  var got = store(BADGE_KEY) || {}; passTrails().forEach(function(t){ if (t.full && !got[t.id]) got[t.id] = Date.now(); }); store(BADGE_KEY, got);
+  location.replace('#/passport'); toast('Stamps moved to this phone');
+}
+/* quiz results from /quiz (#/import/<name>/<item~item>) become a trip */
+var QUIZ = {
+  'hama hama oyster saloon': ['/restaurants/hama-hama-oyster-saloon'],
+  'hoodsport winery tasting': ['/tastings-beer-wine/hoodsport-winery'], 'hoodsport winery': ['/tastings-beer-wine/hoodsport-winery'],
+  'hoodsport winery + fjord': ['/tastings-beer-wine/hoodsport-winery', '/restaurants/fjord-oyster-bank'],
+  'hoodsport browse + winery': ['/tastings-beer-wine/hoodsport-winery'], 'hoodsport browse': ['/tastings-beer-wine/hoodsport-winery', '/restaurants/hoodsport-coffee-co'],
+  'fjord oyster bank': ['/restaurants/fjord-oyster-bank'], 'dinner at fjord oyster bank': ['/restaurants/fjord-oyster-bank'], 'fjord oyster bank dinner': ['/restaurants/fjord-oyster-bank'], 'slow dinner at fjord': ['/restaurants/fjord-oyster-bank'],
+  'taylor shellfish market, shelton': ['/seafood-sales/taylorshellfishsales'],
+  'union waterfront drive': ['@47.35800,-123.09800|Union waterfront drive'], 'sr 106 scenic drive': ['@47.37488,-122.97378|SR 106 scenic drive'], 'one last canal drive': [],
+  'dinner at alderbrook': ['/restaurants/therestaurantatalderbrook'], 'breakfast at alderbrook': ['/restaurants/therestaurantatalderbrook'],
+  'coffee on the alderbrook dock': ['/hoodlodging/alderbrook-resort-amp-spa'], 'alderbrook arrival': ['/hoodlodging/alderbrook-resort-amp-spa'],
+  'oyster master class (when offered)': ['/hoodlodging/mikebeachresort'],
+  'hoodsport hatchery stop': ['@47.40704,-123.13995|Hoodsport Salmon Hatchery'], 'hoodsport hatchery at dusk': ['@47.40704,-123.13995|Hoodsport Salmon Hatchery'], 'hoodsport hatchery': ['@47.40704,-123.13995|Hoodsport Salmon Hatchery'],
+  'mount ellinor': ['@47.51015,-123.25073|Mount Ellinor trailhead'], 'staircase rapids loop': ['/hikesandwalks/staircase-rapids-trail-at-olympic-national-park'],
+  'cushman falls': ['@47.49600,-123.25660|Cushman Falls'], 'cushman falls + staircase': ['@47.49600,-123.25660|Cushman Falls', '/hikesandwalks/staircase-rapids-trail-at-olympic-national-park'],
+  'recover in hoodsport': ['/restaurants/fjord-oyster-bank'], 'hoodsport dinner': ['@47.40600,-123.14100|Dinner in Hoodsport'], 'chowder in hoodsport': ['@47.40600,-123.14100|Chowder in Hoodsport'], 'dinner in hoodsport': ['@47.40600,-123.14100|Dinner in Hoodsport'],
+  'coffee + hoodsport stroll': ['/restaurants/hoodsport-coffee-co'],
+  'lena lake': ['/hikesandwalks/lower-lena-lakes-trail-in-olympic-national-forest-park'], 'hamma hamma falls': ['@47.57551,-123.26045|Hamma Hamma Falls'],
+  'high steel bridge': ['/sights/high-steel-bridge'], 'theler wetlands boardwalk': ['/hikesandwalks/thelerwetlandnaturepreserve'], 'theler wetlands': ['/hikesandwalks/thelerwetlandnaturepreserve'],
+  'belfair state park': ['/parks/belfair-state-park'], 'big creek loop': ['/hikesandwalks/big-creek-loop-in-the-olympic-national-forest'],
+  'kennedy creek salmon trail': ['@47.09045,-123.09541|Kennedy Creek Salmon Trail'],
+  'shelton + tollie the steam engine': ['/museums/mason-county-historical-society-museum', '/sights/tollie-the-shay-engine'],
+  'potlatch state park': ['/parks/potlatch-state-park'],
+  'cozy night in': [], 'pizza and an early night': [], 'hot tub in the rain': [], 'night in': [], 'rainy-night read': [], 'arrive slowly': [], 'lunch with a view': [], 'beach cookout of your haul': [], 'slow breakfast in union': ['@47.35800,-123.09800|Breakfast in Union'], 'sunset on the canal': ['/parks/potlatch-state-park']
+};
+function vQuizImport(name, payload){
+  topBar({back: false, title: 'Your quiz trip'});
+  if (!READY) return vLoading();
+  var items = (payload || '').split('~').map(function(x){ try { return decodeURIComponent(x); } catch (e) { return x; } }).filter(Boolean), keys = [], extra = [];
+  items.forEach(function(w){ var m = QUIZ[w.toLowerCase().trim()], hit = 0;
+    if (!m && /^(\/|@)/.test(w)) m = [w];
+    (m || []).forEach(function(k){ var it = IDX[k] || pinItem(k); if (it && keys.indexOf(it.k) < 0) { keys.push(it.k); hit++; } });
+    if (!m) extra.push(w); });
+  var list = keys.map(function(k){ return IDX[k]; }).filter(Boolean);
+  vShare.list = list; vShare.nm = (name || 'My quiz trip').slice(0, 40);
+  if (!list.length) return '<div class="ea-empty"><h3>Nothing to add</h3>We could not find these places. <a href="#/trips" style="color:var(--o2)">See ready-made trips</a></div>';
+  return '<p class="ea-intro">Your quiz itinerary: <b>' + esc(vShare.nm) + '</b>. Save it to My Trips, then reorder, add stops or drive it.</p><div class="ea-list" style="gap:8px">' + list.map(function(it, i){ return row(it, (i + 1) + ' · ' + (it.town || '')); }).join('') + '</div>' +
+    (extra.length ? '<p class="ea-note">Also on your list: ' + esc(extra.join(', ')) + '.</p>' : '') +
+    '<div style="display:grid;gap:8px;padding:0 12px 28px"><button class="ea-btn" data-act="takeplan">Save as a new trip</button><button class="ea-btn ghost" data-act="addplan">Add these to ' + esc(trip().name) + '</button></div>';
 }
 
 /* ---------- camera: frame a photo with the anchor + hashtags, then share ---------- */
@@ -1381,7 +1694,7 @@ function kioskReset(){
   stopWalk();
   Array.prototype.forEach.call(root.querySelectorAll('.ea-sheet'), function(x){ x.remove(); });
   T = {active: 't1', list: [{id: 't1', name: 'My Trip', items: []}]}; plan = trip().items; store(TRIPS_KEY, T); badge();
-  seen = {}; store(SEEN_KEY, seen);
+  seen = {}; store(SEEN_KEY, seen); STAMPS = {}; store(STAMP_KEY, STAMPS); store(PHOTO_KEY, {}); store(BADGE_KEY, {});
   ui = {town: '', mode: 'list', when: 'all', q: ''}; here = null; scrollMem = {};
   if (location.hash && location.hash !== '#/' && location.hash !== '#') location.hash = '#/'; else { render(); V.scrollTop = 0; }
 }
