@@ -31,6 +31,13 @@ def strip(s):
     return html.unescape(re.sub(r"\s+", " ", s)).strip()
 
 
+def focal(f):
+    """Squarespace focal point; only kept when it isn't the center."""
+    if not f or (abs(f.get("x", .5) - .5) < .01 and abs(f.get("y", .5) - .5) < .01):
+        return None
+    return [round(f.get("x", .5), 3), round(f.get("y", .5), 3)]
+
+
 def row(i, keep_date):
     loc = i.get("location") or {}
     lat = loc.get("markerLat") or loc.get("mapLat")
@@ -42,7 +49,7 @@ def row(i, keep_date):
             "cat": i.get("categories") or [], "tag": i.get("tags") or [],
             "lat": round(lat, 5) if lat else None, "lng": round(lng, 5) if lng else None,
             "addr": " ".join(x for x in [loc.get("addressLine1"), loc.get("addressLine2")] if x),
-            "ex": ex[:260], "d": i.get("publishOn") if keep_date else None}
+            "ex": ex[:260], "d": i.get("publishOn") if keep_date else None, "fp": focal(i.get("mediaFocalPoint"))}
 
 
 def collection(slug):
