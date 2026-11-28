@@ -1,6 +1,6 @@
 /* Explore Hood Canal app — offline support.
    Bump VERSION whenever index.html changes so phones pick up the new app. */
-var VERSION = 'ehc-2026-11-28a';
+var VERSION = 'ehc-2026-11-28b';
 var SHELL = VERSION + '-shell', DATA = 'ehc-data', MEDIA = 'ehc-media', TILES = 'ehc-tiles';
 var SHELL_FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
@@ -21,7 +21,7 @@ self.addEventListener('activate', function (e) {
 
 function isImage(u) { return /images\.squarespace-cdn\.com|googleusercontent\.com\/d\//.test(u); }
 function isTile(u) { return /tile\.openstreetmap\.org/.test(u); }
-function isData(u) { return /\/data\.json(\?|$)/.test(u) || /script\.google(usercontent)?\.com/.test(u); }
+function isData(u) { return /\/data\.json(\?|$)/.test(u) || /script\.google(usercontent)?\.com|api\.open-meteo\.com|api\.tidesandcurrents\.noaa\.gov/.test(u); }
 function isStatic(u) { return /unpkg\.com|cdnjs\.cloudflare\.com|fonts\.(googleapis|gstatic)\.com/.test(u); }
 
 /* Fetch an image with CORS when the host allows it (smaller in storage), otherwise plainly */

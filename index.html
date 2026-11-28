@@ -51,10 +51,10 @@
 .ea-ttl{flex:1;text-align:center;font:800 21px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ea-sp{flex:1}
 .ea-badge{position:absolute;top:5px;right:3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#fff;color:var(--o2);font:700 11px/18px Barlow,sans-serif;text-align:center}
-.ea-view{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:relative}
-.ea-nav{flex:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--t2);padding-bottom:env(safe-area-inset-bottom)}
-.ea-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 8px;color:#9fcbd0;font-size:11.5px;font-weight:600;position:relative}
-.ea-nav a.on{color:#fff}.ea-nav a.on::before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--o)}
+.ea-view{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:relative}.ea-view.ea-fixed{overflow:hidden}
+.ea-nav{flex:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:#1B7A84;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -1px 0 rgba(0,0,0,.08)}
+.ea-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 8px;color:#fff;font-size:11.5px;font-weight:600;position:relative;opacity:.86}
+.ea-nav a.on{color:#fff;opacity:1;font-weight:700}.ea-nav a.on::before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--o)}
 .ea-nav .ea-badge{top:3px;right:calc(50% - 22px);background:var(--o);color:#fff}
 /* home */
 .ea-hero{position:relative;background:#0b2328}
@@ -149,7 +149,7 @@
 .ea-dbody h1{font:800 34px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--ink)}
 .ea-meta{display:grid;gap:6px;color:var(--mut);font-size:15px}
 .ea-meta div{display:flex;gap:8px;align-items:flex-start}.ea-meta svg.i{width:18px;height:18px;margin-top:2px;color:var(--o2)}
-.ea-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ea-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ea-acts .ea-btn{padding:0 6px;font-size:14.5px;white-space:nowrap;gap:6px}.ea-acts .ea-btn svg.i{width:18px;height:18px}
 .ea-acts .ea-btn:first-child{grid-column:1/-1}
 .ea-btn.saved{background:var(--t2)}
 .ea-dbody p.ex{font-size:16.5px;line-height:1.55}
@@ -183,6 +183,48 @@
 .ea-sheet h3{font:800 26px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--t2)}
 .ea-sheet ol{margin:0;padding-left:20px;display:grid;gap:6px;font-size:16px}
 .ea-sheet input{width:100%;height:44px;border:2px solid var(--line);border-radius:10px;padding:0 10px;font:14px Barlow,sans-serif}
+/* round 2 */
+.ea-wx{display:flex;justify-content:center;align-items:center;gap:8px;min-height:36px;padding:6px 12px;background:#1B7A84;color:#fff;font:800 14px/1.1 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.ea-wx svg.i{width:18px;height:18px}
+.ea-tabs{display:grid;grid-template-columns:1fr 1fr}
+.ea-tabs button{min-height:38px;font:800 17px/1 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;background:#16232A;color:#fff}
+.ea-tabs button.on{background:#1B7A84}
+.ea-tiles{display:flex;gap:6px;overflow-x:auto;padding:6px 6px 0;scroll-snap-type:x mandatory;scrollbar-width:none;background:var(--bg)}
+.ea-tiles::-webkit-scrollbar{display:none}
+.ea-tl{flex:0 0 31.5%;scroll-snap-align:start;border-radius:6px;overflow:hidden;background:var(--o);color:#fff}
+.ea-tl:nth-child(even){background:#1B7A84}
+.ea-tl .ph{aspect-ratio:1/1.05;background:#0b2328;overflow:hidden}.ea-tl img{width:100%;height:100%;object-fit:cover}
+.ea-tl span{display:block;min-height:50px;padding:7px 8px;font-weight:600;font-size:14.5px;line-height:1.15}
+.ea-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.ea-webbar{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:rgba(11,35,40,.92);color:#fff;font-size:13.5px}
+.ea-webbar a{font-weight:700;color:#ffb08f;white-space:nowrap}
+.ea-more{padding:6px 12px 28px}
+.ea-more h2{font:800 20px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.03em;color:var(--t2);padding:18px 4px 8px}
+.ea-more .grp{background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 1px 0 var(--line)}
+.ea-more a,.ea-more button{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:10px 14px;border-top:1px solid #eee7dc;text-align:left;font-size:16px;font-weight:600;color:var(--ink)}
+.ea-more .grp>*:first-child{border-top:0}
+.ea-more a span,.ea-more button span{flex:1}
+.ea-more svg.i{color:var(--o2);width:20px;height:20px}
+.ea-more small{color:var(--mut);font-weight:500;font-size:13px}
+.ea-trips{display:flex;gap:8px;overflow-x:auto;padding:12px 12px 0;scrollbar-width:none}.ea-trips::-webkit-scrollbar{display:none}
+.ea-wxnow{margin:12px;padding:18px;border-radius:16px;background:linear-gradient(160deg,#1B7A84,#0C4B52);color:#fff;display:grid;gap:4px}
+.ea-wxnow b{font:800 64px/.9 'Barlow Condensed',sans-serif}
+.ea-wxnow span{font-size:17px;font-weight:600}
+.ea-days{margin:0 12px;background:var(--card);border-radius:14px;overflow:hidden}
+.ea-days div{display:grid;grid-template-columns:88px 28px 1fr auto;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid #eee7dc;font-size:15px}
+.ea-days div:first-child{border-top:0}.ea-days svg.i{color:var(--t)}
+.ea-days small{color:var(--mut)}
+.ea-tide{margin:12px;padding:14px;background:var(--card);border-radius:14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
+.ea-tide div{display:grid;gap:2px;font-size:14px}.ea-tide b{font:800 18px/1 'Barlow Condensed',sans-serif;color:var(--t2)}
+.ea-cam{padding:12px;display:grid;gap:12px}
+.ea-canvas{width:100%;aspect-ratio:4/5;border-radius:14px;background:#0b2328 center/40% no-repeat;display:grid;place-items:center;color:#9fcbd0;text-align:center;overflow:hidden}
+.ea-canvas canvas{width:100%;height:100%;display:block}
+.ea-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ea-cam textarea{width:100%;min-height:84px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font:16px/1.4 Barlow,sans-serif;resize:vertical;background:#fff;color:var(--ink)}
+.ea-cam label.ea-btn{cursor:pointer}.ea-cam .ea-btn{white-space:nowrap;padding:0 10px}
+.ea-cam input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.ea-help{margin:22px 16px 0;padding:16px;border-radius:16px;background:#fff;box-shadow:0 1px 0 var(--line);display:grid;gap:10px}
+.ea-help h3{font:800 22px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--t2)}
 /* skeleton */
 .ea-sk{background:linear-gradient(90deg,#e6e0d6 0,#efe9e0 40%,#e6e0d6 80%);background-size:300% 100%;animation:ea-sk 1.2s infinite linear}
 @keyframes ea-sk{to{background-position:-150% 0}}
@@ -282,7 +324,50 @@ var S = {
       ['Hot Tub','hoodlodging',{tag:['hot tub']}],
       ['All Lodging','hoodlodging']]},
     {id:'stories', l1:'Canal', l2:'Stories', note:'Guides and stories from the canal', stories:true}
-  ]
+  ],
+  /* Front-screen tile rows. go: '#/...' = a screen in the app, '/page' = a page on
+     explorehoodcanal.com, or a full web address. Pages open inside the app. */
+  seeDo: [
+    {t:'Festival of the Firs', img:'tiles/festival-of-the-firs.jpg', go:'https://www.christmastownwa.org'},
+    {t:'Events & Festivals', img:'tiles/events.jpg', go:'#/events'},
+    {t:"Tracing the Fjord, Fall '26", img:'tiles/tracing-the-fjord.png', go:'https://issuu.com/northwestevent/docs/fall_fjord_2026_'},
+    {t:'Shellfish Trail', img:'tiles/shellfish-trail.jpg', go:'https://www.shellfishtrail.org/'},
+    {t:'Guide Books', img:'tiles/guides.png', go:'#/more'},
+    {t:'Share a Photo', img:'tiles/sunset.jpg', go:'#/camera'},
+    {t:'Contact Us', img:'tiles/contact.png', go:'/contact'}
+  ],
+  play: [
+    {t:'Build a Plan', img:'tiles/build-a-plan.jpg', go:'#/plan'},
+    {t:'BINGO!', img:'tiles/bingo.jpg', go:'/bingo'},
+    {t:'Sunset Spotter', img:'tiles/sunset.jpg', go:'/sunset'},
+    {t:'Wild Side Passport', img:'tiles/passport.png', go:'/passport'},
+    {t:'Explorer Quiz', img:'tiles/quiz.png', go:'/quiz'},
+    {t:'Tides', img:'tiles/tides.jpg', go:'/tides'},
+    {t:'Log a Sighting!', img:'tiles/sighting.png', go:'/sightings'}
+  ],
+  /* The More tab. [label, link] — same link rules as above; add ',1' to open outside the app */
+  more: [
+    ['Plan your trip', [['My Trips','#/plan'],['Weather & tides','#/weather'],['Share a photo','#/camera'],['Add the app to your phone','install']]],
+    ['Play', [['BINGO!','/bingo'],['Sunset Spotter','/sunset'],['Wild Side Passport','/passport'],['Explorer Quiz','/quiz'],['Log a sighting','/sightings']]],
+    ['Guides', [['Hikes Guide','/hikesguide'],['Adventure Guide','/wildsideguide'],['Shellfish Guide','https://www.shellfishtrail.org/'],['Waterfall Trail','https://www.waterfalltrail.org/'],['Tribal Guide to Maritime Washington','https://maritimewa.org/tribal-guide/']]],
+    ['Visitor information', [['Shelton Chamber, Caboose & Hoodsport visitor info','https://masonchamber.com/visit/'],['North Mason & Union visitor centers','https://northmasonchamber.com/visitor-information-center/']]],
+    ['Roads & traffic', [['WSDOT real-time traffic map','https://wsdot.com/Travel/Real-time/Map/',1],['Mason County road closures','https://masoncountywa.gov/departments/public_works/road_closures.php'],['City of Shelton road work','https://www.sheltonwa.gov/government/departments/public_works/road_construction_and_traffic_impacts.php']]],
+    ['Around Mason County', [['Mason County Government','https://masoncountywa.gov/'],['Mason WebTV','https://masonwebtv.com/'],['Mason County EDC','https://masonedc.org/'],['KMAS Radio','https://www.tracingthefjord.com/kmasradio'],['Explore Hood Canal videos','https://www.youtube.com/playlist?list=PLfHYwgvVR5kb9KG1buqy9YKnPxPaGikY_',1]]],
+    ['Contact & submit', [['Contact Explore Hood Canal','/contact'],['Submit an event','/submitevent'],['Submit a dining listing','/submit-dining-listing'],['Submit a lodging listing','/lodgingform']]]
+  ],
+  /* Weather (Open-Meteo) and tides (NOAA station ids) */
+  wx: [
+    {name:'Shelton', ll:[47.2133,-123.1061], tide:'9446628'},
+    {name:'Union', ll:[47.358,-123.098], tide:'9445478'},
+    {name:'Hoodsport', ll:[47.4065,-123.1406], tide:'9445388'},
+    {name:'Belfair', ll:[47.4509,-122.8274], tide:'9445441'},
+    {name:'Allyn', ll:[47.384,-122.827], tide:'9446281'},
+    {name:'Brinnon', ll:[47.678,-122.906], tide:'9445293'},
+    {name:'Quilcene', ll:[47.823,-122.877], tide:'9445272'},
+    {name:'Mt. Ellinor', ll:[47.52,-123.26]}
+  ],
+  hashtags: '#ExploreHoodCanal #HoodCanal #MasonCountyWA',
+  handle: '@explorehoodcanal'
 };
 /* ───────────────────────── END OF SETTINGS ───────────────────────── */
 
@@ -316,7 +401,18 @@ var ICON = {
   dl:'<path d="M12 3v12M7 10l5 5 5-5M5 20h14"/>',
   ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-  plus:'<path d="M12 5v14M5 12h14"/>'
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+  cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  cloud:'<path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.5A3.3 3.3 0 0 0 7 18z"/>',
+  rain:'<path d="M7 14h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.5A3.3 3.3 0 0 0 7 14zM8 17l-1 3M12 17l-1 3M16 17l-1 3"/>',
+  snow:'<path d="M7 14h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.5A3.3 3.3 0 0 0 7 14zM8 18h.01M12 18h.01M16 18h.01M10 21h.01M14 21h.01"/>',
+  fog:'<path d="M4 10h16M3 14h18M5 18h14"/>',
+  storm:'<path d="M7 14h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.5A3.3 3.3 0 0 0 7 14zM12 14l-2 4h3l-2 4"/>',
+  wave:'<path d="M2 12c2.5-2.5 4.5 2.5 7 0s4.5 2.5 7 0 4.5 2.5 6 1"/>',
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/>'
 };
 function ic(n){ return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + ICON[n] + '</svg>'; }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -403,20 +499,26 @@ function loadData(){
   });
 }
 
-/* ---------- plan (no login: saved on this phone) ---------- */
-var plan = store(PLAN_KEY) || [];
+/* ---------- trips (no login: saved on this phone; share links move them) ---------- */
+var TRIPS_KEY = 'ehcTrips.v1';
+var T = store(TRIPS_KEY);
+if (!T || !T.list || !T.list.length) T = {active: 't1', list: [{id: 't1', name: 'My Trip', items: store(PLAN_KEY) || []}]};
+function trip(){ return T.list.filter(function(x){ return x.id === T.active; })[0] || T.list[0]; }
+var plan = trip().items;
+function useTrip(id){ T.active = id; plan = trip().items; store(TRIPS_KEY, T); badge(); }
+function newTrip(name, items){ var id = 't' + Date.now().toString(36); T.list.push({id: id, name: name || ('Trip ' + (T.list.length + 1)), items: items || []}); useTrip(id); return id; }
 function snap(it){ return {k: it.k, t: it.t, u: it.u, img: it.img, ll: it.ll || null, town: it.town, label: it.label, start: it.start || null, src: it.src}; }
 function inPlan(k){ return plan.some(function(p){ return p.k === k; }); }
-function savePlan(){ store(PLAN_KEY, plan); badge(); }
+function savePlan(){ trip().items = plan; store(TRIPS_KEY, T); badge(); }
 function togglePlan(k){
-  if (inPlan(k)) { plan = plan.filter(function(p){ return p.k !== k; }); toast('Removed from My Plan'); }
-  else { var it = IDX[k]; if (!it) return; plan.push(snap(it)); toast('Added to My Plan (' + plan.length + ')'); warmImages([img(it.img, 750)]); }
+  if (inPlan(k)) { plan = plan.filter(function(p){ return p.k !== k; }); toast('Removed from ' + trip().name); }
+  else { var it = IDX[k]; if (!it) return; plan.push(snap(it)); toast('Added to ' + trip().name + ' (' + plan.length + ')'); warmImages([img(it.img, 750)]); }
   savePlan();
   Array.prototype.forEach.call(root.querySelectorAll('[data-heart="' + CSS.escape(k) + '"]'), function(b){ setHeart(b, inPlan(k)); });
 }
 function setHeart(b, on){
   b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
-  if (b.classList.contains('ea-btn')) { b.classList.toggle('saved', on); b.innerHTML = ic('heart') + (on ? 'In My Plan' : 'Add to My Plan'); }
+  if (b.classList.contains('ea-btn')) { b.classList.toggle('saved', on); b.innerHTML = ic('heart') + (on ? 'In ' + esc(trip().name) : 'Add to ' + esc(trip().name)); }
 }
 function heartBtn(k){ var on = inPlan(k); return '<button class="ea-heart' + (on ? ' on' : '') + '" data-heart="' + esc(k) + '" aria-pressed="' + on + '" aria-label="Add to My Plan">' + ic('heart') + '</button>'; }
 function badge(){ Array.prototype.forEach.call(root.querySelectorAll('.ea-pc'), function(b){ b.textContent = plan.length; b.style.display = plan.length ? '' : 'none'; }); }
@@ -439,7 +541,26 @@ function gmaps(list){
   if (pts.length > 1) u += '&waypoints=' + pts.slice(0, -1).slice(0, 9).join('%7C');
   return u;
 }
-function shareLink(list){ return (ON_SITE ? location.href.split('#')[0] : S.appUrl) + '#/share/' + list.map(function(p){ return encodeURIComponent(p.k); }).join('~'); }
+function appBase(){ return ON_SITE ? location.href.split('#')[0] : S.appUrl; }
+function shareLink(list, name){ return appBase() + '#/share/' + encodeURIComponent(name || 'Hood Canal trip') + '/' + list.map(function(p){ return encodeURIComponent(p.k); }).join('~'); }
+function asset(u){ return /^https?:/.test(u) ? u : (ON_SITE ? S.appUrl : '') + u; }
+/* where a link goes: app screen, page inside the app, or outside */
+function go(u, title, ext){
+  if (!u) return '#';
+  if (u.charAt(0) === '#' || u === 'install') return u === 'install' ? '#' : u;
+  var full = abs(u);
+  if (ext) return full;
+  return '#/web/' + encodeURIComponent(full) + '/' + encodeURIComponent(title || '');
+}
+function linkAttrs(u, title, ext){
+  if (u === 'install') return 'href="#" data-act="install"';
+  var h = go(u, title, ext);
+  return 'href="' + esc(h) + '"' + (/^https?:/.test(h) ? ' target="_blank" rel="noopener"' : '');
+}
+function shareThing(title, url, text){
+  if (navigator.share) { navigator.share({title: title, text: text || title, url: url}).catch(function(){}); return; }
+  sheet('<h3>Share</h3><p>' + esc(title) + '</p><input readonly value="' + esc(url) + '" onfocus="this.select()"><button class="ea-btn" data-act="copy">Copy link</button><button class="ea-btn ghost" data-act="close">Done</button>');
+}
 
 /* ---------- lazy map ---------- */
 var LP = null;
@@ -504,13 +625,15 @@ function topBar(o){
     '<a class="ea-logo" href="#/" aria-label="Explore Hood Canal home"><svg class="i" viewBox="0 0 24 24">' + ICON.anchor + '</svg><span>Explore<br>Hood Canal</span></a>';
   TOP.innerHTML = left + (o.title ? '<div class="ea-ttl">' + esc(o.title) + '</div>' : '<span class="ea-sp"></span>') +
     '<a class="ea-ib" href="#/search" aria-label="Search">' + ic('search') + '</a>' +
-    '<a class="ea-ib" href="#/plan" aria-label="My Plan">' + ic('heart') + '<span class="ea-badge ea-pc"></span></a>';
+    '<a class="ea-ib" href="#/camera" aria-label="Share a photo">' + ic('cam') + '</a>' +
+    '<a class="ea-ib" href="#/plan" aria-label="My Trips">' + ic('heart') + '<span class="ea-badge ea-pc"></span></a>';
+  if (o.ext) TOP.innerHTML = TOP.innerHTML.replace('<a class="ea-ib" href="#/search"', '<a class="ea-ib" href="' + esc(o.ext) + '" target="_blank" rel="noopener" aria-label="Open in browser">' + ic('ext') + '</a><a class="ea-ib" href="#/search"');
 }
-var TABS = [['#/', 'anchor', 'Home'], ['#/events', 'cal', 'Events'], ['#/s/eat', 'eat', 'Eat'], ['#/s/outdoors', 'out', 'Outdoors'], ['#/s/stay', 'bed', 'Stay'], ['#/plan', 'heart', 'My Plan']];
+var TABS = [['#/', 'anchor', 'Home'], ['#/events', 'cal', 'Events'], ['#/s/eat', 'eat', 'Eat'], ['#/s/outdoors', 'out', 'Outdoors'], ['#/plan', 'heart', 'My Trips'], ['#/more', 'more', 'More']];
 function navBar(h){
   NAV.innerHTML = TABS.map(function(t){
-    var on = t[0] === '#/' ? (h === '/' || h === '') : ('#' + h).indexOf(t[0]) === 0 || (t[0] === '#/s/eat' && /^\/l\/eat/.test(h)) || (t[0] === '#/s/outdoors' && /^\/l\/outdoors/.test(h)) || (t[0] === '#/s/stay' && /^\/l\/stay/.test(h));
-    return '<a href="' + t[0] + '" class="' + (on ? 'on' : '') + '"' + (on ? ' aria-current="page"' : '') + '>' + ic(t[1]) + t[2] + (t[1] === 'heart' ? '<span class="ea-badge ea-pc"></span>' : '') + '</a>';
+    var on = t[0] === '#/' ? (h === '/' || h === '') : ('#' + h).indexOf(t[0]) === 0 || (t[0] === '#/s/eat' && /^\/l\/eat/.test(h)) || (t[0] === '#/s/outdoors' && /^\/l\/outdoors/.test(h)) || (t[0] === '#/more' && /^\/(weather|camera|web)/.test(h));
+    return '<a href="' + t[0] + '" class="' + (on ? 'on' : '') + '"' + (on ? ' aria-current="page"' : '') + '>' + ic(t[1]) + t[2] + (t[0] === '#/plan' ? '<span class="ea-badge ea-pc"></span>' : '') + '</a>';
   }).join('');
 }
 
@@ -531,14 +654,16 @@ function vHome(){
   if (wk.length < 4) wk = EVENTS.slice(0, 8);
   var used = {}; feat.forEach(function(f){ used[f.img] = 1; });
   var h = '<section class="ea-hero" aria-label="Featured stories"><div class="ea-track" id="ea-track">' + feat.map(function(s, i){
-      return '<a class="ea-slide" href="' + esc(abs(s.u)) + '"><img ' + (i ? 'loading="lazy" ' : '') + 'src="' + esc(img(s.img, 1000)) + '" alt=""><span class="ea-kick">' + esc(s.cat[0] || 'Story') + '</span><span class="ea-pin">' + ic('pin') + esc(s.t) + '</span></a>'; }).join('') +
+      return '<a class="ea-slide" href="' + esc(go(s.u, s.t)) + '"><img ' + (i ? 'loading="lazy" ' : '') + 'src="' + esc(img(s.img, 1000)) + '" alt=""><span class="ea-kick">' + esc(s.cat[0] || 'Story') + '</span><span class="ea-pin">' + ic('pin') + esc(s.t) + '</span></a>'; }).join('') +
     '</div><div class="ea-dots">' + feat.map(function(s, i){ return '<button data-act="slide" data-i="' + i + '" class="' + (i ? '' : 'on') + '" aria-label="Story ' + (i + 1) + '"></button>'; }).join('') + '</div></section>';
+  h += tileTabs();
   h += '<div class="ea-h"><h2>This week</h2><a href="#/events">All events</a></div><div class="ea-strip">' + (wk.length ? wk.map(evCard).join('') : '<p class="ea-intro">No events posted yet this week.</p>') + '</div>';
   h += '<div class="ea-bands">' + S.sections.map(function(s, i){
       var u = secImg(s, used);
       return '<a class="ea-band' + (i % 2 ? ' r' : '') + '" href="' + (s.events ? '#/events' : '#/s/' + s.id) + '">' + (u ? '<img loading="lazy" src="' + esc(img(u, 1000)) + '" alt="">' : '') + '<small>' + esc(s.note || '') + '</small><span><b>' + esc(s.l1) + '</b>' + esc(s.l2) + '</span></a>'; }).join('') + '</div>';
   h += '<div class="ea-h"><h2>Pick your town</h2></div><div class="ea-chips">' + S.pickTowns.map(function(t){ return '<a class="ea-chip" href="#/t/' + encodeURIComponent(t) + '">' + ic('pin') + esc(t) + '</a>'; }).join('') + '</div>';
   h += installCard();
+  h += '<div class="ea-help"><h3>Know something we\'re missing?</h3><p style="color:var(--mut)">Tell us about an event, a restaurant or a place to stay.</p><div class="ea-two"><a class="ea-btn" ' + linkAttrs('/submitevent', 'Submit an event') + '>Submit an event</a><a class="ea-btn ghost" ' + linkAttrs('/contact', 'Contact us') + '>Contact us</a></div><a href="#/more" style="color:var(--o2);font-weight:700">More ways to submit a listing</a></div>';
   h += '<p class="ea-foot">Listings and events come straight from ExploreHoodCanal.com.<br><a href="' + esc(S.site) + '" style="text-decoration:underline">Visit the full site</a></p>';
   return h;
 }
@@ -560,7 +685,7 @@ function vSection(id){
 }
 function card(it){
   var d = dist(it), meta = [it.town, d != null ? miTxt(d) + ' away' : ''].filter(Boolean).join(' · ');
-  var href = it.src === 'stories' ? esc(abs(it.u)) : '#/i/' + encodeURIComponent(it.k);
+  var href = it.src === 'stories' ? esc(go(it.u, it.t)) : '#/i/' + encodeURIComponent(it.k);
   return '<article class="ea-item"><a class="m" href="' + href + '">' + (it.img ? '<img loading="lazy" src="' + esc(img(it.img, 750)) + '" alt="">' : '') +
     '<div class="tx"><small>' + esc(it.label || '') + '</small><h3>' + esc(it.t) + '</h3><small>' + esc(meta) + '</small></div></a>' + heartBtn(it.k) + '</article>';
 }
@@ -626,9 +751,10 @@ function vItem(k){
     '<h1>' + esc(it.t) + '</h1><div class="ea-meta">' +
     (it.start ? '<div>' + ic('clock') + '<span>' + esc(fmtDay(it.start)) + ' · ' + esc(fmtTime(it.start)) + (it.end && it.end !== it.start ? ' to ' + esc(fmtTime(it.end)) : '') + '</span></div>' : '') +
     ((it.addr || it.town) ? '<div>' + ic('pin') + '<span>' + esc(it.addr || it.town) + (dist(it) != null ? ' · ' + miTxt(dist(it)) + ' away' : '') + '</span></div>' : '') + '</div>' +
-    '<div class="ea-acts"><button class="ea-btn' + (on ? ' saved' : '') + '" data-heart="' + esc(it.k) + '" aria-pressed="' + on + '">' + ic('heart') + (on ? 'In My Plan' : 'Add to My Plan') + '</button>' +
+    '<div class="ea-acts"><button class="ea-btn' + (on ? ' saved' : '') + '" data-heart="' + esc(it.k) + '" aria-pressed="' + on + '">' + ic('heart') + (on ? 'In ' + esc(trip().name) : 'Add to ' + esc(trip().name)) + '</button>' +
     '<a class="ea-btn ghost" href="https://www.google.com/maps/dir/?api=1&destination=' + q + '" target="_blank" rel="noopener">' + ic('go') + 'Directions</a>' +
-    '<a class="ea-btn ghost" href="' + esc(abs(it.u)) + '" target="_blank" rel="noopener">' + ic('ext') + 'Full page</a></div>' +
+    '<a class="ea-btn ghost" href="' + esc(go(it.u, it.t)) + '">' + ic('ext') + 'Full page</a>' +
+    '<button class="ea-btn ghost" data-act="shareitem" data-k="' + esc(it.k) + '">' + ic('share') + 'Share</button></div>' +
     (it.ex ? '<p class="ex">' + esc(it.ex) + (it.ex.length > 250 ? '…' : '') + '</p>' : '') +
     (it.ll ? '<div class="ea-minimap" id="ea-mini"></div>' : '') + '</div>';
   if (it.ll && READY) {
@@ -640,9 +766,16 @@ function vItem(k){
   }
   return h;
 }
+function tripBar(){
+  return '<div class="ea-trips">' + T.list.map(function(t){ return '<button class="ea-chip' + (t.id === T.active ? ' on' : '') + '" data-act="trip" data-v="' + esc(t.id) + '">' + esc(t.name) + ' <small style="opacity:.7">' + t.items.length + '</small></button>'; }).join('') +
+    '<button class="ea-chip" data-act="newtrip">' + ic('plus') + 'New trip</button><button class="ea-chip" data-act="tripmenu" aria-label="Rename or delete this trip">' + ic('edit') + '</button></div>';
+}
 function vPlan(){
-  topBar({back: false, title: 'My Plan'});
-  if (!plan.length) return '<div class="ea-empty" style="padding-top:60px"><h3>Start your plan</h3><p style="margin-bottom:18px">Tap the heart on any event, restaurant, trail or place to stay. Your plan stays on this phone. No account needed.</p><a class="ea-btn" href="#/">Start exploring</a></div>';
+  topBar({back: false, title: trip().name});
+  if (!plan.length) return tripBar() + '<div class="ea-empty" style="padding-top:44px"><h3>Start this trip</h3><p style="margin-bottom:18px">Tap the heart on any event, restaurant, trail or place to stay and it lands here. Make as many trips as you like: a Saturday in Hoodsport, an oyster weekend, a rainy-day list. Everything stays on this phone, no account needed.</p><a class="ea-btn" href="#/">Start exploring</a></div>';
+  return tripBar() + vPlanBody();
+}
+function vPlanBody(){
   var total = 0; for (var i = 1; i < plan.length; i++) if (plan[i].ll && plan[i-1].ll) total += mi(plan[i-1].ll, plan[i].ll);
   var h = '<div class="ea-planbar"><button class="hot" data-act="smart">' + ic('route') + 'Smart route</button><button data-act="mode" data-v="' + (ui.mode === 'map' ? 'list' : 'map') + '">' + ic(ui.mode === 'map' ? 'list' : 'map') + (ui.mode === 'map' ? 'List' : 'Map') + '</button><a href="' + esc(gmaps(plan)) + '" target="_blank" rel="noopener">' + ic('go') + 'Drive it</a><button data-act="share">' + ic('share') + 'Share</button></div>';
   h += '<div class="ea-sum"><span><b>' + plan.length + '</b> stop' + (plan.length > 1 ? 's' : '') + '</span><span>about <b>' + Math.round(total * 1.3) + '</b> mi of driving</span></div>';
@@ -655,13 +788,14 @@ function vPlan(){
   }).join('') + '</div><p class="ea-note">Mileage is an estimate. "Drive it" opens the whole route in Google Maps, starting from where you are.</p><div style="padding:0 12px 28px"><button class="ea-btn ghost" style="width:100%" data-act="clear">Clear my plan</button></div>';
   return h;
 }
-function vShare(payload){
-  topBar({back: false, title: 'Shared plan'});
+function vShare(name, payload){
+  if (payload == null) { payload = name; name = 'Shared trip'; }
+  topBar({back: false, title: name});
   var keys = payload.split('~').map(decodeURIComponent), list = keys.map(function(k){ return IDX[k]; }).filter(Boolean);
   if (!READY) return vLoading();
-  if (!list.length) return '<div class="ea-empty"><h3>Plan not found</h3>These places may have been removed.</div>';
-  vShare.list = list;
-  return '<p class="ea-intro">Someone shared a ' + list.length + '-stop Hood Canal plan with you.</p><div class="ea-list" style="gap:8px">' + list.map(function(it, i){ return row(it, (i + 1) + ' · ' + (it.town || '')); }).join('') + '</div><div style="display:grid;gap:8px;padding:0 12px 28px"><button class="ea-btn" data-act="takeplan">Use this as my plan</button><button class="ea-btn ghost" data-act="addplan">Add these to my plan</button></div>';
+  if (!list.length) return '<div class="ea-empty"><h3>Trip not found</h3>These places may have been removed.</div>';
+  vShare.list = list; vShare.name = name;
+  return '<p class="ea-intro">Someone shared a ' + list.length + '-stop Hood Canal trip with you: <b>' + esc(name) + '</b>.</p><div class="ea-list" style="gap:8px">' + list.map(function(it, i){ return row(it, (i + 1) + ' · ' + (it.town || '')); }).join('') + '</div><div style="display:grid;gap:8px;padding:0 12px 28px"><button class="ea-btn" data-act="takeplan">Save as a new trip</button><button class="ea-btn ghost" data-act="addplan">Add these to ' + esc(trip().name) + '</button></div>';
 }
 function vSearch(){
   topBar({back: true, title: 'Search'});
@@ -692,10 +826,18 @@ function render(dataChanged){
   else if (p[0] === 't') html = vTown(decodeURIComponent(p[1] || ''));
   else if (p[0] === 'i') html = vItem(decodeURIComponent(p.slice(1).join('/')));
   else if (p[0] === 'plan') html = vPlan();
-  else if (p[0] === 'share') html = vShare(p.slice(1).join('/'));
+  else if (p[0] === 'share') html = p.length > 2 ? vShare(decodeURIComponent(p[1]), p.slice(2).join('/')) : vShare(p.slice(1).join('/'));
+  else if (p[0] === 'web') html = vWeb(decodeURIComponent(p[1] || ''), decodeURIComponent(p[2] || ''));
+  else if (p[0] === 'more') html = vMore();
+  else if (p[0] === 'weather') html = vWeather();
+  else if (p[0] === 'camera') html = vCamera();
   else if (p[0] === 'search') { if (dataChanged && document.getElementById('ea-q')) { document.getElementById('ea-res').innerHTML = searchRes(); return; } html = vSearch(); }
   else { topBar(); html = vHome(); }
+  V.classList.toggle('ea-fixed', p[0] === 'web');
+  if (!p.length) html = wxStrip() + html;
   V.innerHTML = html; navBar(h); badge();
+  if (p[0] === 'weather') loadWx();
+  if (p[0] === 'camera') camInit();
   V.scrollTop = keep;
   if (!p.length) heroDots();
 }
@@ -731,8 +873,25 @@ root.addEventListener('click', function(e){
   else if (a === 'clear') { var old = plan.slice(); plan = []; savePlan(); render(); toast('Plan cleared'); clearUndo(old); }
   else if (a === 'smart') { plan = smartOrder(plan); savePlan(); render(); toast(here ? 'Ordered from where you are' : 'Ordered to cut down on driving'); }
   else if (a === 'share') sharePlan();
-  else if (a === 'takeplan' || a === 'addplan') { var add = (vShare.list || []).map(snap); plan = a === 'takeplan' ? add : plan.concat(add.filter(function(s){ return !inPlan(s.k); })); savePlan(); location.hash = '#/plan'; toast('Plan saved to this phone'); }
-  else if (a === 'install') installApp();
+  else if (a === 'takeplan' || a === 'addplan') { var add = (vShare.list || []).map(snap);
+    if (a === 'takeplan') newTrip(vShare.name || 'Shared trip', add); else { plan = plan.concat(add.filter(function(s){ return !inPlan(s.k); })); savePlan(); }
+    location.hash = '#/plan'; toast('Saved to this phone'); }
+  else if (a === 'install') { e.preventDefault(); installApp(); }
+  else if (a === 'hometab') { ui.homeTab = v; var w = document.getElementById('ea-tilewrap'); if (w) w.outerHTML = tileTabs(); }
+  else if (a === 'trip') { useTrip(v); render(); }
+  else if (a === 'newtrip') tripSheet('new');
+  else if (a === 'tripmenu') tripSheet('edit');
+  else if (a === 'tripsave') { var nm = (root.querySelector('.ea-sheet input') || {}).value || ''; nm = nm.trim().slice(0, 40);
+    if (b.getAttribute('data-v') === 'new') newTrip(nm); else if (nm) { trip().name = nm; store(TRIPS_KEY, T); }
+    var sh2 = b.closest('.ea-sheet'); if (sh2) sh2.remove(); render(); }
+  else if (a === 'tripdel') { var gone = trip(); T.list = T.list.filter(function(x){ return x !== gone; }); if (!T.list.length) T.list.push({id: 't1', name: 'My Trip', items: []}); useTrip(T.list[0].id);
+    var sh3 = b.closest('.ea-sheet'); if (sh3) sh3.remove(); render(); toast('Deleted ' + gone.name); }
+  else if (a === 'shareitem') { var si = IDX[b.getAttribute('data-k')]; if (si) shareThing(si.t, appBase() + '#/i/' + encodeURIComponent(si.k), si.t + (si.town ? ' in ' + si.town : '') + ', on Explore Hood Canal'); }
+  else if (a === 'wxtown') { ui.wx = +v; store('ehcWxTown', ui.wx); render(); }
+  else if (a === 'camstyle') { cam.style = v; Array.prototype.forEach.call(root.querySelectorAll('[data-act=camstyle]'), function(x){ x.classList.toggle('on', x === b); }); camDraw(); }
+  else if (a === 'camtown') { cam.town = v; Array.prototype.forEach.call(root.querySelectorAll('[data-act=camtown]'), function(x){ x.classList.toggle('on', x === b); }); camCaption(); camDraw(); }
+  else if (a === 'camshare') camShare();
+  else if (a === 'camsave') camSave();
   else if (a === 'offline') saveOffline(b);
   else if (a === 'close') { var sh = b.closest('.ea-sheet'); if (sh) sh.remove(); }
   else if (a === 'copy') { var inp = root.querySelector('.ea-sheet input'); if (inp && navigator.clipboard) navigator.clipboard.writeText(inp.value).then(function(){ toast('Link copied'); }, function(){ inp.select(); }); else if (inp) inp.select(); }
@@ -746,9 +905,159 @@ root.addEventListener('input', function(e){ if (e.target.id === 'ea-q') { ui.q =
 window.addEventListener('hashchange', function(){ render(); });
 function sheet(html){ var d = document.createElement('div'); d.className = 'ea-sheet'; d.innerHTML = '<div>' + html + '</div>'; d.addEventListener('click', function(e){ if (e.target === d) d.remove(); }); root.querySelector('.ea-phone').appendChild(d); }
 function sharePlan(){
-  var link = shareLink(plan), text = 'My Hood Canal plan: ' + plan.map(function(p){ return p.t; }).join(' → ');
-  if (navigator.share) { navigator.share({title: 'My Hood Canal plan', text: text, url: link}).catch(function(){}); return; }
-  sheet('<h3>Share your plan</h3><p>Anyone with this link can see your stops and save them to their own phone.</p><input readonly value="' + esc(link) + '" onfocus="this.select()"><button class="ea-btn" data-act="copy">Copy link</button><button class="ea-btn ghost" data-act="close">Done</button>');
+  var link = shareLink(plan, trip().name), text = trip().name + ': ' + plan.map(function(p){ return p.t; }).join(' → ');
+  if (navigator.share) { navigator.share({title: trip().name, text: text, url: link}).catch(function(){}); return; }
+  sheet('<h3>Share this trip</h3><p>Anyone with this link can see your stops and save them to their own phone.</p><input readonly value="' + esc(link) + '" onfocus="this.select()"><button class="ea-btn" data-act="copy">Copy link</button><button class="ea-btn ghost" data-act="close">Done</button>');
+}
+function tripSheet(mode){
+  var t = trip();
+  sheet('<h3>' + (mode === 'new' ? 'New trip' : 'Edit trip') + '</h3><input maxlength="40" placeholder="Saturday in Hoodsport" value="' + (mode === 'new' ? '' : esc(t.name)) + '" aria-label="Trip name">' +
+    '<button class="ea-btn" data-act="tripsave" data-v="' + mode + '">' + (mode === 'new' ? 'Create trip' : 'Save name') + '</button>' +
+    (mode === 'new' ? '' : '<button class="ea-btn ghost" data-act="tripdel" style="color:#c5283d">Delete "' + esc(t.name) + '"</button>') +
+    '<button class="ea-btn ghost" data-act="close">Cancel</button>');
+  setTimeout(function(){ var i = root.querySelector('.ea-sheet input'); if (i) i.focus(); }, 50);
+}
+
+/* ---------- See & Do / Plan & Play tiles ---------- */
+function tileTabs(){
+  var tab = ui.homeTab || 'see', list = tab === 'play' ? S.play : S.seeDo;
+  return '<div id="ea-tilewrap"><div class="ea-tabs" role="tablist"><button role="tab" data-act="hometab" data-v="see" class="' + (tab === 'see' ? 'on' : '') + '" aria-selected="' + (tab === 'see') + '">See &amp; Do</button><button role="tab" data-act="hometab" data-v="play" class="' + (tab === 'play' ? 'on' : '') + '" aria-selected="' + (tab === 'play') + '">Plan &amp; Play</button></div>' +
+    '<div class="ea-tiles">' + list.map(function(t){ return '<a class="ea-tl" ' + linkAttrs(t.go, t.t, t.ext) + '><div class="ph">' + (t.img ? '<img loading="lazy" src="' + esc(asset(t.img)) + '" alt="">' : '') + '</div><span>' + esc(t.t) + '</span></a>'; }).join('') + '</div></div>';
+}
+
+/* ---------- pages inside the app ---------- */
+function vWeb(url, title){
+  var host = ''; try { host = new URL(url).hostname.replace(/^www\./, ''); } catch (e) {}
+  topBar({back: true, title: title || host, ext: url});
+  return '<iframe class="ea-frame" src="' + esc(url) + '" title="' + esc(title || host) + '" allow="geolocation; camera; clipboard-write; fullscreen"></iframe>' +
+    '<div class="ea-webbar"><span>Page not showing?</span><a href="' + esc(url) + '" target="_blank" rel="noopener">Open in browser</a></div>';
+}
+
+/* ---------- More ---------- */
+function vMore(){
+  topBar({back: false, title: 'More'});
+  return '<div class="ea-more">' + S.more.map(function(g){
+    return '<h2>' + esc(g[0]) + '</h2><div class="grp">' + g[1].map(function(l){
+      var internal = l[1].charAt(0) === '#' || l[1] === 'install', site = l[1].charAt(0) === '/';
+      var sub = internal ? '' : site ? 'explorehoodcanal.com' : (function(){ try { return new URL(l[1]).hostname.replace(/^www\./, ''); } catch (e) { return ''; } })();
+      return '<a ' + linkAttrs(l[1], l[0], l[2]) + '><span>' + esc(l[0]) + (sub ? '<br><small>' + esc(sub) + '</small>' : '') + '</span>' + ic(l[2] ? 'ext' : 'link') + '</a>';
+    }).join('') + '</div>';
+  }).join('') + '<p class="ea-foot">Explore Hood Canal is the tourism office of Mason County, Washington.<br>360-561-3200 · jeff@nwevent.org</p></div>';
+}
+
+/* ---------- weather + tides ---------- */
+var WX_KEY = 'ehcWx.v1', wxData = store(WX_KEY) || {};
+ui.wx = store('ehcWxTown') || 0;
+function wxInfo(c){
+  if (c === 0) return ['Clear', 'sun']; if (c <= 2) return ['Partly cloudy', 'sun']; if (c === 3) return ['Cloudy', 'cloud'];
+  if (c === 45 || c === 48) return ['Fog', 'fog']; if (c >= 51 && c <= 57) return ['Drizzle', 'rain']; if (c >= 61 && c <= 67) return ['Rain', 'rain'];
+  if (c >= 71 && c <= 77) return ['Snow', 'snow']; if (c >= 80 && c <= 82) return ['Showers', 'rain']; if (c >= 85 && c <= 86) return ['Snow showers', 'snow'];
+  if (c >= 95) return ['Thunderstorms', 'storm']; return ['Mixed', 'cloud'];
+}
+function fetchWx(i){
+  var t = S.wx[i];
+  var u = 'https://api.open-meteo.com/v1/forecast?latitude=' + t.ll[0] + '&longitude=' + t.ll[1] + '&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FLos_Angeles&forecast_days=7';
+  return fetchJSON(u).then(function(j){ wxData[i] = {at: Date.now(), j: j}; store(WX_KEY, wxData); return j; });
+}
+function wxStrip(){
+  var d = wxData[0], txt = 'Shelton, Washington';
+  if (d && d.j && d.j.current) { var w = wxInfo(d.j.current.weather_code); txt += ' | ' + w[0] + ' ' + Math.round(d.j.current.temperature_2m) + '°'; }
+  if (!d || Date.now() - d.at > 20 * 60e3) fetchWx(0).then(function(){ var s = document.getElementById('ea-wx'); if (s) s.outerHTML = wxStrip(); }).catch(function(){});
+  return '<a class="ea-wx" id="ea-wx" href="#/weather">' + ic(d && d.j ? wxInfo(d.j.current.weather_code)[1] : 'sun') + '<span>' + esc(txt) + '</span></a>';
+}
+function vWeather(){
+  topBar({back: true, title: 'Weather & tides'});
+  return '<div class="ea-chips x" style="padding-top:12px">' + S.wx.map(function(t, i){ return '<button class="ea-chip' + (ui.wx === i ? ' on' : '') + '" data-act="wxtown" data-v="' + i + '">' + esc(t.name) + '</button>'; }).join('') + '</div><div id="ea-wxbody">' + wxBody() + '</div>';
+}
+function wxBody(){
+  var t = S.wx[ui.wx], d = wxData[ui.wx], h = '';
+  if (!d || !d.j) return '<div class="ea-empty">Loading the forecast…</div>';
+  var c = d.j.current, w = wxInfo(c.weather_code), dl = d.j.daily;
+  h += '<div class="ea-wxnow"><span>' + esc(t.name) + ' right now</span><b>' + Math.round(c.temperature_2m) + '°</b><span>' + w[0] + ' · wind ' + Math.round(c.wind_speed_10m) + ' mph</span>' + (Date.now() - d.at > 3 * 3600e3 ? '<small>Saved ' + esc(fmtDay(d.at)) + ' ' + esc(fmtTime(d.at)) + '</small>' : '') + '</div>';
+  h += '<div class="ea-days">' + dl.time.map(function(day, i){ var wi = wxInfo(dl.weather_code[i]);
+    return '<div><b>' + (i ? esc(new Date(day + 'T12:00').toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'})) : 'Today') + '</b>' + ic(wi[1]) + '<span>' + wi[0] + (dl.precipitation_probability_max[i] > 20 ? ' <small>' + dl.precipitation_probability_max[i] + '%</small>' : '') + '</span><span><b>' + Math.round(dl.temperature_2m_max[i]) + '°</b> <small>' + Math.round(dl.temperature_2m_min[i]) + '°</small></span></div>'; }).join('') + '</div>';
+  if (t.tide) h += '<div class="ea-h"><h2>Tides today</h2><span style="color:var(--mut);font-size:13px">NOAA</span></div><div id="ea-tides" class="ea-tide"><div>Loading…</div></div>';
+  h += '<p class="ea-foot">Forecast from Open-Meteo. <a style="text-decoration:underline" ' + linkAttrs('https://forecast.weather.gov/MapClick.php?lat=' + t.ll[0] + '&lon=' + t.ll[1], 'National Weather Service') + '>National Weather Service forecast</a></p>';
+  return h;
+}
+function loadWx(){
+  var i = ui.wx, el = function(){ return document.getElementById('ea-wxbody'); };
+  var d = wxData[i];
+  if (!d || Date.now() - d.at > 20 * 60e3) fetchWx(i).then(function(){ if (el() && ui.wx === i) { el().innerHTML = wxBody(); tides(i); } }).catch(function(){ if (el() && !wxData[i]) el().innerHTML = '<div class="ea-empty">The forecast needs a connection.</div>'; });
+  tides(i);
+}
+function tides(i){
+  var t = S.wx[i]; if (!t.tide) return;
+  var key = 'ehcTide.' + t.tide, today = new Date().toDateString(), c = store(key);
+  function show(j){ var box = document.getElementById('ea-tides'); if (!box || ui.wx !== i) return;
+    box.innerHTML = (j.predictions || []).map(function(p){ var tm = new Date(p.t.replace(' ', 'T'));
+      return '<div><small>' + (p.type === 'H' ? 'High' : 'Low') + '</small><b>' + esc(fmtTime(tm)) + '</b><small>' + (+p.v).toFixed(1) + ' ft</small></div>'; }).join('') || '<div>No data</div>'; }
+  if (c && c.day === today) return show(c.j);
+  fetchJSON('https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?date=today&station=' + t.tide + '&product=predictions&datum=MLLW&interval=hilo&units=english&time_zone=lst_ldt&format=json&application=ExploreHoodCanal')
+    .then(function(j){ store(key, {day: today, j: j}); show(j); }).catch(function(){ if (c) show(c.j); });
+}
+
+/* ---------- camera: frame a photo with the anchor + hashtags, then share ---------- */
+var ANCHOR = new Image(); ANCHOR.src = 'data:image/png;base64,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';
+var cam = {style: 'badge', town: '', photo: null, cap: ''};
+function vCamera(){
+  topBar({back: true, title: 'Share a photo'});
+  var towns = ['Hood Canal'].concat(S.pickTowns);
+  return '<div class="ea-cam"><div class="ea-canvas" id="ea-canvas"><div style="padding:24px">' + ic('cam') + '<p style="margin-top:8px">Snap something great on the canal, frame it with the Explore Hood Canal anchor, and share it.</p></div></div>' +
+    '<div class="ea-two"><label class="ea-btn">' + ic('cam') + 'Take a photo<input type="file" accept="image/*" capture="environment" id="ea-shot"></label><label class="ea-btn ghost">' + ic('plus') + 'Choose photo<input type="file" accept="image/*" id="ea-pick"></label></div>' +
+    '<div class="ea-chips x" style="padding:0">' + [['badge', 'Anchor badge'], ['banner', 'Banner'], ['clean', 'No frame']].map(function(s){ return '<button class="ea-chip' + (cam.style === s[0] ? ' on' : '') + '" data-act="camstyle" data-v="' + s[0] + '">' + s[1] + '</button>'; }).join('') + '</div>' +
+    '<div class="ea-chips x" style="padding:0">' + towns.map(function(t){ return '<button class="ea-chip' + ((cam.town || 'Hood Canal') === t ? ' on' : '') + '" data-act="camtown" data-v="' + esc(t) + '">' + ic('pin') + esc(t) + '</button>'; }).join('') + '</div>' +
+    '<textarea id="ea-cap" aria-label="Caption"></textarea>' +
+    '<div class="ea-two"><button class="ea-btn" data-act="camshare">' + ic('share') + 'Share</button><button class="ea-btn ghost" data-act="camsave">' + ic('dl') + 'Save photo</button></div>' +
+    '<p class="ea-note" style="margin:0">Tag ' + esc(S.handle) + ' or use ' + esc(S.hashtags.split(' ')[0]) + ' and we may feature your photo. Your caption is copied when you tap Share, so you can paste it into Instagram or Facebook.</p></div>';
+}
+function camInit(){
+  ['ea-shot', 'ea-pick'].forEach(function(id){ var inp = document.getElementById(id); if (inp) inp.onchange = function(){ var f = inp.files && inp.files[0]; if (!f) return; var im = new Image(); im.onload = function(){ cam.photo = im; camDraw(); }; im.src = URL.createObjectURL(f); }; });
+  var ta = document.getElementById('ea-cap'); if (ta) { if (!cam.cap) camCaption(); ta.value = cam.cap; ta.oninput = function(){ cam.cap = ta.value; }; }
+  if (cam.photo) camDraw();
+}
+function camCaption(){
+  var tag = cam.town && cam.town !== 'Hood Canal' ? ' #' + cam.town.replace(/[^A-Za-z]/g, '') : '';
+  cam.cap = 'Out on the canal today!\n\n' + S.hashtags + tag + ' ' + S.handle;
+  var ta = document.getElementById('ea-cap'); if (ta) ta.value = cam.cap;
+}
+function camDraw(){
+  var box = document.getElementById('ea-canvas'); if (!box || !cam.photo) return;
+  var W = 1080, H = 1350, cv = box.querySelector('canvas');
+  if (!cv) { box.innerHTML = ''; cv = document.createElement('canvas'); box.appendChild(cv); }
+  cv.width = W; cv.height = H; var x = cv.getContext('2d'), im = cam.photo;
+  var sc = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * sc, h = im.naturalHeight * sc;
+  x.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+  var place = (cam.town && cam.town !== 'Hood Canal' ? cam.town + ', ' : '') + 'Hood Canal, WA';
+  var font = function(px){ return '800 ' + px + 'px "Barlow Condensed", Barlow, sans-serif'; };
+  if (cam.style === 'badge') {
+    var g = x.createLinearGradient(0, H - 330, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.6)'); x.fillStyle = g; x.fillRect(0, H - 330, W, 330);
+    x.fillStyle = '#FF5115'; x.beginPath(); x.arc(W - 130, H - 130, 92, 0, Math.PI * 2); x.fill();
+    if (ANCHOR.complete) { var ah = 120, aw = ah * ANCHOR.width / ANCHOR.height; x.drawImage(ANCHOR, W - 130 - aw / 2, H - 130 - ah / 2, aw, ah); }
+    x.fillStyle = '#fff'; x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 12;
+    x.font = font(78); x.fillText('EXPLORE HOOD CANAL', 56, H - 120);
+    x.font = '600 38px Barlow, sans-serif'; x.fillText(place + '  ·  #ExploreHoodCanal', 58, H - 66); x.shadowBlur = 0;
+  } else if (cam.style === 'banner') {
+    x.fillStyle = '#FF5115'; x.fillRect(0, H - 170, W, 170);
+    if (ANCHOR.complete) { var bh = 120, bw = bh * ANCHOR.width / ANCHOR.height; x.drawImage(ANCHOR, 48, H - 145, bw, bh); }
+    x.fillStyle = '#fff'; x.font = font(74); x.fillText('EXPLORE HOOD CANAL', 150, H - 82);
+    x.font = '600 34px Barlow, sans-serif'; x.fillText(place + '  ·  explorehoodcanal.com', 152, H - 36);
+  }
+}
+function camBlob(){ return new Promise(function(res){ var cv = root.querySelector('#ea-canvas canvas'); if (!cv) return res(null); cv.toBlob(res, 'image/jpeg', 0.9); }); }
+function camShare(){
+  if (!cam.photo) return toast('Take or choose a photo first');
+  var cap = (document.getElementById('ea-cap') || {}).value || cam.cap;
+  if (navigator.clipboard) navigator.clipboard.writeText(cap).catch(function(){});
+  camBlob().then(function(b){
+    var f = new File([b], 'explore-hood-canal.jpg', {type: 'image/jpeg'});
+    if (navigator.canShare && navigator.canShare({files: [f]})) navigator.share({files: [f], text: cap, title: 'Explore Hood Canal'}).then(function(){ toast('Caption copied too'); }).catch(function(){});
+    else { camSave(); toast('Photo saved. Caption copied to paste in your post.'); }
+  });
+}
+function camSave(){
+  if (!cam.photo) return toast('Take or choose a photo first');
+  camBlob().then(function(b){ var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'explore-hood-canal.jpg'; document.body.appendChild(a); a.click(); a.remove(); });
 }
 var deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferredPrompt = e; });
