@@ -72,13 +72,19 @@ def trip_body(b):
 
 def trips():
     """Ready-made trips: blog posts in the Trips collection. The app reads the numbered list in each post."""
-    d = get(f"{SITE}/trips?format=json")
+    items, url, n = [], f"{SITE}/trips?format=json", 0
+    while url and n < 10:
+        n += 1
+        d = get(url)
+        items += d.get("items") or []
+        p = d.get("pagination") or {}
+        url = f"{SITE}{p['nextPageUrl']}&format=json" if p.get("nextPage") else None
     out = []
-    for i in d.get("items") or []:
+    for i in items:
         if not i.get("fullUrl"):
             continue
         out.append({"id": i.get("urlId") or i["fullUrl"].rstrip("/").split("/")[-1], "t": strip(i.get("title")),
-                    "u": i.get("fullUrl"), "img": i.get("assetUrl"), "ex": strip(i.get("excerpt")),
+                    "u": i.get("fullUrl"), "img": i.get("assetUrl") if "squarespace-cdn.com" in (i.get("assetUrl") or "") else "", "ex": strip(i.get("excerpt")),
                     "tag": i.get("tags") or [], "cat": i.get("categories") or [], "d": i.get("publishOn"),
                     "body": trip_body(i.get("body"))})
     return out
