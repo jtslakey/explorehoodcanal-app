@@ -1,0 +1,42 @@
+name: Save walking tour photos
+
+# Copies each walking-tour stop photo listed in tours.json (the "src" address)
+# into this repository (the "img" path), so the tour keeps its photos after
+# the TrueOmni contract ends. Runs whenever tours.json changes, or by hand.
+on:
+  push:
+    branches: [main]
+    paths: ["tours.json", ".github/workflows/save-tour-photos.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Download missing photos
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.parse
+          d = json.load(open("tours.json"))
+          for r in d["routes"]:
+              for s in r["stops"]:
+                  if not s.get("src") or not s.get("img") or os.path.exists(s["img"]):
+                      continue
+                  os.makedirs(os.path.dirname(s["img"]), exist_ok=True)
+                  url = urllib.parse.quote(s["src"], safe=":/")
+                  try:
+                      urllib.request.urlretrieve(url, s["img"]); print("saved", s["img"])
+                  except Exception as e:
+                      print("missing", s["src"], e)
+          PY
+      - name: Commit
+        run: |
+          git config user.name "ehc-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add tour || true
+          git diff --cached --quiet || git commit -m "Save walking tour photos"
+          git push
