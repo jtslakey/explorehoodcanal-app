@@ -381,7 +381,13 @@ var S = {
     {name:'Mt. Ellinor', ll:[47.52,-123.26]}
   ],
   hashtags: '#ExploreHoodCanal #HoodCanal #MasonCountyWA',
-  handle: '@explorehoodcanal'
+  handle: '@explorehoodcanal',
+  /* walking tours come from the Walking Tours blog: one post per stop, category = tour, tag "start" = first stop.
+     Add a line here to give a tour its blurb (and a short link name); tours show in this order, then any new ones. */
+  tours: [
+    ['Downtown Shelton', "Storefronts, banks and civic buildings from Shelton's logging-boom years, starting at the Historical Society museum on Railroad Avenue.", 'downtown'],
+    ['Hillside Homes', "The houses of Shelton's mill owners, doctors and merchants on the hill above downtown, starting at the Mason County Courthouse.", 'hillside']
+  ]
 };
 /* ───────────────────────── END OF SETTINGS ───────────────────────── */
 
@@ -489,6 +495,38 @@ function ingest(raw){ /* raw = {cols:{src:[rows]}, events:[feed items], at} */
   EVENTS = (raw.events || []).map(evFromFeed).filter(function(e){ return (e.end || e.start) >= now - 6 * 3600e3; }).sort(function(a, b){ return a.start - b.start; });
   EVENTS.forEach(function(e){ IDX[e.k] = e; });
   TRIPS = (raw.trips || []).map(parseTrip).filter(function(t){ return t && t.stops.length; });
+  var built = buildTours(raw.tourStops || []); if (built) TOURS = built;
+}
+
+/* ---------- walking tours from the Walking Tours blog ---------- */
+function realImg(u){ return u && /squarespace-cdn\.com/.test(u) ? u : ''; }
+function tourRow(i){
+  var loc = i.location || {}, la = loc.markerLat, lo = loc.markerLng;
+  var inner = tripBody(i.body), paras = []; inner.replace(/<p[^>]*>([\s\S]*?)<\/p>/g, function(m, x){ var t = strip(x); if (t) paras.push(t); return m; });
+  return {id: i.urlId || i.id, t: strip(i.title), u: i.fullUrl, img: realImg(i.assetUrl), fp: fpOf(i.mediaFocalPoint), cat: i.categories || [], tag: i.tags || [],
+          ll: goodPin(la, lo) ? [+la, +lo] : null, addr: loc.addressLine1 || '', desc: paras.join('\n\n') || strip(inner)};
+}
+function walkOrder(list, start){ /* shortest-walk order from the start stop: nearest neighbour, then 2-opt */
+  var rest = list.filter(function(s){ return s !== start; }), out = [start];
+  while (rest.length) { var last = out[out.length - 1], bi = 0, bd = 1e12; rest.forEach(function(s, i){ var d = m2(last.ll, s.ll); if (d < bd) { bd = d; bi = i; } }); out.push(rest.splice(bi, 1)[0]); }
+  function len(a){ var t = 0; for (var i = 1; i < a.length; i++) t += m2(a[i-1].ll, a[i].ll); return t; }
+  for (var pass = 0, better = true; better && pass < 30; pass++) { better = false;
+    for (var i = 1; i < out.length - 1; i++) for (var j = i + 1; j < out.length; j++) {
+      var cand = out.slice(0, i).concat(out.slice(i, j + 1).reverse(), out.slice(j + 1));
+      if (len(cand) < len(out) - 0.5) { out = cand; better = true; } } }
+  return {stops: out, meters: Math.round(len(out) * 1.032)};
+}
+function buildTours(rows){
+  var groups = {}, order = (S.tours || []).map(function(x){ return x[0]; });
+  rows.forEach(function(r){ if (!r || !r.ll) return; var c = (r.cat || [])[0]; if (!c) return; (groups[c] = groups[c] || []).push(r); });
+  var names = Object.keys(groups); if (!names.length) return null;
+  names.sort(function(a, b){ var ia = order.indexOf(a), ib = order.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b); });
+  return {routes: names.map(function(name){
+    var list = groups[name].map(function(r){ return {id: r.id, t: r.t, addr: r.addr, ll: r.ll, img: r.img ? img(r.img, 1000) : '', fp: r.fp, desc: r.desc || '', u: r.u, start: (r.tag || []).some(function(t){ return /^start$/i.test(t); })}; });
+    var start = list.filter(function(s){ return s.start; })[0] || list[0], w = walkOrder(list, start);
+    var meta = (S.tours || []).filter(function(x){ return x[0] === name; })[0];
+    return {id: (meta && meta[2]) || name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), name: name, blurb: meta ? meta[1] : '', meters: w.meters, stops: w.stops};
+  })};
 }
 
 /* ---------- ready-made trips: blog posts in the Trips collection on the site ----------
@@ -537,6 +575,14 @@ function tripRoute(id){ /* lets a walking trip use the walking-tour engine */
     stops: st.map(function(s){ return {id: s.it.k, t: s.it.t, addr: s.it.addr || s.it.town || '', ll: s.it.ll, img: s.it.img ? img(s.it.img, 750) : '', desc: s.note || s.it.ex || ''}; })};
 }
 function fetchJSON(u){ return fetch(u, {credentials: 'omit'}).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); }); }
+function getRaw(src){
+  var out = [], n = 0;
+  function page(u){ return fetch(u, {credentials: 'same-origin'}).then(function(r){ return r.json(); }).then(function(d){
+    out = out.concat(d.items || []); var p = d.pagination;
+    if (p && p.nextPage && ++n < 30) return page(p.nextPageUrl + (p.nextPageUrl.indexOf('?') > -1 ? '&' : '?') + 'format=json');
+    return out; }); }
+  return page('/' + src + '?format=json');
+}
 function getCol(src){ /* live, same-origin Squarespace collection with paging */
   var out = [], n = 0;
   function page(u){ return fetch(u, {credentials: 'same-origin'}).then(function(r){ return r.json(); }).then(function(d){
@@ -549,17 +595,19 @@ function loadData(){
   var cached = store(DATA_KEY);
   if (cached && cached.cols) { ingest(cached); READY = true; render(); }
   var evP = fetchJSON(S.feed).then(function(j){ return j.upcoming || j.items || []; }).catch(function(){ return null; });
-  var colP, fileTrips = null;
+  var colP, fileTrips = null, fileTours = null;
+  var tsP = ON_SITE ? getRaw('walking-tours').then(function(items){ return items.map(tourRow); }).catch(function(){ return null; }) : Promise.resolve(null);
   var trP = ON_SITE ? fetch('/trips?format=json', {credentials: 'same-origin'}).then(function(r){ return r.json(); }).then(function(d){ return (d.items || []).map(tripRow); }).catch(function(){ return null; }) : Promise.resolve(null);
   if (ON_SITE) {
     colP = Promise.all(S.collections.map(getCol)).then(function(list){
       var cols = {}; S.collections.forEach(function(s, i){ if (list[i]) cols[s] = list[i]; else if (cached && cached.cols && cached.cols[s]) cols[s] = cached.cols[s]; }); return cols; });
   } else {
-    colP = fetchJSON(S.dataUrl).then(function(d){ fileEvents = d.events; fileTrips = d.trips; return d.cols; }).catch(function(){ return cached ? cached.cols : {}; });
+    colP = fetchJSON(S.dataUrl).then(function(d){ fileEvents = d.events; fileTrips = d.trips; fileTours = d.tourStops; return d.cols; }).catch(function(){ return cached ? cached.cols : {}; });
   }
   var fileEvents = null;
-  return Promise.all([colP, evP, trP]).then(function(res){
-    var raw = {cols: res[0] || {}, events: res[1] || fileEvents || (cached ? cached.events : []), trips: res[2] || fileTrips || (cached ? cached.trips : []) || [], at: Date.now()};
+  return Promise.all([colP, evP, trP, tsP]).then(function(res){
+    var raw = {cols: res[0] || {}, events: res[1] || fileEvents || (cached ? cached.events : []), trips: res[2] || fileTrips || (cached ? cached.trips : []) || [],
+               tourStops: res[3] || fileTours || (cached ? cached.tourStops : []) || [], at: Date.now()};
     ingest(raw); READY = true; store(DATA_KEY, raw); render(true);
   });
 }
@@ -1109,7 +1157,7 @@ function tides(i){
 
 /* ---------- Shelton walking tours (GPS) ---------- */
 var TOURS = null, SEEN_KEY = 'ehcTourSeen.v1', seen = store(SEEN_KEY) || {}, walk = {id: null, route: null, map: null, me: null, marks: []};
-function loadTours(){
+function loadTours(){ /* tours.json is only a fallback until the Walking Tours blog data arrives */
   if (TOURS) return Promise.resolve(TOURS);
   var c = store('ehcTours.v1'); if (c) TOURS = c;
   return fetchJSON(asset('tours.json')).then(function(j){ TOURS = j; store('ehcTours.v1', j); return j; }).catch(function(){ return TOURS; });
@@ -1125,7 +1173,7 @@ function seenOf(id){ return seen[id] || []; }
 function vTours(){
   topBar({back: true, title: 'Walking tours'});
   if (!TOURS) { loadTours().then(function(){ if (/^#\/tours/.test(location.hash)) render(); }); return '<div class="ea-empty">Loading the tours…</div>'; }
-  return '<p class="ea-intro">Two self-guided walks through historic Shelton, with stories from the Mason County Historical Society. Turn on location and the app tells you when you reach each stop.</p>' +
+  return '<p class="ea-intro">Self-guided walks with stories from the Mason County Historical Society. Turn on location and the app tells you when you reach each stop.</p>' +
     TOURS.routes.map(function(r){ var done = seenOf(r.id).length, first = r.stops.filter(function(x){ return x.img; })[0];
       return '<a class="ea-route" href="#/tour/' + r.id + '"><div class="ph">' + (first ? '<img src="' + esc(asset(first.img)) + '" alt="">' : '') + '<b>' + esc(r.name) + '</b></div><div class="bd"><small>' + r.stops.length + ' stops · ' + (r.meters / 1609.34).toFixed(1) + ' mi · about ' + Math.round(r.meters / 70 + r.stops.length * 2) + ' min' + (done ? ' · ' + done + ' visited' : '') + '</small><p>' + esc(r.blurb) + '</p></div></a>'; }).join('') +
     '<p class="ea-foot">Stop history courtesy of the Mason County Historical Society. Pick up the printed tour brochure at the museum, 427 W Railroad Ave.</p>';
