@@ -57,14 +57,40 @@ def collection(slug):
     return [row(i, slug == "stories") for i in items if i.get("fullUrl")]
 
 
+def trip_body(b):
+    b = re.sub(r"<style[\s\S]*?</style>", "", b or "")
+    m = re.search(r"data-sqsp-text-block-content>([\s\S]*?)</div>", b)
+    return m.group(1) if m else b
+
+
+def trips():
+    """Ready-made trips: blog posts in the Trips collection. The app reads the numbered list in each post."""
+    d = get(f"{SITE}/trips?format=json")
+    out = []
+    for i in d.get("items") or []:
+        if not i.get("fullUrl"):
+            continue
+        out.append({"id": i.get("urlId") or i["fullUrl"].rstrip("/").split("/")[-1], "t": strip(i.get("title")),
+                    "u": i.get("fullUrl"), "img": i.get("assetUrl"), "ex": strip(i.get("excerpt")),
+                    "tag": i.get("tags") or [], "cat": i.get("categories") or [], "d": i.get("publishOn"),
+                    "body": trip_body(i.get("body"))})
+    return out
+
+
 def main(out="data.json"):
-    data = {"built": int(time.time() * 1000), "cols": {}, "events": []}
+    data = {"built": int(time.time() * 1000), "cols": {}, "events": [], "trips": []}
     for slug in COLLECTIONS:
         try:
             data["cols"][slug] = collection(slug)
             print(slug, len(data["cols"][slug]))
         except Exception as e:  # keep going; one bad collection shouldn't sink the build
             print(slug, "FAILED", e, file=sys.stderr)
+    try:
+        data["trips"] = trips()
+        print("trips", len(data["trips"]))
+    except Exception as e:
+        print("trips FAILED", e, file=sys.stderr)
+        data["trips"] = []
     try:
         feed = get(FEED)
         data["events"] = feed.get("upcoming") or feed.get("items") or []
