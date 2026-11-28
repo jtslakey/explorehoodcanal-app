@@ -719,7 +719,6 @@ function vHome(){
       return '<a class="ea-slide" href="' + esc(go(s.u, s.t)) + '"><img ' + (i ? 'loading="lazy" ' : '') + 'src="' + esc(img(s.img, 1000)) + '" alt=""><span class="ea-kick">' + esc(s.cat[0] || 'Story') + '</span><span class="ea-pin">' + ic('pin') + esc(s.t) + '</span></a>'; }).join('') +
     '</div><div class="ea-dots">' + feat.map(function(s, i){ return '<button data-act="slide" data-i="' + i + '" class="' + (i ? '' : 'on') + '" aria-label="Story ' + (i + 1) + '"></button>'; }).join('') + '</div></section>';
   h += tileTabs();
-  if (TRIPS.length) h += '<div class="ea-h"><h2>Ready-made trips</h2><a href="#/trips">See all</a></div><div class="ea-strip">' + TRIPS.map(tripCard).join('') + '</div>';
   h += '<div class="ea-h"><h2>This week</h2><a href="#/events">All events</a></div><div class="ea-strip">' + (wk.length ? wk.map(evCard).join('') : '<p class="ea-intro">No events posted yet this week.</p>') + '</div>';
   h += '<div class="ea-bands">' + S.sections.map(function(s, i){
       var u = secImg(s, used);
