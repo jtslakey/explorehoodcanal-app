@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="background:#0C4B52">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
-<body style="margin:0">
+<body style="margin:0;background:#0C4B52">
 <!-- ═════════════ EXPLORE HOOD CANAL APP ═════════════
      Everything below (from here to the end of the file) is the whole app.
      It runs two ways:
@@ -1304,6 +1304,15 @@ function side(){
   el.innerHTML = '<div class="box"><h3>Get it on your phone</h3><p>Scan with your phone camera, then add it to your home screen. No app store, no login.</p><div class="ea-qr" id="ea-qr"></div><button class="ea-btn" data-act="install">How do I install it?</button></div>';
   (function tryQR(n){ if (window.QRCode) new window.QRCode(document.getElementById('ea-qr'), {text: url, width: 176, height: 176, colorDark: '#0C4B52'}); else if (n < 40) setTimeout(function(){ tryQR(n + 1); }, 150); })(0);
 }
+
+/* iPhone home-screen web apps can report a viewport shorter than the screen (about the status bar's height),
+   leaving a blank strip under the tab bar. Stretch the app to the real screen bottom when that happens. */
+function fixIosGap(){
+  if (!navigator.standalone) return;
+  var full = innerWidth > innerHeight ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+  var g = full - innerHeight; root.style.bottom = g > 0 && g < 90 ? (-g) + 'px' : '';
+}
+fixIosGap(); addEventListener('resize', fixIosGap); addEventListener('orientationchange', function(){ setTimeout(fixIosGap, 300); });
 
 /* ---------- kiosk mode for front-desk iPads ----------
    Open the app once with ?kiosk to turn it on (?kiosk=0 turns it off). Links that would leave the app
