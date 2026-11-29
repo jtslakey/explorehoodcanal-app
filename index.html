@@ -323,7 +323,7 @@ var S = {
      scheduled job rebuilds from the Squarespace collections every few hours. */
   dataUrl: 'data.json',
   /* Story URLs to pin to the front-screen slider (newest stories fill the rest) */
-  featured: ['/stories/2026/9/16/after-the-fire-the-forest-begins-again'],
+  featured: [], /* pin stories by tagging them "featured" in Squarespace */
   slides: 5,
   /* Squarespace collections the app reads */
   collections: ['restaurants','hikesandwalks','hoodlodging','shopping','music-nightlife','parks','sights','tastings-beer-wine','kayaking-sup','museums','golfinmasoncounty','scubadiving','wedding-venues','motorsportsinmasoncounty','boatinginmasoncounty','fishing','biking','aeronautics','rail-adventures','seafood-sales','bivalves','stories'],
@@ -559,9 +559,10 @@ function evFromFeed(e){
   it.label = 'Event'; it.text = (it.t + ' ' + it.town + ' ' + it.addr + ' event').toLowerCase();
   return it;
 }
-var DATA_BUILT = 0;
+var DATA_BUILT = 0, APP_TILES = [];
 function ingest(raw){ /* raw = {cols:{src:[rows]}, events:[feed items], at} */
   IDX = {}; COLS = {}; DATA_BUILT = raw.built || raw.at || 0;
+  APP_TILES = (raw.tiles || []).filter(function(t){ return t && t.t; }); /* front-screen tiles from the App Tiles blog */
   Object.keys(raw.cols || {}).forEach(function(src){
     COLS[src] = (raw.cols[src] || []).filter(function(r){ return r && r.u && r.t; }).map(function(r){ var it = enrich(r, src); IDX[it.k] = it; return it; });
   });
@@ -676,19 +677,19 @@ function loadData(){
   var cached = store(DATA_KEY);
   if (cached && cached.cols) { ingest(cached); READY = true; render(); }
   var evP = fetchJSON(S.feed).then(function(j){ return j.upcoming || j.items || []; }).catch(function(){ return null; });
-  var colP, fileTrips = null, fileTours = null;
+  var colP, fileTrips = null, fileTours = null, fileTiles = null, fileBuilt = 0;
   var tsP = ON_SITE ? getRaw('walking-tours').then(function(items){ return items.map(tourRow); }).catch(function(){ return null; }) : Promise.resolve(null);
   var trP = ON_SITE ? getRaw('trips').then(function(items){ return items.map(tripRow); }).catch(function(){ return null; }) : Promise.resolve(null);
   if (ON_SITE) {
     colP = Promise.all(S.collections.map(getCol)).then(function(list){
       var cols = {}; S.collections.forEach(function(s, i){ if (list[i]) cols[s] = list[i]; else if (cached && cached.cols && cached.cols[s]) cols[s] = cached.cols[s]; }); return cols; });
   } else {
-    colP = fetchJSON(S.dataUrl).then(function(d){ fileEvents = d.events; fileTrips = d.trips; fileTours = d.tourStops; return d.cols; }).catch(function(){ return cached ? cached.cols : {}; });
+    colP = fetchJSON(S.dataUrl).then(function(d){ fileEvents = d.events; fileTrips = d.trips; fileTours = d.tourStops; fileTiles = d.tiles; fileBuilt = d.built || 0; return d.cols; }).catch(function(){ return cached ? cached.cols : {}; });
   }
   var fileEvents = null;
   return Promise.all([colP, evP, trP, tsP]).then(function(res){
     var raw = {cols: res[0] || {}, events: res[1] || fileEvents || (cached ? cached.events : []), trips: res[2] || fileTrips || (cached ? cached.trips : []) || [],
-               tourStops: res[3] || fileTours || (cached ? cached.tourStops : []) || [], at: Date.now()};
+               tourStops: res[3] || fileTours || (cached ? cached.tourStops : []) || [], tiles: fileTiles || (cached ? cached.tiles : []) || [], built: fileBuilt || (cached ? cached.built : 0), at: Date.now()};
     ingest(raw); READY = true; store(DATA_KEY, raw); render(true);
   });
 }
@@ -749,6 +750,7 @@ function asset(u){ return /^https?:/.test(u) ? u : (ON_SITE ? S.appUrl : '') + u
 function go(u, title, ext){
   if (!u) return '#';
   if (u.charAt(0) === '#' || u === 'install') return u === 'install' ? '#' : u;
+  var am = /^https?:\/\/app\.explorehoodcanal\.com\/?(?:index\.html)?(#.*)?$/.exec(u); if (am) return am[1] || '#/'; /* a link to an app screen */
   if (u === '/plan' || /explorehoodcanal\.com\/plan\/?$/.test(u)) return '#/swipe';
   if (u === '/sunset' || /explorehoodcanal\.com\/sunset\/?$/.test(u)) return '#/sunset';
   var full = utm(abs(u));
@@ -1195,9 +1197,17 @@ function tripSheet(mode){
 
 /* ---------- See & Do / Plan & Play tiles ---------- */
 function tileTabs(){
-  var tab = ui.homeTab || 'see', list = tab === 'play' ? S.play : S.seeDo;
+  var tab = ui.homeTab || 'see', list = tab === 'play' ? S.play : S.seeDo, cms = appTiles(tab);
+  if (cms.length) list = cms;
   return '<div id="ea-tilewrap"><div class="ea-tabs" role="tablist"><button role="tab" data-act="hometab" data-v="see" class="' + (tab === 'see' ? 'on' : '') + '" aria-selected="' + (tab === 'see') + '">See &amp; Do</button><button role="tab" data-act="hometab" data-v="play" class="' + (tab === 'play' ? 'on' : '') + '" aria-selected="' + (tab === 'play') + '">Plan &amp; Play</button></div>' +
     '<div class="ea-tiles">' + list.map(function(t){ return '<a class="ea-tl" ' + linkAttrs(t.go, t.t, t.ext) + '><div class="ph">' + (t.img ? '<img loading="lazy" src="' + esc(asset(t.img)) + '" alt="">' : '') + '</div><span>' + esc(t.t) + '</span></a>'; }).join('') + '</div></div>';
+}
+
+/* App Tiles blog: category "See & Do" or "Play" (anything mentioning play goes to Play), Source URL = link, newest first.
+   If the blog is empty or unreachable, the built-in S.seeDo / S.play lists are used. */
+function appTiles(tab){
+  return APP_TILES.filter(function(t){ var c = (t.cat || []).join(' ').toLowerCase(); return tab === 'play' ? /play/.test(c) : !/play/.test(c); })
+    .map(function(t){ return {t: t.t, img: t.img ? img(t.img, 500) : '', go: t.go || t.u}; });
 }
 
 /* ---------- pages inside the app ---------- */
@@ -1892,6 +1902,12 @@ function vHealth(){
   S.sections.forEach(function(s){ if (s.events || s.stories) return; (s.subs || []).forEach(function(sub){ var n = itemsOf(sub).length;
     if (!n) tiles.push(li('bad', '<b>' + esc(s.l1 + ' ' + s.l2) + ' › ' + esc(sub[0]) + '</b> is empty.' + (sub[2] ? ' It looks for ' + esc([].concat((sub[2].cat || []).map(function(c){ return 'category "' + c + '"'; }), (sub[2].tag || []).map(function(t){ return 'tag "' + t + '"'; })).join(' or ')) + ' in ' + esc(sub[1]) + '.' : ' The ' + esc(sub[1]) + ' collection came back empty.')));
     else if (n < 3) tiles.push(li('warn', '<b>' + esc(s.l1 + ' ' + s.l2) + ' › ' + esc(sub[0]) + '</b> has only ' + n + '.')); }); });
+  var at = [];
+  if (!APP_TILES.length) at.push(li('warn', 'The App Tiles blog came back empty, so the app is showing its built-in tiles.'));
+  APP_TILES.forEach(function(t){ var nm = '<a href="' + esc(t.u ? abs(t.u) : '#') + '" target="_blank" rel="noopener">' + esc(t.t) + '</a>';
+    if (!t.go) at.push(li('bad', '<b>' + nm + '</b> has no link. Add one under Settings → Options → Source URL.'));
+    if (!t.img) at.push(li('warn', '<b>' + nm + '</b> has no thumbnail image.'));
+    if (!(t.cat || []).length) at.push(li('warn', '<b>' + nm + '</b> has no category, so it shows under See &amp; Do.')); });
   /* 2 swipe choices */
   var sw = [];
   (S.swipe || []).forEach(function(g){ g.subs.forEach(function(sub){ if (sub[1] === 'events') return; var n = itemsOf(sub).length;
@@ -1929,7 +1945,7 @@ function vHealth(){
   var evs = EVENTS.filter(function(e){ return e.start < Date.now() + 14 * 864e5; }), evnop = evs.filter(function(e){ return !e.ll || e.approx; });
   var ev = [li(evs.length ? '' : 'warn', evs.length + ' events in the next two weeks.' + (evnop.length ? ' ' + evnop.length + ' have no exact location.' : ''))];
   var when = DATA_BUILT ? new Date(DATA_BUILT).toLocaleString('en-US', {weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) : 'unknown';
-  var body = box('Section tiles', tiles, 'Tiles find listings by exact category or tag names. A renamed category empties its tile.') + box('Swipe choices', sw) + box('Ready-made trips', tr) + box('Walking tours & Passport', tours) + box('Quiz → trip planner', qz) + box('Listings', lst, 'Lodging pins are skipped: vacation rentals stay on their town center on purpose.') + box('Events', ev);
+  var body = box('Front-screen tiles (App Tiles blog)', at, 'Category See &amp; Do or Play. Newest post shows first.') + box('Section tiles', tiles, 'Tiles find listings by exact category or tag names. A renamed category empties its tile.') + box('Swipe choices', sw) + box('Ready-made trips', tr) + box('Walking tours & Passport', tours) + box('Quiz → trip planner', qz) + box('Listings', lst, 'Lodging pins are skipped: vacation rentals stay on their town center on purpose.') + box('Events', ev);
   return '<div class="ea-hsum ' + (bad ? 'bad' : warn ? 'warn' : 'ok') + '"><b>' + (bad ? bad + ' thing' + (bad > 1 ? 's' : '') + ' to fix' : warn ? 'Nothing broken' : 'All good') + '</b><small>' + (warn ? warn + ' to look at when you have time · ' : '') + 'App data updated ' + esc(when) + '. Edits on the site show up here after the next update (every 3 hours).</small></div>' + body + '<div style="height:28px"></div>';
 }
 
