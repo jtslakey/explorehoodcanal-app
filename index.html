@@ -656,7 +656,7 @@ function tripRoute(id){ /* lets a walking trip use the walking-tour engine */
   return {id: 'trip-' + id, name: tr.t, blurb: tr.ex, meters: tripMiles(tr) * 1609.34, trip: id,
     stops: st.map(function(s){ return {id: s.it.k, t: s.it.t, addr: s.it.addr || s.it.town || '', ll: s.it.ll, img: s.it.img ? img(s.it.img, 750) : '', desc: s.note || s.it.ex || ''}; })};
 }
-function fetchJSON(u){ return fetch(u, {credentials: 'omit'}).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); }); }
+function fetchJSON(u, fresh){ return fetch(u, {credentials: 'omit', cache: fresh ? 'no-cache' : 'default'}).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); }); }
 function getRaw(src){
   var out = [], n = 0;
   function page(u){ return fetch(u, {credentials: 'same-origin'}).then(function(r){ return r.json(); }).then(function(d){
@@ -684,7 +684,7 @@ function loadData(){
     colP = Promise.all(S.collections.map(getCol)).then(function(list){
       var cols = {}; S.collections.forEach(function(s, i){ if (list[i]) cols[s] = list[i]; else if (cached && cached.cols && cached.cols[s]) cols[s] = cached.cols[s]; }); return cols; });
   } else {
-    colP = fetchJSON(S.dataUrl).then(function(d){ fileEvents = d.events; fileTrips = d.trips; fileTours = d.tourStops; fileTiles = d.tiles; fileBuilt = d.built || 0; return d.cols; }).catch(function(){ return cached ? cached.cols : {}; });
+    colP = fetchJSON(S.dataUrl, true).then(function(d){ fileEvents = d.events; fileTrips = d.trips; fileTours = d.tourStops; fileTiles = d.tiles; fileBuilt = d.built || 0; return d.cols; }).catch(function(){ return cached ? cached.cols : {}; });
   }
   var fileEvents = null;
   return Promise.all([colP, evP, trP, tsP]).then(function(res){
