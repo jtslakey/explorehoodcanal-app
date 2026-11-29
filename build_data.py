@@ -1,11 +1,12 @@
 """Builds data.json for the Explore Hood Canal app.
 
-Runs on a schedule (see .github/workflows/refresh-data.yml). It reads every
+Runs on a schedule (see .github/workflows/build.yml). It reads every
 listing collection from explorehoodcanal.com plus the EHC Events sheet feed,
 and writes one compact file the app downloads and keeps for offline use.
 """
 import html
 import json
+import os
 import re
 import sys
 import time
@@ -20,10 +21,16 @@ COLLECTIONS = ["restaurants", "hikesandwalks", "hoodlodging", "shopping", "music
                "fishing", "biking", "aeronautics", "rail-adventures", "seafood-sales", "bivalves", "stories"]
 
 
-def get(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "EHC-app-builder/1.0"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return json.load(r)
+def get(url, tries=3):
+    for n in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "EHC-app-builder/1.0"})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.load(r)
+        except Exception:
+            if n == tries - 1:
+                raise
+            time.sleep(5 * (n + 1))  # Squarespace hiccup: wait and try again
 
 
 def strip(s):
@@ -117,36 +124,72 @@ def tour_stops():
     return out
 
 
+APP_DATA = "https://app.explorehoodcanal.com/data.json"
+PROBLEMS = "build_problems.txt"
+
+
 def main(out="data.json"):
+    """Safety net: anything that fails or shrinks by more than half keeps the copy
+    that's live in the app now, and the run is marked failed afterwards (after the
+    app has been published) so GitHub emails a warning. To accept a big change on
+    purpose, run the workflow by hand with "Accept big drops" ticked."""
+    accept = os.environ.get("ACCEPT_DROPS", "").lower() in ("1", "true", "yes")
+    try:
+        prev = get(APP_DATA)
+    except Exception as e:
+        print("could not read the live data.json", e, file=sys.stderr)
+        prev = {}
+    problems = []
+
+    def guard(name, new, old, failed=None):
+        old = old or []
+        if failed is not None:
+            if old:
+                problems.append(f"{name}: download failed ({failed}); kept the {len(old)} from the last update")
+                return old
+            problems.append(f"{name}: download failed ({failed}) and there was no earlier copy")
+            return []
+        if not accept and len(old) >= 6 and len(new) < len(old) * 0.5:
+            problems.append(f"{name}: only {len(new)} came back (was {len(old)}); kept the {len(old)} from the last update")
+            return old
+        return new
+
     data = {"built": int(time.time() * 1000), "cols": {}, "events": [], "trips": []}
+    pcols = prev.get("cols") or {}
     for slug in COLLECTIONS:
         try:
-            data["cols"][slug] = collection(slug)
-            print(slug, len(data["cols"][slug]))
+            data["cols"][slug] = guard(slug, collection(slug), pcols.get(slug))
         except Exception as e:  # keep going; one bad collection shouldn't sink the build
-            print(slug, "FAILED", e, file=sys.stderr)
-    try:
-        data["tourStops"] = tour_stops()
-        print("tour stops", len(data["tourStops"]))
-    except Exception as e:
-        print("tour stops FAILED", e, file=sys.stderr)
-        data["tourStops"] = []
-    try:
-        data["trips"] = trips()
-        print("trips", len(data["trips"]))
-    except Exception as e:
-        print("trips FAILED", e, file=sys.stderr)
-        data["trips"] = []
+            data["cols"][slug] = guard(slug, None, pcols.get(slug), failed=e)
+        print(slug, len(data["cols"][slug]))
+    for key, fn, label in (("tourStops", tour_stops, "walking tour stops"), ("trips", trips, "trips")):
+        try:
+            data[key] = guard(label, fn(), prev.get(key))
+        except Exception as e:
+            data[key] = guard(label, None, prev.get(key), failed=e)
+        print(label, len(data[key]))
     try:
         feed = get(FEED)
         data["events"] = feed.get("upcoming") or feed.get("items") or []
     except Exception as e:
-        print("events feed FAILED", e, file=sys.stderr)
+        now = time.time() * 1000
+        keep = [ev for ev in prev.get("events") or [] if (ev.get("endDate") or ev.get("startDate") or 0) >= now]
+        data["events"] = keep
+        problems.append(f"events: the Events sheet feed failed ({e}); kept {len(keep)} upcoming events from the last update")
     if sum(len(v) for v in data["cols"].values()) < 100:
         sys.exit("Too few listings came back; keeping the previous data.json")
     with open(out, "w") as f:
         json.dump(data, f, separators=(",", ":"))
     print("wrote", out)
+    if problems:
+        text = "The app was updated, but some content was held back:\n- " + "\n- ".join(problems) + "\n"
+        with open(PROBLEMS, "w") as f:
+            f.write(text)
+        for p in problems:
+            print("::warning::" + p)
+        if os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+                f.write("## Held back\n\n" + text)
 
 
 if __name__ == "__main__":
