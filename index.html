@@ -446,7 +446,7 @@ var S = {
     {t: 'Belfair State Park', town: 'Belfair', k: '/parks/belfair-state-park', ll: [47.43038, -122.87727], desc: 'The end of the canal, with shallow water and reflected sky. The nearby wetland boardwalk catches the last light.'}
   ],
   /* Websites that refuse to show inside the app (they come up blank). Links to them open in the phone's browser instead. */
-  noFrame: ['northmasonchamber.com','masoncountywa.gov','sheltonwa.gov','masonedc.org','tracingthefjord.com','kmas.com','wsdot.com','wsdot.wa.gov','youtube.com','facebook.com','instagram.com','google.com','recreation.gov','wta.org'],
+  noFrame: ['northmasonchamber.com','masoncountywa.gov','sheltonwa.gov','masonedc.org','tracingthefjord.com','kmas.com','wsdot.com','wsdot.wa.gov','youtube.com','facebook.com','instagram.com','google.com','recreation.gov','issuu.com','wta.org'],
   /* Swipe to build a trip (#/swipe): the groups and choices on "What sounds good?".
      Each choice is [name, collection, {cat:[...], tag:[...]}], same rules as the section tiles above. 'events' = the next 7 days. */
   swipe: [
@@ -857,6 +857,7 @@ function vHome(){
   if (!READY) return vLoading();
   var feat = [], seen = {};
   S.featured.forEach(function(u){ var s = IDX[u]; if (s) { feat.push(s); seen[u] = 1; } });
+  STORIES.forEach(function(s){ if (feat.length < S.slides && !seen[s.k] && s.img && (s.tagL || []).indexOf('featured') > -1) { feat.push(s); seen[s.k] = 1; } }); /* tag a story "featured" in Squarespace to pin it */
   STORIES.forEach(function(s){ if (feat.length < S.slides && !seen[s.k] && s.img) feat.push(s); });
   var now = Date.now(), wk = EVENTS.filter(function(e){ return e.start < now + 8 * 864e5; }).slice(0, 12);
   if (wk.length < 4) wk = EVENTS.slice(0, 8);
