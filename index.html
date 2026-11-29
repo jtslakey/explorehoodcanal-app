@@ -258,6 +258,10 @@
 .ea-swctl .sm{width:42px;height:42px;font-size:18px}.ea-swctl .no{width:62px;height:62px;color:#e5533d;font-size:26px}.ea-swctl .yes{width:62px;height:62px;color:#fff;background:var(--o)}.ea-swctl .yes svg.i{width:28px;height:28px}
 .ea-swctl a.sm{font-family:Georgia,serif;font-style:italic;color:var(--t2)}.ea-swctl button:disabled{opacity:.35}
 .ea-swtip{text-align:center;color:var(--mut);font-size:13px;padding:4px 20px 24px}
+.ea-hsum{margin:12px;padding:14px;border-radius:14px;display:grid;gap:4px;color:#fff}.ea-hsum.ok{background:#2e8b57}.ea-hsum.warn{background:#b7791f}.ea-hsum.bad{background:#c2412d}.ea-hsum b{font:800 24px/1 'Barlow Condensed',sans-serif;text-transform:uppercase}.ea-hsum small{font-size:13px;opacity:.95}
+.ea-hb{margin:0 12px 12px;padding:12px 14px;background:var(--card);border-radius:12px;box-shadow:0 1px 0 var(--line)}.ea-hb h3{font:800 18px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--t2);margin-bottom:6px}
+.ea-hb .nt{color:var(--mut);font-size:13px;margin-bottom:6px}.ea-hb .ok{color:#2e8b57;font-weight:700}.ea-hb ul{list-style:none;display:grid;gap:6px;font-size:14px;line-height:1.35}.ea-hb li{padding-left:16px;position:relative}
+.ea-hb li:before{content:'';position:absolute;left:0;top:6px;width:8px;height:8px;border-radius:50%;background:#9aa5a8}.ea-hb li.bad:before{background:#c2412d}.ea-hb li.warn:before{background:#d69e2e}.ea-hb a{color:var(--o2)}
 .ea-stop.cur{box-shadow:0 0 0 2px var(--o)}
 button.ea-stop{width:100%;text-align:left;font:inherit;color:inherit;border:0}
 .ea-pbar,.ea-pstrip{display:flex;align-items:center;gap:12px;margin:12px;padding:12px 14px;border-radius:14px;background:#FFF4EC;border:1.5px solid #FFD2BD}
@@ -535,8 +539,9 @@ function evFromFeed(e){
   it.label = 'Event'; it.text = (it.t + ' ' + it.town + ' ' + it.addr + ' event').toLowerCase();
   return it;
 }
+var DATA_BUILT = 0;
 function ingest(raw){ /* raw = {cols:{src:[rows]}, events:[feed items], at} */
-  IDX = {}; COLS = {};
+  IDX = {}; COLS = {}; DATA_BUILT = raw.built || raw.at || 0;
   Object.keys(raw.cols || {}).forEach(function(src){
     COLS[src] = (raw.cols[src] || []).filter(function(r){ return r && r.u && r.t; }).map(function(r){ var it = enrich(r, src); IDX[it.k] = it; return it; });
   });
@@ -610,6 +615,7 @@ function parseTrip(r){
       var ll = h ? llFromMaps(h) : null; if (!name && !note) return;
       var k = 'trip:' + r.id + ':' + i, town = ll ? nearTown(ll) : townOf([], note, name);
       it = {k: k, src: 'trips', custom: true, t: name || note, u: /^https?:/.test(h) ? h : '', img: '', cat: [], tag: [], addr: town, ex: name ? note : '', town: town, label: 'Stop', catL: [], tagL: []};
+      if (path.charAt(0) === '/') it.broken = path;
       if (ll) it.ll = ll; else if (town) { it.ll = S.towns[town]; it.approx = true; }
       var pic = sitePath.charAt(0) === '/' ? IDX[sitePath] : null; if (pic) { it.img = pic.img; it.fp = pic.fp; it.more = pic.k; }
       it.text = (it.t + ' ' + town + ' ' + note).toLowerCase(); IDX[k] = it;
@@ -1047,6 +1053,7 @@ function render(dataChanged){
   else if (p[0] === 'trip') html = vTrip(decodeURIComponent(p[1] || ''));
   else if (p[0] === 'tour') html = vTour(p[1], p[2], p[3]);
   else if (p[0] === 'swipe') html = vSwipe();
+  else if (p[0] === 'health') html = vHealth();
   else if (p[0] === 'passport') html = p[1] === 'import' ? vPassImport(p.slice(2).join('/')) : p[1] ? vPassTrail(decodeURIComponent(p[1])) : vPassport();
   else if (p[0] === 'import') html = vQuizImport(decodeURIComponent(p[1] || ''), p.slice(2).join('/'));
   else if (p[0] === 'search') { if (dataChanged && document.getElementById('ea-q')) { document.getElementById('ea-res').innerHTML = searchRes(); return; } html = vSearch(); }
@@ -1180,7 +1187,7 @@ function vMore(){
       var sub = internal ? '' : site ? 'explorehoodcanal.com' : (function(){ try { return new URL(l[1]).hostname.replace(/^www\./, ''); } catch (e) { return ''; } })();
       return '<a ' + linkAttrs(l[1], l[0], l[2]) + '><span>' + esc(l[0]) + (sub ? '<br><small>' + esc(sub) + '</small>' : '') + '</span>' + ic(l[2] || (/^https?:/.test(l[1]) && noFrame(l[1])) ? 'ext' : 'link') + '</a>';
     }).join('') + '</div>';
-  }).join('') + '<p class="ea-foot">Explore Hood Canal is the tourism office of Mason County, Washington.<br>jeff@nwevent.org</p></div>';
+  }).join('') + '<p class="ea-foot">Explore Hood Canal is the tourism office of Mason County, Washington.<br>jeff@nwevent.org</p><p class="ea-foot" style="padding-top:0"><a href="#/health" style="color:inherit;opacity:.6">App health check</a></p></div>';
 }
 
 /* ---------- weather + tides ---------- */
@@ -1751,6 +1758,63 @@ function swHandle(a, v, b){
   else if (a === 'swundo') swUndo();
   else if (a === 'swfinish') { SW.i = SW.deck.length; swPaint(); }
   else if (a === 'swopen') { if (SW.trip) useTrip(SW.trip); if (SW.from && SW.fromName === 'where you are') here = SW.from; plan = smartOrder(plan); savePlan(); location.hash = '#/plan'; }
+}
+
+/* ---------- health check (#/health): what's empty or broken after edits on the site ---------- */
+function colName(src){ var n = ''; S.sections.forEach(function(x){ (x.subs || []).forEach(function(sub){ if (!n && sub[1] === src && !sub[2]) n = sub[0].replace(/^All /, ''); }); }); return n || {hikesandwalks: 'Hikes & Walks', hoodlodging: 'Lodging', restaurants: 'Dining'}[src] || src; }
+function vHealth(){
+  topBar({back: true, title: 'App health check'});
+  if (!READY) return vLoading();
+  if (!TOURS) loadTours().then(function(){ if (location.hash === '#/health') render(); });
+  var bad = 0, warn = 0;
+  function box(title, rows, note){ return '<div class="ea-hb"><h3>' + title + '</h3>' + (note ? '<p class="nt">' + note + '</p>' : '') + (rows.length ? '<ul>' + rows.join('') + '</ul>' : '<p class="ok">✓ All good</p>') + '</div>'; }
+  function li(cls, html){ if (cls === 'bad') bad++; else if (cls === 'warn') warn++; return '<li class="' + cls + '">' + html + '</li>'; }
+  function link(it){ return it && it.u ? '<a href="' + esc(abs(it.u)) + '" target="_blank" rel="noopener">' + esc(it.t) + '</a>' : esc(it ? it.t : ''); }
+  function more(list, n){ n = n || 12; return list.slice(0, n).map(link).join(', ') + (list.length > n ? ' and ' + (list.length - n) + ' more' : ''); }
+  /* 1 tiles */
+  var tiles = [];
+  S.sections.forEach(function(s){ if (s.events || s.stories) return; (s.subs || []).forEach(function(sub){ var n = itemsOf(sub).length;
+    if (!n) tiles.push(li('bad', '<b>' + esc(s.l1 + ' ' + s.l2) + ' › ' + esc(sub[0]) + '</b> is empty.' + (sub[2] ? ' It looks for ' + esc([].concat((sub[2].cat || []).map(function(c){ return 'category "' + c + '"'; }), (sub[2].tag || []).map(function(t){ return 'tag "' + t + '"'; })).join(' or ')) + ' in ' + esc(sub[1]) + '.' : ' The ' + esc(sub[1]) + ' collection came back empty.')));
+    else if (n < 3) tiles.push(li('warn', '<b>' + esc(s.l1 + ' ' + s.l2) + ' › ' + esc(sub[0]) + '</b> has only ' + n + '.')); }); });
+  /* 2 swipe choices */
+  var sw = [];
+  (S.swipe || []).forEach(function(g){ g.subs.forEach(function(sub){ if (sub[1] === 'events') return; var n = itemsOf(sub).length;
+    if (!n) sw.push(li('bad', '<b>' + esc(g.t) + ' › ' + esc(sub[0]) + '</b> has nothing in it.' + (sub[2] ? ' It looks for ' + esc([].concat((sub[2].cat || []).map(function(c){ return 'category "' + c + '"'; }), (sub[2].tag || []).map(function(t){ return 'tag "' + t + '"'; })).join(' or ')) + '.' : ''))); }); });
+  /* 3 trips */
+  var tr = [];
+  TRIPS.forEach(function(t){
+    var broken = t.stops.filter(function(s){ return s.it.broken; }), nopin = t.stops.filter(function(s){ return !s.it.ll || s.it.approx; });
+    broken.forEach(function(s){ tr.push(li('bad', '<b>' + esc(t.t) + '</b>: stop "' + esc(s.it.t) + '" links to ' + esc(s.it.broken) + ', which isn\'t a listing anymore.')); });
+    nopin.forEach(function(s){ if (!s.it.broken) tr.push(li('warn', '<b>' + esc(t.t) + '</b>: "' + esc(s.it.t) + '" has no exact pin, so it sits on a town center.')); });
+    if (!t.img) tr.push(li('warn', '<b>' + esc(t.t) + '</b> has no cover photo and no stop photos.'));
+  });
+  /* 4 walking tours + passport */
+  var tours = [];
+  ((TOURS && TOURS.routes) || []).forEach(function(r){
+    var noimg = r.stops.filter(function(s){ return !s.img; });
+    if (!(S.tours || []).some(function(x){ return x[0] === r.name; })) tours.push(li('warn', '<b>' + esc(r.name) + '</b> is a new tour with no blurb or badge in the app settings yet.'));
+    if (r.stops.length < 2) tours.push(li('bad', '<b>' + esc(r.name) + '</b> has only ' + r.stops.length + ' stop.'));
+    if (noimg.length) tours.push(li('warn', '<b>' + esc(r.name) + '</b>: ' + noimg.length + ' of ' + r.stops.length + ' stops have no photo (' + noimg.slice(0, 8).map(function(s){ return esc(s.t); }).join(', ') + (noimg.length > 8 ? '…' : '') + ').'));
+  });
+  (S.tours || []).forEach(function(x){ if (TOURS && !TOURS.routes.some(function(r){ return r.name === x[0]; })) tours.push(li('bad', '<b>' + esc(x[0]) + '</b> is in the app settings but no Walking Tours posts use that category.')); });
+  passTrails().forEach(function(t){ var np = t.stops.filter(function(s){ return !s.ll; }); if (np.length) tours.push(li('bad', 'Passport <b>' + esc(t.name) + '</b>: ' + np.map(function(s){ return esc(s.t); }).join(', ') + ' can\'t be checked in (no location).')); });
+  /* 5 quiz */
+  var qz = [];
+  Object.keys(QUIZ).forEach(function(q){ QUIZ[q].forEach(function(k){ if (k.charAt(0) === '/' && !IDX[k]) qz.push(li('bad', 'Quiz answer "' + esc(q) + '" points to ' + esc(k) + ', which isn\'t a listing anymore.')); }); });
+  /* 6 listings */
+  var lst = [];
+  Object.keys(COLS).forEach(function(src){ if (src === 'stories') return;
+    var list = COLS[src], nopin = list.filter(function(it){ return !it.ll || it.approx; }), noimg = list.filter(function(it){ return !realImg(it.img); }), nocat = list.filter(function(it){ return !it.label && !it.cat.length; });
+    if (!list.length) { lst.push(li('bad', '<b>' + esc(colName(src)) + '</b> has no listings.')); return; }
+    if (noimg.length) lst.push(li('warn', '<b>' + esc(colName(src)) + '</b>: no photo on ' + noimg.length + ' (' + more(noimg, 8) + ').'));
+    if (nopin.length && src !== 'hoodlodging') lst.push(li('', '<b>' + esc(colName(src)) + '</b>: no exact map pin on ' + nopin.length + ' (' + more(nopin, 8) + ').'));
+    if (nocat.length) lst.push(li('', '<b>' + esc(colName(src)) + '</b>: no category on ' + nocat.length + ' (' + more(nocat, 8) + '), so they only show under "All".'));
+  });
+  var evs = EVENTS.filter(function(e){ return e.start < Date.now() + 14 * 864e5; }), evnop = evs.filter(function(e){ return !e.ll || e.approx; });
+  var ev = [li(evs.length ? '' : 'warn', evs.length + ' events in the next two weeks.' + (evnop.length ? ' ' + evnop.length + ' have no exact location.' : ''))];
+  var when = DATA_BUILT ? new Date(DATA_BUILT).toLocaleString('en-US', {weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) : 'unknown';
+  var body = box('Section tiles', tiles, 'Tiles find listings by exact category or tag names. A renamed category empties its tile.') + box('Swipe choices', sw) + box('Ready-made trips', tr) + box('Walking tours & Passport', tours) + box('Quiz → trip planner', qz) + box('Listings', lst, 'Lodging pins are skipped: vacation rentals stay on their town center on purpose.') + box('Events', ev);
+  return '<div class="ea-hsum ' + (bad ? 'bad' : warn ? 'warn' : 'ok') + '"><b>' + (bad ? bad + ' thing' + (bad > 1 ? 's' : '') + ' to fix' : warn ? 'Nothing broken' : 'All good') + '</b><small>' + (warn ? warn + ' to look at when you have time · ' : '') + 'App data updated ' + esc(when) + '. Edits on the site show up here after the next update (every 3 hours).</small></div>' + body + '<div style="height:28px"></div>';
 }
 
 /* ---------- camera: frame a photo with the anchor + hashtags, then share ---------- */
