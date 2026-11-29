@@ -421,6 +421,8 @@ var S = {
   handle: '@explorehoodcanal',
   /* walking tours come from the Walking Tours blog: one post per stop, category = tour, tag "start" = first stop.
      Add a line here to give a tour its blurb (and a short link name); tours show in this order, then any new ones. */
+  /* Websites that refuse to show inside the app (they come up blank). Links to them open in the phone's browser instead. */
+  noFrame: ['northmasonchamber.com','masoncountywa.gov','sheltonwa.gov','masonedc.org','tracingthefjord.com','wsdot.com','wsdot.wa.gov','youtube.com','facebook.com','instagram.com','google.com','recreation.gov','wta.org'],
   /* Swipe to build a trip (#/swipe): the groups and choices on "What sounds good?".
      Each choice is [name, collection, {cat:[...], tag:[...]}], same rules as the section tiles above. 'events' = the next 7 days. */
   swipe: [
@@ -722,9 +724,10 @@ function go(u, title, ext){
   if (u.charAt(0) === '#' || u === 'install') return u === 'install' ? '#' : u;
   if (u === '/plan' || /explorehoodcanal\.com\/plan\/?$/.test(u)) return '#/swipe';
   var full = abs(u);
-  if (ext) return full;
+  if (ext || noFrame(full)) return full;
   return '#/web/' + encodeURIComponent(full) + '/' + encodeURIComponent(title || '');
 }
+function noFrame(u){ var h = ''; try { h = new URL(u).hostname.replace(/^www\./, ''); } catch (e) {} return (S.noFrame || []).some(function(d){ return h === d || h.slice(-d.length - 1) === '.' + d; }); }
 function linkAttrs(u, title, ext){
   if (u === 'install') return 'href="#" data-act="install"';
   var h = go(u, title, ext);
@@ -1175,9 +1178,9 @@ function vMore(){
     return '<h2>' + esc(g[0]) + '</h2><div class="grp">' + g[1].map(function(l){
       var internal = l[1].charAt(0) === '#' || l[1] === 'install', site = l[1].charAt(0) === '/';
       var sub = internal ? '' : site ? 'explorehoodcanal.com' : (function(){ try { return new URL(l[1]).hostname.replace(/^www\./, ''); } catch (e) { return ''; } })();
-      return '<a ' + linkAttrs(l[1], l[0], l[2]) + '><span>' + esc(l[0]) + (sub ? '<br><small>' + esc(sub) + '</small>' : '') + '</span>' + ic(l[2] ? 'ext' : 'link') + '</a>';
+      return '<a ' + linkAttrs(l[1], l[0], l[2]) + '><span>' + esc(l[0]) + (sub ? '<br><small>' + esc(sub) + '</small>' : '') + '</span>' + ic(l[2] || (/^https?:/.test(l[1]) && noFrame(l[1])) ? 'ext' : 'link') + '</a>';
     }).join('') + '</div>';
-  }).join('') + '<p class="ea-foot">Explore Hood Canal is the tourism office of Mason County, Washington.<br>360-561-3200 · jeff@nwevent.org</p></div>';
+  }).join('') + '<p class="ea-foot">Explore Hood Canal is the tourism office of Mason County, Washington.<br>jeff@nwevent.org</p></div>';
 }
 
 /* ---------- weather + tides ---------- */
