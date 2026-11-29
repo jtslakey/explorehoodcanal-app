@@ -271,6 +271,8 @@
 .ea-sumh{display:flex;align-items:center;justify-content:space-between;padding:4px 14px 8px}.ea-sumh h3{font:800 20px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--t2)}.ea-sumh small{color:var(--mut)}
 .ea-sunsp{background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 1px 0 var(--line)}.ea-sunsp img{width:100%;aspect-ratio:16/8;object-fit:cover;display:block}.ea-sunsp .bd{padding:12px 14px;display:grid;gap:6px}
 .ea-sunsp h3{font:800 22px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--t2)}.ea-sunsp small{color:var(--mut)}.ea-sunsp p{font-size:15px;line-height:1.4}.ea-sunmore{color:var(--o2);font-weight:700;font-size:14px}
+.ea-pstart{display:grid;gap:10px;max-width:360px;margin:0 auto}.ea-pmore{margin:22px 0 10px;color:var(--mut);font-size:14px}
+.ea-pcats{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:360px;margin:0 auto}.ea-pcats a{display:flex;align-items:center;gap:8px;padding:12px;border-radius:12px;background:var(--card);box-shadow:0 1px 0 var(--line);color:var(--t2);font-weight:700;text-decoration:none;font-size:15px}.ea-pcats svg.i{width:20px;height:20px;color:var(--o)}
 .ea-stop.cur{box-shadow:0 0 0 2px var(--o)}
 button.ea-stop{width:100%;text-align:left;font:inherit;color:inherit;border:0}
 .ea-pbar,.ea-pstrip{display:flex;align-items:center;gap:12px;margin:12px;padding:12px 14px;border-radius:14px;background:#FFF4EC;border:1.5px solid #FFD2BD}
@@ -976,7 +978,9 @@ function tripBar(){
 }
 function vPlan(){
   topBar({back: false, title: trip().name});
-  if (!plan.length) return tripBar() + '<div class="ea-empty" style="padding-top:44px"><h3>Start this trip</h3><p style="margin-bottom:18px">Tap the heart on any event, restaurant, trail or place to stay and it lands here. Make as many trips as you like: a Saturday in Hoodsport, an oyster weekend, a rainy-day list. Everything stays on this phone, no account needed.</p><a class="ea-btn" href="#/swipe">Swipe to build a trip</a><a class="ea-btn ghost" href="#/" style="margin-top:10px">Browse on my own</a>' + (TRIPS.length ? '<a class="ea-btn ghost" href="#/trips" style="margin-top:10px">Browse ready-made trips</a>' : '') + '</div>';
+  if (!plan.length) return tripBar() + '<div class="ea-empty" style="padding-top:36px"><h3>Start this trip</h3><p style="margin-bottom:18px">Tap the heart on anything in the app and it lands here. Make as many trips as you like. Everything stays on this phone, no account needed.</p>' +
+    '<div class="ea-pstart"><a class="ea-btn" href="#/swipe">' + ic('heart') + 'Swipe to build a trip</a>' + (TRIPS.length ? '<a class="ea-btn ghost" href="#/trips">' + ic('route') + 'Start from a ready-made trip</a>' : '') + '</div>' +
+    '<p class="ea-pmore" style="margin:22px 0 10px">Or pick places yourself:</p><div class="ea-pcats">' + [['#/s/eat', 'eat', 'Eat & drink'], ['#/s/outdoors', 'out', 'Outdoors'], ['#/s/water', 'water', 'On the water'], ['#/s/stay', 'bed', 'Places to stay'], ['#/events', 'cal', 'Events'], ['#/sunset', 'sun', 'Sunset spots']].map(function(c){ return '<a href="' + c[0] + '">' + ic(c[1]) + c[2] + '</a>'; }).join('') + '</div></div>';
   return tripBar() + vPlanBody() + (TRIPS.length ? '<p class="ea-note" style="text-align:center;padding-bottom:24px"><a href="#/trips" style="color:var(--o2);font-weight:700">Browse ready-made trips</a></p>' : '');
 }
 function vPlanBody(){
