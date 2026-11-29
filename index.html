@@ -262,6 +262,15 @@
 .ea-hb{margin:0 12px 12px;padding:12px 14px;background:var(--card);border-radius:12px;box-shadow:0 1px 0 var(--line)}.ea-hb h3{font:800 18px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--t2);margin-bottom:6px}
 .ea-hb .nt{color:var(--mut);font-size:13px;margin-bottom:6px}.ea-hb .ok{color:#2e8b57;font-weight:700}.ea-hb ul{list-style:none;display:grid;gap:6px;font-size:14px;line-height:1.35}.ea-hb li{padding-left:16px;position:relative}
 .ea-hb li:before{content:'';position:absolute;left:0;top:6px;width:8px;height:8px;border-radius:50%;background:#9aa5a8}.ea-hb li.bad:before{background:#c2412d}.ea-hb li.warn:before{background:#d69e2e}.ea-hb a{color:var(--o2)}
+.ea-sun{margin:12px;padding:18px 16px;border-radius:18px;color:#fff;text-align:center;background:linear-gradient(160deg,#2b1d4a 0%,#b3426b 55%,#ff8a3d 100%);display:grid;gap:4px}
+.ea-sun small{opacity:.9;font-size:14px}.ea-sun>b{font:800 56px/1 'Barlow Condensed',sans-serif}.ea-sun .cd{font-weight:700;font-size:15px}
+.ea-sun .row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.ea-sun .row span{background:rgba(255,255,255,.16);border-radius:10px;padding:8px 4px;font-weight:700;font-size:15px}.ea-sun .row i{display:block;font-style:normal;font-weight:400;font-size:12px;opacity:.9}
+.ea-sky{margin:0 12px 12px}.ea-skyn{padding:12px 14px;border-radius:14px;display:grid;gap:3px;background:var(--card);box-shadow:0 1px 0 var(--line);border-left:6px solid #9aa5a8}.ea-skyn span{color:var(--mut);font-size:14px}
+.ea-skyn.best{border-color:#e85d2a}.ea-skyn.good{border-color:#e0a51b}.ea-skyn.fair{border-color:#7f9aa3}.ea-skyn.poor{border-color:#55606a}
+.ea-skyd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.ea-skyd span{background:var(--card);border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;box-shadow:0 1px 0 var(--line)}.ea-skyd i{display:block;font-style:normal;font-weight:400;color:var(--mut)}
+.ea-sumh{display:flex;align-items:center;justify-content:space-between;padding:4px 14px 8px}.ea-sumh h3{font:800 20px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--t2)}.ea-sumh small{color:var(--mut)}
+.ea-sunsp{background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 1px 0 var(--line)}.ea-sunsp img{width:100%;aspect-ratio:16/8;object-fit:cover;display:block}.ea-sunsp .bd{padding:12px 14px;display:grid;gap:6px}
+.ea-sunsp h3{font:800 22px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--t2)}.ea-sunsp small{color:var(--mut)}.ea-sunsp p{font-size:15px;line-height:1.4}.ea-sunmore{color:var(--o2);font-weight:700;font-size:14px}
 .ea-stop.cur{box-shadow:0 0 0 2px var(--o)}
 button.ea-stop{width:100%;text-align:left;font:inherit;color:inherit;border:0}
 .ea-pbar,.ea-pstrip{display:flex;align-items:center;gap:12px;margin:12px;padding:12px 14px;border-radius:14px;background:#FFF4EC;border:1.5px solid #FFD2BD}
@@ -394,7 +403,7 @@ var S = {
     {t:'Shelton Walking Tours', img:'tour/43913.jpg', go:'#/tours'},
     {t:'Build a Plan', img:'tiles/build-a-plan.jpg', go:'#/swipe'},
     {t:'BINGO!', img:'tiles/bingo.jpg', go:'/bingo'},
-    {t:'Sunset Spotter', img:'tiles/sunset.jpg', go:'/sunset'},
+    {t:'Sunset Spotter', img:'tiles/sunset.jpg', go:'#/sunset'},
     {t:'Wild Side Passport', img:'tiles/passport.png', go:'#/passport'},
     {t:'Explorer Quiz', img:'tiles/quiz.png', go:'/quiz'},
     {t:'Tides', img:'tiles/tides.jpg', go:'/tides'},
@@ -403,7 +412,7 @@ var S = {
   /* The More tab. [label, link] — same link rules as above; add ',1' to open outside the app */
   more: [
     ['Plan your trip', [['Swipe to build a trip','#/swipe'],['Passport: stamps & badges','#/passport'],['Shelton walking tours (GPS)','#/tours'],['Ready-made trips','#/trips'],['My Trips','#/plan'],['Weather & tides','#/weather'],['Share a photo','#/camera'],['Add the app to your phone','install']]],
-    ['Play', [['BINGO!','/bingo'],['Sunset Spotter','/sunset'],['Wild Side Passport','#/passport'],['Explorer Quiz','/quiz'],['Log a sighting','/sightings']]],
+    ['Play', [['BINGO!','/bingo'],['Sunset Spotter','#/sunset'],['Wild Side Passport','#/passport'],['Explorer Quiz','/quiz'],['Log a sighting','/sightings']]],
     ['Guides', [['Hikes Guide','/hikesguide'],['Adventure Guide','/wildsideguide'],['Shellfish Guide','https://www.shellfishtrail.org/'],['Waterfall Trail','https://www.waterfalltrail.org/'],['Tribal Guide to Maritime Washington','https://maritimewa.org/tribal-guide/']]],
     ['Visitor information', [['Shelton Chamber, Caboose & Hoodsport visitor info','https://masonchamber.com/visit/'],['North Mason & Union visitor centers','https://northmasonchamber.com/visitor-information-center/']]],
     ['Roads & traffic', [['WSDOT real-time traffic map','https://wsdot.com/Travel/Real-time/Map/',1],['Mason County road closures','https://masoncountywa.gov/departments/public_works/road_closures.php'],['City of Shelton road work','https://www.sheltonwa.gov/government/departments/public_works/road_construction_and_traffic_impacts.php']]],
@@ -425,6 +434,15 @@ var S = {
   handle: '@explorehoodcanal',
   /* walking tours come from the Walking Tours blog: one post per stop, category = tour, tag "start" = first stop.
      Add a line here to give a tour its blurb (and a short link name); tours show in this order, then any new ones. */
+  /* Sunset Spotter spots. k = the listing it links to (photo, details); ll = where to watch from. */
+  sunsetSpots: [
+    {t: 'Alderbrook Resort Dock', town: 'Union', k: '/hoodlodging/alderbrook-resort-amp-spa', ll: [47.3474, -123.0675], desc: "South-facing pier on the canal's south shore, a front-row seat as the sun drops behind the Olympics."},
+    {t: 'Twanoh State Park', town: 'Union', k: '/hikesandwalks/twanoh-creek-loop-at-twanoh-state-park', ll: [47.37488, -122.97378], desc: 'Warm-water cove with a long beach and picnic tables. Sunsets paint the cove pink in summer.'},
+    {t: 'Potlatch State Park', town: 'Hoodsport', k: '/parks/potlatch-state-park', ll: [47.36379, -123.15876], desc: 'Wide-open western view across the canal. Bring blankets, and clam gear for the last low tide.'},
+    {t: 'Hoodsport Waterfront', town: 'Hoodsport', pic: '/tastings-beer-wine/hoodsport-winery', ll: [47.4062, -123.1405], desc: "Park along the strip and walk the seawall. Hoodsport Winery's patio works for a wine-and-watch combo."},
+    {t: 'Lake Cushman Boat Launch', town: 'Lake Cushman', k: '/hoodlodging/2024/3/4/skokomish-park-at-lake-cushman', ll: [47.46243, -123.21645], desc: "Alpine sunset over Mount Rose's shoulder. A different scene from the saltwater, and just as good."},
+    {t: 'Belfair State Park', town: 'Belfair', k: '/parks/belfair-state-park', ll: [47.43038, -122.87727], desc: 'The end of the canal, with shallow water and reflected sky. The nearby wetland boardwalk catches the last light.'}
+  ],
   /* Websites that refuse to show inside the app (they come up blank). Links to them open in the phone's browser instead. */
   noFrame: ['northmasonchamber.com','masoncountywa.gov','sheltonwa.gov','masonedc.org','tracingthefjord.com','kmas.com','wsdot.com','wsdot.wa.gov','youtube.com','facebook.com','instagram.com','google.com','recreation.gov','wta.org'],
   /* Swipe to build a trip (#/swipe): the groups and choices on "What sounds good?".
@@ -551,6 +569,7 @@ function ingest(raw){ /* raw = {cols:{src:[rows]}, events:[feed items], at} */
   EVENTS.forEach(function(e){ IDX[e.k] = e; });
   TRIPS = (raw.trips || []).map(parseTrip).filter(function(t){ return t && t.stops.length; });
   var built = buildTours(raw.tourStops || []); if (built) TOURS = built;
+  sunSpots();
 }
 
 /* ---------- walking tours from the Walking Tours blog ---------- */
@@ -729,6 +748,7 @@ function go(u, title, ext){
   if (!u) return '#';
   if (u.charAt(0) === '#' || u === 'install') return u === 'install' ? '#' : u;
   if (u === '/plan' || /explorehoodcanal\.com\/plan\/?$/.test(u)) return '#/swipe';
+  if (u === '/sunset' || /explorehoodcanal\.com\/sunset\/?$/.test(u)) return '#/sunset';
   var full = abs(u);
   if (ext || noFrame(full)) return full;
   return '#/web/' + encodeURIComponent(full) + '/' + encodeURIComponent(title || '');
@@ -1053,6 +1073,7 @@ function render(dataChanged){
   else if (p[0] === 'trip') html = vTrip(decodeURIComponent(p[1] || ''));
   else if (p[0] === 'tour') html = vTour(p[1], p[2], p[3]);
   else if (p[0] === 'swipe') html = vSwipe();
+  else if (p[0] === 'sunset') html = vSunset();
   else if (p[0] && fnv(p[0]) === 71528667) html = vHealth();
   else if (p[0] === 'passport') html = p[1] === 'import' ? vPassImport(p.slice(2).join('/')) : p[1] ? vPassTrail(decodeURIComponent(p[1])) : vPassport();
   else if (p[0] === 'import') html = vQuizImport(decodeURIComponent(p[1] || ''), p.slice(2).join('/'));
@@ -1758,6 +1779,89 @@ function swHandle(a, v, b){
   else if (a === 'swundo') swUndo();
   else if (a === 'swfinish') { SW.i = SW.deck.length; swPaint(); }
   else if (a === 'swopen') { if (SW.trip) useTrip(SW.trip); if (SW.from && SW.fromName === 'where you are') here = SW.from; plan = smartOrder(plan); savePlan(); location.hash = '#/plan'; }
+}
+
+/* ---------- Sunset Spotter (#/sunset): tonight's sunset, sky forecast, and the spots ---------- */
+var SUN_REF = [47.3603, -123.1011]; /* Union / south hook; sunset varies < 1 min across the county */
+function sunTimes(date){ /* NOAA solar calculator: sunset, golden hour start (sun at 6°), last light (-6°) */
+  var lat = SUN_REF[0], lon = SUN_REF[1], r = Math.PI / 180;
+  var p = date.toLocaleDateString('en-CA', {timeZone: 'America/Los_Angeles'}).split('-'), base = Date.UTC(+p[0], +p[1] - 1, +p[2]);
+  function at(alt){
+    var t = 720 - 4 * lon; /* minutes after UTC midnight, refined twice */
+    for (var k = 0; k < 3; k++) {
+      var T = ((base + t * 6e4) / 864e5 + 2440587.5 - 2451545) / 36525;
+      var L0 = (280.46646 + T * (36000.76983 + T * 0.0003032)) % 360, M = 357.52911 + T * (35999.05029 - 0.0001537 * T), e = 0.016708634 - T * (0.000042037 + 0.0000001267 * T);
+      var C = Math.sin(M * r) * (1.914602 - T * (0.004817 + 0.000014 * T)) + Math.sin(2 * M * r) * (0.019993 - 0.000101 * T) + Math.sin(3 * M * r) * 0.000289;
+      var om = 125.04 - 1934.136 * T, lam = L0 + C - 0.00569 - 0.00478 * Math.sin(om * r);
+      var eps = 23 + (26 + (21.448 - T * (46.815 + T * (0.00059 - T * 0.001813))) / 60) / 60 + 0.00256 * Math.cos(om * r);
+      var dec = Math.asin(Math.sin(eps * r) * Math.sin(lam * r)), y = Math.pow(Math.tan(eps * r / 2), 2);
+      var eot = 4 / r * (y * Math.sin(2 * L0 * r) - 2 * e * Math.sin(M * r) + 4 * e * y * Math.sin(M * r) * Math.cos(2 * L0 * r) - 0.5 * y * y * Math.sin(4 * L0 * r) - 1.25 * e * e * Math.sin(2 * M * r));
+      var c = Math.sin(alt * r) / (Math.cos(lat * r) * Math.cos(dec)) - Math.tan(lat * r) * Math.tan(dec); if (c < -1 || c > 1) return null;
+      t = 720 - 4 * lon - eot + 4 * Math.acos(c) / r;
+    }
+    return new Date(base + t * 6e4);
+  }
+  return {set: at(-0.833), gold: at(6), dusk: at(-6)};
+}
+function sunClock(d){ return d ? d.toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles'}) : '—'; }
+function sunDur(ms){ var m = Math.round(ms / 6e4); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' hr' + (m % 60 ? ' ' + (m % 60) + ' min' : ''); }
+function sunNext(){ /* tonight, or tomorrow once it's dark */
+  var now = new Date(), t = sunTimes(now);
+  if (t.dusk && now > t.dusk) { var tm = new Date(now.getTime() + 864e5); return {day: tm, t: sunTimes(tm), tomorrow: true}; }
+  return {day: now, t: t, tomorrow: false};
+}
+function sunSpots(){ /* S.sunsetSpots -> IDX items so hearts, trips and maps work */
+  return (S.sunsetSpots || []).map(function(sp, i){
+    var k = 'sun:' + i, li = sp.k ? IDX[sp.k] : null, pic = sp.pic ? IDX[sp.pic] : li;
+    if (!IDX[k]) IDX[k] = {k: k, src: 'sunset', custom: true, t: sp.t, u: li ? li.u : '', img: pic ? pic.img : '', fp: pic ? pic.fp : null, cat: [], tag: [], addr: sp.town, ex: sp.desc, town: sp.town, label: 'Sunset spot', catL: [], tagL: [], ll: sp.ll || (li && li.ll), more: li ? li.k : '', text: (sp.t + ' ' + sp.town + ' sunset').toLowerCase()};
+    return IDX[k];
+  });
+}
+var SKY_KEY = 'ehcSky.v1';
+function skyLoad(){
+  var c = store(SKY_KEY); if (c && Date.now() - c.at < 2 * 3600e3) return Promise.resolve(c);
+  return fetch('https://api.open-meteo.com/v1/forecast?latitude=' + SUN_REF[0] + '&longitude=' + SUN_REF[1] + '&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation_probability&timezone=America%2FLos_Angeles&forecast_days=4')
+    .then(function(r){ return r.json(); }).then(function(j){ var o = {at: Date.now(), h: j.hourly}; store(SKY_KEY, o); return o; });
+}
+function skyAt(sky, when){ /* forecast for the hour of sunset */
+  if (!sky || !sky.h || !when) return null;
+  var key = when.toLocaleString('sv-SE', {timeZone: 'America/Los_Angeles'}).slice(0, 13).replace(' ', 'T');
+  var i = sky.h.time.indexOf(key + ':00'); if (i < 0) return null;
+  var low = sky.h.cloud_cover_low[i], mid = sky.h.cloud_cover_mid[i], high = sky.h.cloud_cover_high[i], all = sky.h.cloud_cover[i], pop = sky.h.precipitation_probability[i] || 0;
+  if (pop >= 60 || low >= 80 || all >= 95) return {c: 'poor', w: 'Likely clouded out', s: 'Low clouds or rain at sunset. Try another evening.'};
+  if (all < 15) return {c: 'good', w: 'Clear sky', s: 'A clean, golden sunset. Not much color in the clouds, because there aren\'t any.'};
+  if (low < 50 && mid + high >= 25) return {c: 'best', w: 'Great odds for color', s: 'High and mid clouds catch the light after the sun drops. Stay for the afterglow.'};
+  return {c: 'fair', w: 'Could go either way', s: 'Mixed clouds. The sun may peek through a gap on the horizon.'};
+}
+function vSunset(){
+  topBar({back: true, title: 'Sunset Spotter'});
+  if (!READY) return vLoading();
+  var nx = sunNext(), t = nx.t, now = Date.now(), spots = sunSpots();
+  var head = nx.tomorrow ? 'Tomorrow\'s sunset' : now < t.set ? 'Tonight\'s sunset' : 'The sun just set';
+  var sub = nx.tomorrow ? '' : now < t.gold ? 'Golden hour starts in ' + sunDur(t.gold - now) : now < t.set ? 'Golden hour now · sunset in ' + sunDur(t.set - now) : 'Afterglow now · last light at ' + sunClock(t.dusk);
+  var h = '<div class="ea-sun"><small>' + head + ' · ' + nx.day.toLocaleDateString('en-US', {weekday: 'long', month: 'short', day: 'numeric'}) + '</small><b>' + sunClock(t.set) + '</b>' + (sub ? '<span class="cd">' + sub + '</span>' : '') +
+    '<div class="row"><span><i>Golden hour</i>' + sunClock(t.gold) + '</span><span><i>Sunset</i>' + sunClock(t.set) + '</span><span><i>Last light</i>' + sunClock(t.dusk) + '</span></div></div>';
+  h += '<div id="ea-sky" class="ea-sky"><div class="ea-sk" style="height:84px;border-radius:14px"></div></div>';
+  h += '<div class="ea-minimap" id="ea-sunmap" style="height:220px;margin:0 12px 12px"></div>';
+  var list = spots.slice(); if (here) list.sort(function(a, b){ return mi(here, a.ll) - mi(here, b.ll); });
+  h += '<div class="ea-sumh"><h3>Where to watch</h3>' + (here ? '<small>Nearest first</small>' : '<button class="ea-chip" data-act="near">' + ic('near') + 'Nearest to me</button>') + '</div>';
+  h += '<div class="ea-stops" style="gap:10px">' + list.map(function(it){ var d = here ? mi(here, it.ll) : 0;
+    return '<div class="ea-sunsp">' + (it.img ? '<img loading="lazy" src="' + esc(img(it.img, 750)) + '"' + fpos(it) + ' alt="">' : '') + '<div class="bd"><h3>' + esc(it.t) + '</h3><small>' + esc(it.town) + (here ? ' · ' + (d < 0.6 ? 'right here' : swMins(d) + ' away') : '') + '</small><p>' + esc(it.ex) + '</p>' +
+      '<div class="ea-two"><a class="ea-btn" href="https://www.google.com/maps/dir/?api=1&destination=' + it.ll.join(',') + '" target="_blank" rel="noopener">' + ic('go') + 'Directions</a>' +
+      '<button class="ea-btn ghost' + (inPlan(it.k) ? ' on saved' : '') + '" data-heart="' + esc(it.k) + '">' + ic('heart') + (inPlan(it.k) ? 'In ' + esc(trip().name) : 'Add to ' + esc(trip().name)) + '</button></div>' +
+      (it.more ? '<a class="ea-sunmore" href="#/i/' + encodeURIComponent(it.more) + '">More about ' + esc(IDX[it.more] ? IDX[it.more].t : 'this place') + ' ›</a>' : '') + '</div></div>'; }).join('') + '</div>';
+  h += '<p class="ea-note">Times are for Union and change by less than a minute across the canal. The sky forecast is for sunset time, from Open-Meteo. Arrive by golden hour; the best color often comes 10 to 20 minutes after the sun drops.</p><div style="height:24px"></div>';
+  setTimeout(function(){
+    var el = document.getElementById('ea-sunmap'); if (el) drawMap(el, list, {maxZoom: 12});
+    skyLoad().then(function(sky){ var box = document.getElementById('ea-sky'); if (!box) return;
+      var days = [0, 1, 2].map(function(i){ var dd = new Date(nx.day.getTime() + i * 864e5), tt = sunTimes(dd); return {d: dd, t: tt, f: skyAt(sky, tt.set)}; }).filter(function(x){ return x.f; });
+      if (!days.length) { box.innerHTML = ''; return; }
+      var f = days[0].f;
+      box.innerHTML = '<div class="ea-skyn ' + f.c + '"><b>' + (nx.tomorrow ? 'Tomorrow: ' : 'Tonight: ') + f.w + '</b><span>' + f.s + '</span></div>' +
+        '<div class="ea-skyd">' + days.slice(1).map(function(x){ return '<span class="' + x.f.c + '"><i>' + x.d.toLocaleDateString('en-US', {weekday: 'short'}) + ' ' + sunClock(x.t.set) + '</i>' + x.f.w + '</span>'; }).join('') + '</div>';
+    }).catch(function(){ var box = document.getElementById('ea-sky'); if (box) box.innerHTML = ''; });
+  }, 0);
+  return h;
 }
 
 /* ---------- health check: what's empty or broken after edits on the site.
