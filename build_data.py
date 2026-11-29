@@ -97,6 +97,24 @@ def trips():
     return out
 
 
+def app_tiles():
+    """Front-screen tiles: posts in the unlinked App Tiles blog. Category = row (See & Do / Play),
+    Source URL = where the tile goes, thumbnail = picture. Newest first, as Squarespace lists them."""
+    items, url, n = [], f"{SITE}/app-tiles?format=json", 0
+    while url and n < 10:
+        n += 1
+        d = get(url)
+        items += d.get("items") or []
+        p = d.get("pagination") or {}
+        url = f"{SITE}{p['nextPageUrl']}&format=json" if p.get("nextPage") else None
+    out = []
+    for i in items:
+        img = i.get("assetUrl") or ""
+        out.append({"t": strip(i.get("title")), "u": i.get("fullUrl"), "go": (i.get("sourceUrl") or "").strip(),
+                    "img": img if "squarespace-cdn.com" in img else "", "cat": i.get("categories") or []})
+    return out
+
+
 def tour_stops():
     """Walking tours: one post per stop in the Walking Tours blog. Category = which tour, tag "start" = first stop."""
     items, url, n = [], f"{SITE}/walking-tours?format=json", 0
@@ -162,7 +180,7 @@ def main(out="data.json"):
         except Exception as e:  # keep going; one bad collection shouldn't sink the build
             data["cols"][slug] = guard(slug, None, pcols.get(slug), failed=e)
         print(slug, len(data["cols"][slug]))
-    for key, fn, label in (("tourStops", tour_stops, "walking tour stops"), ("trips", trips, "trips")):
+    for key, fn, label in (("tourStops", tour_stops, "walking tour stops"), ("trips", trips, "trips"), ("tiles", app_tiles, "app tiles")):
         try:
             data[key] = guard(label, fn(), prev.get(key))
         except Exception as e:
