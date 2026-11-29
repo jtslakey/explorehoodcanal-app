@@ -8,6 +8,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      accept_drops:
+        description: "Accept big drops (tick this if you removed a lot of listings on purpose)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -31,6 +36,8 @@ jobs:
           python-version: "3.12"
       - name: Build data.json
         run: python build_data.py data.json
+        env:
+          ACCEPT_DROPS: ${{ inputs.accept_drops }}
       - name: Assemble site
         run: |
           mkdir _site
@@ -51,3 +58,7 @@ jobs:
       - id: deployment
         if: steps.deploy1.outcome == 'failure'
         uses: actions/deploy-pages@v5
+      # The app is published either way. If anything was held back, fail here so GitHub emails a warning.
+      - name: Check for held-back content
+        run: |
+          if [ -s build_problems.txt ]; then cat build_problems.txt; exit 1; fi
