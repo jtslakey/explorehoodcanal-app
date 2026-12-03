@@ -2150,6 +2150,8 @@ function track(name, params){
 var GA_NAMES = {s: 'Section', l: 'List', events: 'Events', t: 'Town', i: 'Listing', plan: 'My Trips', share: 'Shared trip', web: 'Site page', more: 'More',
   weather: 'Weather', camera: 'Camera', tours: 'Walking tours', trips: 'Ready-made trips', trip: 'Trip', tour: 'Walking tour', swipe: 'Swipe',
   sunset: 'Sunset Spotter', passport: 'Passport', 'import': 'Quiz trip', search: 'Search'};
+/* ad and campaign tags (utm_*) ride along on the first page view so GA credits the source */
+var GA_UTM = (location.search.match(/utm_[a-z]+=[^&#]*/g) || []).join('&');
 function gaView(p){
   if (!GA_ON || ON_SITE) return;
   var a = p[0] || '', path, name = GA_NAMES[a] || 'Home';
@@ -2161,7 +2163,8 @@ function gaView(p){
   path = ('/' + path.replace(/^\/+/, '')).slice(0, 120);
   if (path === GA_LAST) return; GA_LAST = path;
   var ttl = (TOP && TOP.querySelector('.ea-ttl')) ? TOP.querySelector('.ea-ttl').textContent : '';
-  gtag('event', 'page_view', {page_location: 'https://app.explorehoodcanal.com' + path, page_path: path, page_title: name + (ttl && ttl !== name ? ': ' + ttl : ''), app_mode: appMode()});
+  var q = GA_UTM; GA_UTM = '';
+  gtag('event', 'page_view', {page_location: 'https://app.explorehoodcanal.com' + path + (q ? '?' + q : ''), page_path: path, page_title: name + (ttl && ttl !== name ? ': ' + ttl : ''), app_mode: appMode()});
 }
 /* taps that leave the app: directions and Drive it */
 document.addEventListener('click', function(e){
