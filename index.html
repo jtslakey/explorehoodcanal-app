@@ -43,6 +43,9 @@
 #ehc-app .ea-h h2,#ehc-app .ea-dbody h1,#ehc-app .ea-empty h3,#ehc-app .ea-card2 h3,#ehc-app .ea-sheet h3,#ehc-app .ea-side h3{font-family:'Barlow Condensed',sans-serif}
 .ea-phone{position:relative;width:100%;max-width:480px;height:100%;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
 @media(min-width:760px){.ea-phone{height:calc(100% - 48px);margin-top:24px;border-radius:30px;box-shadow:0 30px 90px rgba(0,0,0,.5);border:8px solid #071a1e}}
+/* tablets and kiosks: fill the whole screen instead of showing the framed phone */
+@media(pointer:coarse){#ehc-app .ea-phone{max-width:none;height:100%;margin-top:0;border-radius:0;box-shadow:none;border:0}#ehc-app .ea-side{display:none}}
+#ehc-app.ea-full .ea-phone{max-width:none;height:100%;margin-top:0;border-radius:0;box-shadow:none;border:0}#ehc-app.ea-full .ea-side{display:none}
 .ea-top{flex:none;display:flex;align-items:center;gap:4px;min-height:56px;padding:env(safe-area-inset-top) 6px 0;background:var(--o);color:#fff;position:relative;z-index:5}
 .ea-top .ea-ib{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;position:relative}
 .ea-top .ea-ib:active{background:rgba(0,0,0,.12)}
@@ -2178,6 +2181,7 @@ window.addEventListener('appinstalled', function(){ track('app_installed'); });
 /* ---------- start ---------- */
 if (ON_SITE) { document.documentElement.style.overflow = 'hidden'; }
 if ('serviceWorker' in navigator && !ON_SITE && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) { var hadCtl = !!navigator.serviceWorker.controller; navigator.serviceWorker.register('sw.js').catch(function(){}); navigator.serviceWorker.addEventListener('controllerchange', function(){ if (hadCtl && !window.__ehcReloaded) { window.__ehcReloaded = 1; location.reload(); } }); }
+if (KIOSK || /[?&]full\b/.test(location.search)) root.classList.add('ea-full');
 render(); side(); loadData();
 })();
 </script>
