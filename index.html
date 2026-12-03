@@ -1239,10 +1239,33 @@ function wxInfo(c){
   if (c >= 71 && c <= 77) return ['Snow', 'snow']; if (c >= 80 && c <= 82) return ['Showers', 'rain']; if (c >= 85 && c <= 86) return ['Snow showers', 'snow'];
   if (c >= 95) return ['Thunderstorms', 'storm']; return ['Mixed', 'cloud'];
 }
+function fetchT(u, ms){ /* fetchJSON with a time limit, so a slow service can't leave a screen loading forever */
+  var c = window.AbortController ? new AbortController() : null, tm = setTimeout(function(){ if (c) c.abort(); }, ms || 8000);
+  return fetch(u, {credentials: 'omit', signal: c ? c.signal : undefined}).then(function(r){ clearTimeout(tm); if (!r.ok) throw new Error(r.status); return r.json(); }, function(e){ clearTimeout(tm); throw e; });
+}
+function nwsCode(t){ t = (t || '').toLowerCase();
+  return /thunder/.test(t) ? 95 : /snow/.test(t) ? (/shower/.test(t) ? 85 : 71) : /shower/.test(t) ? 80 : /rain/.test(t) ? 61 : /drizzle/.test(t) ? 51 : /fog/.test(t) ? 45 :
+    /mostly cloudy|cloudy|overcast/.test(t) ? 3 : /partly|mostly sunny|mostly clear/.test(t) ? 2 : /sunny|clear/.test(t) ? 0 : 3; }
+function nwsWx(ll){ /* backup: National Weather Service, reshaped like the Open-Meteo answer */
+  return fetchT('https://api.weather.gov/points/' + ll[0].toFixed(4) + ',' + ll[1].toFixed(4), 9000).then(function(p){ return fetchT(p.properties.forecast, 9000); }).then(function(f){
+    var per = (f.properties && f.properties.periods) || []; if (!per.length) throw new Error('no forecast');
+    var days = {}, order = [];
+    per.forEach(function(x){ var d = x.startTime.slice(0, 10); if (!days[d]) { days[d] = {hi: null, lo: null, code: null, pop: 0}; order.push(d); } var o = days[d];
+      if (x.isDaytime) { o.hi = x.temperature; o.code = nwsCode(x.shortForecast); } else { o.lo = x.temperature; if (o.code === null) o.code = nwsCode(x.shortForecast); }
+      o.pop = Math.max(o.pop, (x.probabilityOfPrecipitation && x.probabilityOfPrecipitation.value) || 0); });
+    order = order.filter(function(d){ return days[d].hi !== null || days[d].lo !== null; }).slice(0, 7);
+    var first = per[0], wind = +(((first.windSpeed || '').match(/\d+/g) || [0]).pop());
+    return {src: 'nws', current: {temperature_2m: first.temperature, weather_code: nwsCode(first.shortForecast), wind_speed_10m: wind},
+      daily: {time: order, weather_code: order.map(function(d){ return days[d].code; }),
+        temperature_2m_max: order.map(function(d){ var o = days[d]; return o.hi !== null ? o.hi : o.lo; }),
+        temperature_2m_min: order.map(function(d){ var o = days[d]; return o.lo !== null ? o.lo : o.hi; }),
+        precipitation_probability_max: order.map(function(d){ return days[d].pop; })}};
+  });
+}
 function fetchWx(i){
   var t = S.wx[i];
   var u = 'https://api.open-meteo.com/v1/forecast?latitude=' + t.ll[0] + '&longitude=' + t.ll[1] + '&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FLos_Angeles&forecast_days=7';
-  return fetchJSON(u).then(function(j){ wxData[i] = {at: Date.now(), j: j}; store(WX_KEY, wxData); return j; });
+  return fetchT(u, 8000).catch(function(){ return nwsWx(t.ll); }).then(function(j){ wxData[i] = {at: Date.now(), j: j}; store(WX_KEY, wxData); return j; });
 }
 function wxStrip(){
   var d = wxData[0], txt = 'Shelton, Washington';
@@ -1262,7 +1285,7 @@ function wxBody(){
   h += '<div class="ea-days">' + dl.time.map(function(day, i){ var wi = wxInfo(dl.weather_code[i]);
     return '<div><b>' + (i ? esc(new Date(day + 'T12:00').toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'})) : 'Today') + '</b>' + ic(wi[1]) + '<span>' + wi[0] + (dl.precipitation_probability_max[i] > 20 ? ' <small>' + dl.precipitation_probability_max[i] + '%</small>' : '') + '</span><span><b>' + Math.round(dl.temperature_2m_max[i]) + '°</b> <small>' + Math.round(dl.temperature_2m_min[i]) + '°</small></span></div>'; }).join('') + '</div>';
   if (t.tide) h += '<div class="ea-h"><h2>Tides today</h2><span style="color:var(--mut);font-size:13px">NOAA</span></div><div id="ea-tides" class="ea-tide"><div>Loading…</div></div>';
-  h += '<p class="ea-foot">Forecast from Open-Meteo. <a style="text-decoration:underline" ' + linkAttrs('https://forecast.weather.gov/MapClick.php?lat=' + t.ll[0] + '&lon=' + t.ll[1], 'National Weather Service') + '>National Weather Service forecast</a></p>';
+  h += '<p class="ea-foot">Forecast from ' + (d.j.src === 'nws' ? 'the National Weather Service' : 'Open-Meteo') + '. <a style="text-decoration:underline" ' + linkAttrs('https://forecast.weather.gov/MapClick.php?lat=' + t.ll[0] + '&lon=' + t.ll[1], 'National Weather Service') + '>National Weather Service forecast</a></p>';
   return h;
 }
 function loadWx(){
@@ -1840,14 +1863,34 @@ function sunSpots(){ /* S.sunsetSpots -> IDX items so hearts, trips and maps wor
 var SKY_KEY = 'ehcSky.v1';
 function skyLoad(){
   var c = store(SKY_KEY); if (c && Date.now() - c.at < 2 * 3600e3) return Promise.resolve(c);
-  return fetch('https://api.open-meteo.com/v1/forecast?latitude=' + SUN_REF[0] + '&longitude=' + SUN_REF[1] + '&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation_probability&timezone=America%2FLos_Angeles&forecast_days=4')
-    .then(function(r){ return r.json(); }).then(function(j){ var o = {at: Date.now(), h: j.hourly}; store(SKY_KEY, o); return o; });
+  return fetchT('https://api.open-meteo.com/v1/forecast?latitude=' + SUN_REF[0] + '&longitude=' + SUN_REF[1] + '&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation_probability&timezone=America%2FLos_Angeles&forecast_days=4', 8000)
+    .then(function(j){ return {at: Date.now(), h: j.hourly}; }).catch(function(){ return skyNws(); })
+    .then(function(o){ store(SKY_KEY, o); return o; });
+}
+function skyNws(){ /* backup: National Weather Service sky cover (total only) */
+  return fetchT('https://api.weather.gov/points/' + SUN_REF[0] + ',' + SUN_REF[1], 9000).then(function(p){ return fetchT(p.properties.forecastGridData, 9000); }).then(function(g){
+    var h = {time: [], cloud_cover: [], precipitation_probability: []}, idx = {};
+    function spread(list, key){ ((list && list.values) || []).forEach(function(v){ var parts = v.validTime.split('/'), t0 = Date.parse(parts[0]), m = /PT?(?:(\d+)D)?T?(?:(\d+)H)?/.exec(parts[1] || ''), hrs = (+(m && m[1]) || 0) * 24 + (+(m && m[2]) || 1);
+      for (var k = 0; k < hrs; k++) { var key2 = new Date(t0 + k * 3600e3).toLocaleString('sv-SE', {timeZone: 'America/Los_Angeles'}).slice(0, 13).replace(' ', 'T') + ':00';
+        if (idx[key2] === undefined) { idx[key2] = h.time.length; h.time.push(key2); h.cloud_cover.push(null); h.precipitation_probability.push(0); }
+        h[key][idx[key2]] = v.value; } }); }
+    spread(g.properties.skyCover, 'cloud_cover'); spread(g.properties.probabilityOfPrecipitation, 'precipitation_probability');
+    return {at: Date.now(), h: h, src: 'nws'};
+  });
 }
 function skyAt(sky, when){ /* forecast for the hour of sunset */
   if (!sky || !sky.h || !when) return null;
   var key = when.toLocaleString('sv-SE', {timeZone: 'America/Los_Angeles'}).slice(0, 13).replace(' ', 'T');
   var i = sky.h.time.indexOf(key + ':00'); if (i < 0) return null;
-  var low = sky.h.cloud_cover_low[i], mid = sky.h.cloud_cover_mid[i], high = sky.h.cloud_cover_high[i], all = sky.h.cloud_cover[i], pop = sky.h.precipitation_probability[i] || 0;
+  var all = sky.h.cloud_cover[i], pop = sky.h.precipitation_probability[i] || 0;
+  if (!sky.h.cloud_cover_low) { /* National Weather Service backup: total cloud cover only */
+    if (all === null || all === undefined) return null;
+    if (pop >= 60 || all >= 90) return {c: 'poor', w: 'Likely clouded out', s: 'Heavy clouds or rain at sunset. Try another evening.'};
+    if (all < 15) return {c: 'good', w: 'Clear sky', s: 'A clean, golden sunset. Not much color in the clouds, because there aren\'t any.'};
+    if (all <= 65) return {c: 'best', w: 'Good odds for color', s: 'Some clouds to catch the light after the sun drops. Stay for the afterglow.'};
+    return {c: 'fair', w: 'Could go either way', s: 'Mostly cloudy. The sun may peek through a gap on the horizon.'};
+  }
+  var low = sky.h.cloud_cover_low[i], mid = sky.h.cloud_cover_mid[i], high = sky.h.cloud_cover_high[i];
   if (pop >= 60 || low >= 80 || all >= 95) return {c: 'poor', w: 'Likely clouded out', s: 'Low clouds or rain at sunset. Try another evening.'};
   if (all < 15) return {c: 'good', w: 'Clear sky', s: 'A clean, golden sunset. Not much color in the clouds, because there aren\'t any.'};
   if (low < 50 && mid + high >= 25) return {c: 'best', w: 'Great odds for color', s: 'High and mid clouds catch the light after the sun drops. Stay for the afterglow.'};
