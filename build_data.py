@@ -12,9 +12,13 @@ import sys
 import time
 import urllib.request
 
+from detail_body import blocks as detail_blocks
+
 SITE = "https://www.explorehoodcanal.com"
 FEED = ("https://script.google.com/macros/s/AKfycbyuLd-RSvwExhNjNSstCiouRdvh44DY8LC5"
         "iweR-XjAD9Z7Fqc4Tz4VwnQqp83mD3MKQw/exec?format=sqs")
+# collections whose full page text, photos and buttons are copied into the app
+DETAIL_COLS = {"hoodlodging"}
 COLLECTIONS = ["restaurants", "hikesandwalks", "hoodlodging", "shopping", "music-nightlife", "parks",
                "sights", "tastings-beer-wine", "kayaking-sup", "museums", "golfinmasoncounty",
                "scubadiving", "wedding-venues", "motorsportsinmasoncounty", "boatinginmasoncounty",
@@ -68,7 +72,18 @@ def collection(slug):
         p = d.get("pagination") or {}
         url = f"{SITE}{p['nextPageUrl']}&format=json" if p.get("nextPage") else None
         time.sleep(0.3)
-    return [row(i, slug == "stories") for i in items if i.get("fullUrl")]
+    rows = []
+    for i in items:
+        if not i.get("fullUrl"):
+            continue
+        r = row(i, slug == "stories")
+        if slug in DETAIL_COLS:
+            try:
+                r["body"] = detail_blocks(i.get("body"))
+            except Exception as e:  # a strange page shouldn't sink the build; the excerpt still shows
+                print("detail body failed", i.get("fullUrl"), e, file=sys.stderr)
+        rows.append(r)
+    return rows
 
 
 def trip_body(b):
