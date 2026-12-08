@@ -156,6 +156,10 @@
 .ea-acts .ea-btn:first-child{grid-column:1/-1}
 .ea-btn.saved{background:var(--t2)}
 .ea-dbody p.ex{font-size:16.5px;line-height:1.55}
+.ea-rich{font-size:16.5px;line-height:1.55;display:grid;gap:10px}.ea-rich h2,.ea-rich h3,.ea-rich h4{font:800 22px/1.1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--ink);margin-top:6px}.ea-rich ul,.ea-rich ol{padding-left:22px;display:grid;gap:4px}.ea-rich li p{margin:0}.ea-rich a{color:var(--rust,#c2410c);word-break:break-word}.ea-rich blockquote{border-left:4px solid var(--teal,#13707a);padding-left:12px}
+.ea-rimg{width:100%;border-radius:14px;display:block}
+.ea-gal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px}.ea-gal img{flex:0 0 82%;height:220px;object-fit:cover;border-radius:14px;scroll-snap-align:center}
+.ea-rbtns{flex-wrap:wrap}
 .ea-minimap{height:180px;border-radius:12px;overflow:hidden;background:#dfe8e4}
 /* plan */
 .ea-planbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:12px}
@@ -540,7 +544,7 @@ function townOf(cats, addr, title){
   return '';
 }
 function enrich(r, src){
-  var it = {k: r.u, src: src, t: r.t, u: r.u, img: r.img, fp: r.fp || null, cat: r.cat || [], tag: r.tag || [], addr: r.addr || '', ex: r.ex || '', d: r.d || null};
+  var it = {k: r.u, src: src, t: r.t, u: r.u, img: r.img, fp: r.fp || null, cat: r.cat || [], tag: r.tag || [], addr: r.addr || '', ex: r.ex || '', d: r.d || null, body: r.body || null};
   it.catL = lc(it.cat); it.tagL = lc(it.tag);
   it.town = townOf(it.cat, it.addr, it.t);
   if (goodPin(r.lat, r.lng)) { it.ll = [r.lat, r.lng]; }
@@ -955,6 +959,24 @@ function vTown(t){
   if (st.length) h += '<div class="ea-h"><h2>Stories</h2></div><div class="ea-list">' + st.slice(0, 3).map(card).join('') + '</div>';
   return h + '<div style="height:24px"></div>';
 }
+/* the listing's full page (text, photos, buttons), copied in at build time so people stay in the app */
+function richLinks(h){ return String(h).replace(/<a href="([^"]*)">/g, function(m, u){ var path = u.replace(/^https?:\/\/(www\.)?explorehoodcanal\.com/, '').replace(/[?#].*$/, '').replace(/\/$/, '');
+  if (path && path.charAt(0) === '/' && IDX[path]) return '<a href="#/i/' + encodeURIComponent(path) + '">';
+  return '<a ' + linkAttrs(u.charAt(0) === '/' ? abs(u) : u, '', !isEhc(u)) + '>'; }); }
+function isEhc(u){ return u.charAt(0) === '/' || /^https?:\/\/(www\.)?explorehoodcanal\.com/.test(u); } /* booking sites open in the browser; our own pages stay in the app */
+function detailHTML(it){
+  var out = '', btns = [];
+  function flush(){ if (btns.length) { out += '<div class="ea-acts ea-rbtns">' + btns.join('') + '</div>'; btns = []; } }
+  (it.body || []).forEach(function(b){
+    if (b[0] === 'btn') { var tel = /^tel:/.test(b[2]); btns.push('<a class="ea-btn' + (btns.length ? ' ghost' : '') + '" ' + (tel ? 'href="' + esc(b[2]) + '"' : linkAttrs(b[2], b[1], !isEhc(b[2]))) + '>' + ic(tel ? 'link' : 'ext') + esc(b[1]) + '</a>'); return; }
+    flush();
+    if (b[0] === 'p') out += '<div class="ea-rich">' + richLinks(b[1]) + '</div>';
+    else if (b[0] === 'img' && b[1] !== it.img) out += '<img class="ea-rimg" loading="lazy" src="' + esc(img(b[1], 1000)) + '" alt="">';
+    else if (b[0] === 'g') out += '<div class="ea-gal">' + b[1].map(function(u){ return '<img loading="lazy" src="' + esc(img(u, 750)) + '" alt="">'; }).join('') + '</div>';
+  });
+  flush();
+  return out;
+}
 function vItem(k){
   var it = IDX[k] || plan.filter(function(p){ return p.k === k; })[0];
   topBar({back: true, title: ''});
@@ -968,9 +990,9 @@ function vItem(k){
     ((it.addr || it.town) ? '<div>' + ic('pin') + '<span>' + esc(it.addr || it.town) + (dist(it) != null ? ' · ' + miTxt(dist(it)) + ' away' : '') + '</span></div>' : '') + '</div>' +
     '<div class="ea-acts"><button class="ea-btn' + (on ? ' saved' : '') + '" data-heart="' + esc(it.k) + '" aria-pressed="' + on + '">' + ic('heart') + (on ? 'In ' + esc(trip().name) : 'Add to ' + esc(trip().name)) + '</button>' +
     '<a class="ea-btn ghost" href="https://www.google.com/maps/dir/?api=1&destination=' + q + '" target="_blank" rel="noopener">' + ic('go') + 'Directions</a>' +
-    (it.custom ? '' : '<a class="ea-btn ghost" href="' + esc(go(it.u, it.t)) + '">' + ic('ext') + 'Full page</a>') +
+    (it.custom || (it.body && it.body.length) ? '' : '<a class="ea-btn ghost" href="' + esc(go(it.u, it.t)) + '">' + ic('ext') + 'Full page</a>') +
     '<button class="ea-btn ghost" data-act="shareitem" data-k="' + esc(it.k) + '">' + ic('share') + 'Share</button></div>' + passStrip(it.k) +
-    (it.ex ? '<p class="ex">' + esc(it.ex) + (it.ex.length > 250 ? '…' : '') + '</p>' : '') +
+    (it.body && it.body.length ? detailHTML(it) : it.ex ? '<p class="ex">' + esc(it.ex) + (it.ex.length > 250 ? '…' : '') + '</p>' : '') +
     (it.ll ? '<div class="ea-minimap" id="ea-mini"></div>' : '') + '</div>';
   if (it.ll && READY) {
     var near = Object.keys(IDX).map(function(k2){ return IDX[k2]; }).filter(function(x){ return x.k !== it.k && x.ll && !x.approx && x.src !== 'stories' && x.src !== it.src && x.src !== 'events'; })
