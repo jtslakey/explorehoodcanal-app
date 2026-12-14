@@ -46,6 +46,7 @@ jobs:
           if [ -d tour ]; then cp -r tour _site/; fi
           if [ -f tours.json ]; then cp tours.json _site/; fi
           if [ -d fjord ]; then cp -r fjord _site/; fi
+          if [ -f thennow.html ]; then cp thennow.html _site/; fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v5
         with:
