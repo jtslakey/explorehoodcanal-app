@@ -47,6 +47,8 @@ jobs:
           if [ -f tours.json ]; then cp tours.json _site/; fi
           if [ -d fjord ]; then cp -r fjord _site/; fi
           if [ -f thennow.html ]; then cp thennow.html _site/; fi
+          for f in stories.json tollie.glb; do if [ -f $f ]; then cp $f _site/; fi; done
+          if [ -d audio ]; then cp -r audio _site/; fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v5
         with:
