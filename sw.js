@@ -1,6 +1,6 @@
  /* Explore Hood Canal app — offline support.
    Bump VERSION whenever index.html changes so phones pick up the new app. */
-var VERSION = 'ehc-2026-12-13a';
+var VERSION = 'ehc-2026-12-13b';
 var SHELL = VERSION + '-shell', DATA = 'ehc-data', MEDIA = 'ehc-media', TILES = 'ehc-tiles';
 var SHELL_FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
@@ -70,6 +70,7 @@ self.addEventListener('fetch', function (e) {
   var req = e.request, u = req.url;
   if (req.method !== 'GET') return;
   if (new URL(u).pathname.indexOf('/fjord/') === 0) return; /* Tracing the Fjord reader runs on its own */
+  if (new URL(u).pathname === '/thennow.html') return; /* Then & Now camera page runs on its own */
   if (req.mode === 'navigate') { e.respondWith(staleWhileRevalidate(new Request('index.html'))); return; }
   if (isData(u)) { e.respondWith(networkFirst(req, DATA)); return; }
   if (isImage(u)) { e.respondWith(cacheFirst(req, MEDIA, grab)); return; }
