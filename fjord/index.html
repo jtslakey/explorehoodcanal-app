@@ -260,6 +260,8 @@ function toast(m){ var t = $('#toast'); t.textContent = m; t.classList.add('on')
 /* embedding: alone, inside the EHC app (same origin), or inside another site (Squarespace) */
 var EMBED = window.top !== window.self, IN_APP = false;
 try { IN_APP = EMBED && window.top.location.origin === location.origin; } catch (e) {}
+/* inside the EHC app: hide the app's "Page not showing?" strip, which covers the reader's bottom bar */
+if (IN_APP) { try { var wbar = window.top.document.querySelector('.ea-webbar'); if (wbar) wbar.style.display = 'none'; } catch (e) {} }
 
 /* analytics */
 function track(name, params){ try { if (window.gtag) gtag('event', name, Object.assign({issue: I && I.id, app_mode: IN_APP ? 'app' : EMBED ? 'embed' : 'browser'}, params || {})); } catch (e) {} }
@@ -475,7 +477,7 @@ document.addEventListener('click', function(e){
   var a = e.target.closest('a[href]');
   if (!a) return;
   var h = a.getAttribute('href');
-  if (a.dataset.app && IN_APP) { e.preventDefault(); window.top.location.href = h; }
+  if (a.dataset.app && IN_APP) { try { window.top.location.href = h; e.preventDefault(); } catch (err) {} }
   var kind = a.dataset.kind || (a.dataset.app ? 'app' : 'other');
   if (a.classList.contains('hot') || a.closest('#panel')) track('magazine_link', {what: kind, link_url: h, page: +(a.dataset.n || cur)});
 });
