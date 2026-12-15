@@ -23,7 +23,7 @@ DETAIL_COLS = {"hoodlodging"}
 COLLECTIONS = ["restaurants", "hikesandwalks", "hoodlodging", "shopping", "music-nightlife", "parks",
                "sights", "tastings-beer-wine", "kayaking-sup", "museums", "golfinmasoncounty",
                "scubadiving", "wedding-venues", "motorsportsinmasoncounty", "boatinginmasoncounty",
-               "fishing", "biking", "aeronautics", "rail-adventures", "seafood-sales", "bivalves", "stories"]
+               "fishing", "biking", "aeronautics", "rail-adventures", "seafood-sales", "stories"]  # "bivalves" (shellfish species pages) turned off Dec 2026
 
 
 def get(url, tries=3):
