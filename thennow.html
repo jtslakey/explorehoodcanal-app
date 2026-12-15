@@ -298,7 +298,7 @@ var STORIES = {}, MODELS = {'43913': {src: 'tollie.glb', title: 'Tollie in 3D'}}
 var HAS = {};
 fetch('stories.json').then(function(r){ return r.json(); }).then(function(j){ STORIES = j; drawList();
   if (cur && cur.id) $('xStory').hidden = !STORIES[cur.id];
-  Object.keys(j).forEach(function(id){ fetch('audio/' + id + '.mp3', {method: 'HEAD'}).then(function(r){ HAS[id] = r.ok; }).catch(function(){}); });
+  Object.keys(j).forEach(function(id){ fetch('audio/' + id + '.mp3', {method: 'HEAD', cache: 'no-store'}).then(function(r){ HAS[id] = r.ok; }).catch(function(){}); });
 }).catch(function(){});
 function tags(s){ var id = String(s.id), t = [];
   if (STORIES[id]) t.push('<i>🎧 Story</i>'); if (MODELS[id]) t.push('<i>🚂 3D</i>');
