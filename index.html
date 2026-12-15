@@ -333,7 +333,7 @@ var S = {
   featured: [], /* pin stories by tagging them "featured" in Squarespace */
   slides: 9,
   /* Squarespace collections the app reads */
-  collections: ['restaurants','hikesandwalks','hoodlodging','shopping','music-nightlife','parks','sights','tastings-beer-wine','kayaking-sup','museums','golfinmasoncounty','scubadiving','wedding-venues','motorsportsinmasoncounty','boatinginmasoncounty','fishing','biking','aeronautics','rail-adventures','seafood-sales','bivalves','stories'],
+  collections: ['restaurants','hikesandwalks','hoodlodging','shopping','music-nightlife','parks','sights','tastings-beer-wine','kayaking-sup','museums','golfinmasoncounty','scubadiving','wedding-venues','motorsportsinmasoncounty','boatinginmasoncounty','fishing','biking','aeronautics','rail-adventures','seafood-sales','stories'],
   /* Town centers (used for "near me" and for listings that have no map pin) */
   towns: {Shelton:[47.215,-123.100],Union:[47.358,-123.098],Hoodsport:[47.406,-123.141],Belfair:[47.451,-122.827],Allyn:[47.384,-122.827],Lilliwaup:[47.468,-123.115],Brinnon:[47.678,-122.906],Quilcene:[47.823,-122.877],Tahuya:[47.376,-123.027],Potlatch:[47.364,-123.155],Grapeview:[47.312,-122.940],Matlock:[47.204,-123.420],Skokomish:[47.330,-123.160],Seabeck:[47.640,-122.830],Elma:[47.004,-123.408],McCleary:[47.053,-123.265],'Lake Cushman':[47.430,-123.220],'Harstine Island':[47.245,-122.880],Kamilche:[47.125,-123.035],'Stretch Island':[47.348,-122.840],'Island Lake':[47.249,-123.115],'Pickering Passage':[47.250,-122.925],'Treasure Island':[47.341,-122.824]},
   pickTowns: ['Shelton','Union','Hoodsport','Belfair','Allyn','Lilliwaup','Brinnon','Quilcene','Tahuya','Grapeview'],
@@ -372,7 +372,6 @@ var S = {
     {id:'water', l1:'On the', l2:'Water', note:'Paddle, dive, fish and dig', subs:[
       ['Kayak & Paddleboard','kayaking-sup'],
       ['Scuba Diving','scubadiving'],
-      ['Shellfish Beaches','bivalves'],
       ['Buy Fresh Shellfish','seafood-sales'],
       ['Boating & Marinas','boatinginmasoncounty'],
       ['Fishing','fishing'],
@@ -458,7 +457,7 @@ var S = {
      Each choice is [name, collection, {cat:[...], tag:[...]}], same rules as the section tiles above. 'events' = the next 7 days. */
   swipe: [
     {t:'See', em:'🔭', subs:[['Sights & Landmarks','sights'],['Museums & History','museums'],['Waterfalls','hikesandwalks',{tag:['Waterfall']}],['Big Views','hikesandwalks',{tag:['Views']}],['Events This Week','events']]},
-    {t:'Do', em:'🥾', subs:[['Hikes','hikesandwalks',{cat:['Hikes']}],['Easy Walks','hikesandwalks',{cat:['Walks'],tag:['Easy']}],['Parks & Beaches','parks'],['Kayak & Paddle','kayaking-sup'],['Dig Shellfish','bivalves'],['Golf','golfinmasoncounty'],['Biking','biking'],['Shopping','shopping'],['Live Music','music-nightlife',{cat:['Live Music']}]]},
+    {t:'Do', em:'🥾', subs:[['Hikes','hikesandwalks',{cat:['Hikes']}],['Easy Walks','hikesandwalks',{cat:['Walks'],tag:['Easy']}],['Parks & Beaches','parks'],['Kayak & Paddle','kayaking-sup'],['Golf','golfinmasoncounty'],['Biking','biking'],['Shopping','shopping'],['Live Music','music-nightlife',{cat:['Live Music']}]]},
     {t:'Eat & Drink', em:'🦪', subs:[['Breakfast & Coffee','restaurants',{cat:['Breakfast & Coffee','Coffee & Bakery']}],['Seafood','restaurants',{cat:['Seafood'],tag:['Seafood']}],['Burgers & Diners','restaurants',{cat:['American']}],['Pubs & Bars','restaurants',{cat:['Pubs & Bars']}],['Mexican','restaurants',{cat:['Mexican']}],['Asian','restaurants',{cat:['Asian']}],['Pizza & Italian','restaurants',{cat:['Italian'],tag:['Pizza']}],['Eat Outside','restaurants',{tag:['Outdoor Seating','Waterfront']}],['Wine, Beer & Spirits','tastings-beer-wine'],['Oysters to Go','seafood-sales']]},
     {t:'Stay', em:'🏕️', subs:[['Waterfront Stays','hoodlodging',{tag:['waterfront']}],['Cabins','hoodlodging',{cat:['Cabins']}],['Vacation Homes','hoodlodging',{cat:['House Rental']}],['Resorts & Motels','hoodlodging',{cat:['Resort','Motel']}],['Camp, RV & Glamping','hoodlodging',{cat:['Camp','RV','Glamping']}],['Pets Welcome','hoodlodging',{tag:['Pets ok']}]]}
   ],
@@ -949,7 +948,7 @@ function vTown(t){
   if (!READY) return vLoading();
   var ev = EVENTS.filter(function(e){ return e.town === t; }).slice(0, 10), h = '';
   if (ev.length) h += '<div class="ea-h"><h2>Coming up</h2></div><div class="ea-strip">' + ev.map(evCard).join('') + '</div>';
-  var groups = [['Eat & drink', ['restaurants', 'tastings-beer-wine', 'seafood-sales']], ['Get outside', ['hikesandwalks', 'parks', 'golfinmasoncounty', 'kayaking-sup', 'scubadiving', 'bivalves', 'biking', 'fishing', 'boatinginmasoncounty']], ['See & do', ['museums', 'sights', 'music-nightlife', 'shopping', 'motorsportsinmasoncounty', 'aeronautics', 'rail-adventures']], ['Stay', ['hoodlodging']]];
+  var groups = [['Eat & drink', ['restaurants', 'tastings-beer-wine', 'seafood-sales']], ['Get outside', ['hikesandwalks', 'parks', 'golfinmasoncounty', 'kayaking-sup', 'scubadiving', 'biking', 'fishing', 'boatinginmasoncounty']], ['See & do', ['museums', 'sights', 'music-nightlife', 'shopping', 'motorsportsinmasoncounty', 'aeronautics', 'rail-adventures']], ['Stay', ['hoodlodging']]];
   groups.forEach(function(g){
     var l = []; g[1].forEach(function(src){ (COLS[src] || []).forEach(function(it){ if (it.town === t) l.push(it); }); });
     if (l.length) h += '<div class="ea-h"><h2>' + esc(g[0]) + '</h2><span style="color:var(--mut);font-weight:600">' + l.length + '</span></div><div class="ea-strip">' + l.slice(0, 14).map(function(it){
