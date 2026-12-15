@@ -196,10 +196,10 @@ def main(out="data.json"):
         except Exception as e:  # keep going; one bad collection shouldn't sink the build
             data["cols"][slug] = guard(slug, None, pcols.get(slug), failed=e)
         print(slug, len(data["cols"][slug]))
-    # Lodging added through the Stay Finder form lives only in the Google Sheet; add the ones the site lacks.
+    # Lodging: the Stay Finder Google Sheet wins (see sheet_lodging.merge); Squarespace lends links, pins and addresses.
     try:
         data["cols"]["hoodlodging"], added = merge_sheet_lodging(data["cols"].get("hoodlodging") or [], get(LODGING_FEED))
-        print("lodging from the sheet", len(added), [a["t"] for a in added])
+        print("lodging from the sheet:", len(data["cols"]["hoodlodging"]), "listings,", len(added), "sheet-only", [a["t"] for a in added])
     except Exception as e:
         problems.append(f"lodging sheet: the Stay Finder sheet feed failed ({e}); showing the site's lodging only")
     for key, fn, label in (("tourStops", tour_stops, "walking tour stops"), ("trips", trips, "trips"), ("tiles", app_tiles, "app tiles")):

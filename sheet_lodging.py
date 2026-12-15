@@ -1,11 +1,13 @@
 """Lodging listings that live only in the Stay Finder Google Sheet.
 
-New lodging arrives through a form into the sheet and never gets a Squarespace
-blog post, so it isn't in the hoodlodging collection. This turns the sheet's
-live rows into app rows and adds the ones the site doesn't already have.
+The Stay Finder Google Sheet is the source of truth for lodging. New listings
+arrive through a form and never get a Squarespace blog post. The app shows every
+listing from the sheet; Squarespace only supplies links, map pins and addresses
+for listings that also have a page there (see merge()).
 """
 import html
 import re
+import urllib.parse
 
 LODGING_FEED = ("https://script.google.com/macros/s/AKfycbyA2TjK7mq_aRPOp681Ng_arL9KtE4NuLVDhWV5S22kl51wNUN8LPdEmWL"
                 "-jKH5Q4bp/exec")
@@ -69,21 +71,60 @@ def sheet_row(r):
     }
 
 
+def _photo_key(u):
+    f = (u or "").split("?")[0].rstrip("/").split("/")[-1]
+    for _ in range(3):
+        f = urllib.parse.unquote(f)
+    return re.sub(r"[+\s_%-]+", "-", f.lower())
+
+
 def merge(site_rows, feed):
-    """Adds sheet listings the site doesn't already have. Matches on the listing URL path, then on name."""
-    have_u = {r.get("u") for r in site_rows}
-    have_t = {(r.get("t") or "").strip().lower() for r in site_rows}
+    """Sheet wins. Every listing in the Stay Finder sheet is shown from the sheet: name, type, town,
+    amenities, description, photos and booking buttons. When it matches a Squarespace listing
+    (listing_url path first, then name), that listing lends only what the sheet doesn't have:
+    its link (the listing's permanent key, so saved trips, stamps and shared links keep working),
+    its exact map pin, its street address, and the photo focal point if the header photo is the same.
+    A matched listing whose sheet status isn't "live" is left out. Squarespace listings with no
+    sheet row at all are kept as they are. Returns (rows, sheet-only rows added)."""
+    by_path, by_name = {}, {}
+    for r in feed.get("listings") or []:
+        if not (r.get("name") or "").strip():
+            continue
+        path = re.sub(r"^https?://[^/]+", "", (r.get("listing_url") or "").strip())
+        if path:
+            by_path[path] = r
+        by_name.setdefault(r["name"].strip().lower(), r)
+
+    def live(r):
+        return str(r.get("status") or "").strip().lower() == "live"
+
+    out, used = [], set()
+    for s in site_rows:
+        r = by_path.get(s.get("u")) or by_name.get((s.get("t") or "").strip().lower())
+        if r is None:
+            out.append(s)                      # not in the sheet: keep the Squarespace version
+            continue
+        used.add(id(r))
+        if not live(r):
+            continue                           # the sheet says it's not live
+        row = sheet_row(r)
+        row["u"] = s["u"]
+        if s.get("lat") and s.get("lng"):
+            row["lat"], row["lng"] = s["lat"], s["lng"]
+        if s.get("addr"):
+            row["addr"] = s["addr"]
+        if s.get("fp") and _photo_key(row["img"]) == _photo_key(s.get("img")):
+            row["fp"] = s["fp"]
+        out.append(row)
+
+    have_u = {r.get("u") for r in out}
     added = []
     for r in feed.get("listings") or []:
-        if str(r.get("status") or "").strip().lower() != "live" or not (r.get("name") or "").strip():
-            continue
-        lu = (r.get("listing_url") or "").strip()
-        path = re.sub(r"^https?://[^/]+", "", lu)
-        if (path and path in have_u) or r["name"].strip().lower() in have_t:
+        if id(r) in used or not live(r) or not (r.get("name") or "").strip():
             continue
         row = sheet_row(r)
         if row["u"] in have_u:
             continue
         have_u.add(row["u"])
         added.append(row)
-    return site_rows + added, added
+    return out + added, added
