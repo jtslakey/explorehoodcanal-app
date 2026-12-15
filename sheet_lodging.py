@@ -78,12 +78,24 @@ def _photo_key(u):
     return re.sub(r"[+\s_%-]+", "-", f.lower())
 
 
+def _union(first, second):
+    """The sheet's tags/categories first, then the blog's (Squarespace) ones it doesn't already have."""
+    out, seen = [], set()
+    for t in list(first or []) + list(second or []):
+        k = str(t).strip().lower()
+        if k and k not in seen:
+            seen.add(k)
+            out.append(t)
+    return out
+
+
 def merge(site_rows, feed):
     """Sheet wins. Every listing in the Stay Finder sheet is shown from the sheet: name, type, town,
     amenities, description, photos and booking buttons. When it matches a Squarespace listing
     (listing_url path first, then name), that listing lends only what the sheet doesn't have:
     its link (the listing's permanent key, so saved trips, stamps and shared links keep working),
-    its exact map pin, its street address, and the photo focal point if the header photo is the same.
+    its exact map pin, its street address, the photo focal point if the header photo is the same, and its
+    blog tags and categories (added to the sheet's amenities; on pets, the sheet decides).
     A matched listing whose sheet status isn't "live" is left out. Squarespace listings with no
     sheet row at all are kept as they are. Returns (rows, sheet-only rows added)."""
     by_path, by_name = {}, {}
@@ -115,6 +127,12 @@ def merge(site_rows, feed):
             row["addr"] = s["addr"]
         if s.get("fp") and _photo_key(row["img"]) == _photo_key(s.get("img")):
             row["fp"] = s["fp"]
+        row["cat"] = _union(row.get("cat"), s.get("cat"))
+        row["tag"] = _union(row.get("tag"), s.get("tag"))
+        low = {t.lower() for t in row.get("tag") or []}
+        if "pets ok" in low and "no pets" in low:    # the two disagree: the sheet decides
+            drop = "no pets" if any(t.lower() == "pets ok" for t in sheet_row(r).get("tag") or []) else "pets ok"
+            row["tag"] = [t for t in row["tag"] if t.lower() != drop]
         out.append(row)
 
     have_u = {r.get("u") for r in out}
