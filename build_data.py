@@ -13,6 +13,7 @@ import time
 import urllib.request
 
 from detail_body import blocks as detail_blocks
+from sheet_lodging import LODGING_FEED, merge as merge_sheet_lodging
 
 SITE = "https://www.explorehoodcanal.com"
 FEED = ("https://script.google.com/macros/s/AKfycbyuLd-RSvwExhNjNSstCiouRdvh44DY8LC5"
@@ -195,6 +196,12 @@ def main(out="data.json"):
         except Exception as e:  # keep going; one bad collection shouldn't sink the build
             data["cols"][slug] = guard(slug, None, pcols.get(slug), failed=e)
         print(slug, len(data["cols"][slug]))
+    # Lodging added through the Stay Finder form lives only in the Google Sheet; add the ones the site lacks.
+    try:
+        data["cols"]["hoodlodging"], added = merge_sheet_lodging(data["cols"].get("hoodlodging") or [], get(LODGING_FEED))
+        print("lodging from the sheet", len(added), [a["t"] for a in added])
+    except Exception as e:
+        problems.append(f"lodging sheet: the Stay Finder sheet feed failed ({e}); showing the site's lodging only")
     for key, fn, label in (("tourStops", tour_stops, "walking tour stops"), ("trips", trips, "trips"), ("tiles", app_tiles, "app tiles")):
         try:
             data[key] = guard(label, fn(), prev.get(key))
