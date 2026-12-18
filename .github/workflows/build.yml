@@ -49,7 +49,7 @@ jobs:
           if [ -f thennow.html ]; then cp thennow.html _site/; fi
           for f in stories.json tollie.glb; do if [ -f $f ]; then cp $f _site/; fi; done
           if [ -d audio ]; then cp -r audio _site/; fi
-          mkdir -p _site/forms; for f in dining-form.js shopdo-form.js; do if [ -f $f ]; then cp $f _site/forms/; fi; done
+          mkdir -p _site/forms; for f in dining-form.js shopdo-form.js shop-finder.js; do if [ -f $f ]; then cp $f _site/forms/; fi; done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v5
         with:
