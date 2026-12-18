@@ -312,7 +312,7 @@ button.ea-stop{width:100%;text-align:left;font:inherit;color:inherit;border:0}
 .ea-mk{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--o,#FF5115);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);display:grid;place-items:center}
 .ea-mk i{transform:rotate(45deg);color:#fff;font:700 13px Barlow,sans-serif;font-style:normal}
 .ea-mk.ap{background:#13707A;opacity:.8}
-.ea-mk.ap2{opacity:.75;border-style:dashed}
+.ea-mk.ap2{opacity:.8}
 .ea-mapall{display:flex;flex-direction:column;height:100%}.ea-mapbar{padding:8px 10px 4px;display:grid;gap:6px}
 .ea-mapbar input{width:100%;height:40px;border-radius:20px;border:1px solid #d8d2c4;padding:0 14px;font:16px Barlow,sans-serif;background:#fff}
 .ea-chip.ml .dot{width:10px;height:10px;border-radius:50%;background:var(--lc);display:inline-block;margin-right:6px}.ea-chip.ml:not(.on){opacity:.5}
@@ -965,10 +965,8 @@ function mapItems(){
       if (!it || !it.ll) return;
       if (seen[it.k]) { if (seen[it.k].layers.indexOf(L.id) < 0) seen[it.k].layers.push(L.id); return; }
       var priv = L.id === 'stay' && mapPrivate(it), ll = it.ll, approx = it.approx;
-      if ((priv || approx) && S.towns[it.town]) {        /* spread town-level pins in a small spiral so they don't stack */
-        var n = perTown[it.town] = (perTown[it.town] || 0) + 1, a = n * 2.39996, r = 0.0035 * Math.sqrt(n);
-        ll = [S.towns[it.town][0] + r * Math.sin(a), S.towns[it.town][1] + r * 1.45 * Math.cos(a)]; approx = true;
-      } else if (priv) return;
+      if ((priv || approx) && S.towns[it.town]) { ll = S.towns[it.town]; approx = true; }   /* town center; the cluster fans them out when tapped */
+      else if (priv) return;
       var x = {it: it, ll: ll, approx: approx, priv: priv, layers: [L.id]};
       seen[it.k] = x; out.push(x);
     });
@@ -1017,7 +1015,7 @@ function mapDraw(all){
     if (el._m) el._m.remove();
     var m = L.map(el, {zoomControl: true}); el._m = m;
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(m);
-    var group = L.markerClusterGroup ? L.markerClusterGroup({showCoverageOnHover: false, maxClusterRadius: 45,
+    var group = L.markerClusterGroup ? L.markerClusterGroup({showCoverageOnHover: false, maxClusterRadius: 45, spiderfyDistanceMultiplier: 1.6,
       iconCreateFunction: function(cl){ return L.divIcon({className: '', html: '<div class="ea-cl">' + cl.getChildCount() + '</div>', iconSize: [36, 36]}); }}) : L.layerGroup();
     group.addTo(m);
     var hereMk = null, first = true;
@@ -1365,6 +1363,7 @@ function tripSheet(mode){
 function tileTabs(){
   var tab = ui.homeTab || 'see', list = tab === 'play' ? S.play : S.seeDo, cms = appTiles(tab);
   if (cms.length) list = cms;
+  if (tab === 'see') { var mapImg = firstImg(COLS.parks || []) || firstImg(COLS.hikesandwalks || []); list = [{t: 'All of Mason County', img: mapImg ? img(mapImg, 500) : '', go: '#/map'}].concat(list.filter(function(t){ return t.go !== '#/map'; })); }
   return '<div id="ea-tilewrap"><div class="ea-tabs" role="tablist"><button role="tab" data-act="hometab" data-v="see" class="' + (tab === 'see' ? 'on' : '') + '" aria-selected="' + (tab === 'see') + '">See &amp; Do</button><button role="tab" data-act="hometab" data-v="play" class="' + (tab === 'play' ? 'on' : '') + '" aria-selected="' + (tab === 'play') + '">Plan &amp; Play</button></div>' +
     '<div class="ea-tiles">' + list.map(function(t){ return '<a class="ea-tl" ' + linkAttrs(t.go, t.t, t.ext) + '><div class="ph">' + (t.img ? '<img loading="lazy" src="' + esc(asset(t.img)) + '" alt="">' : '') + '</div><span>' + esc(t.t) + '</span></a>'; }).join('') + '</div></div>';
 }
