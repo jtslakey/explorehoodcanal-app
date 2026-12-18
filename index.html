@@ -925,6 +925,13 @@ function listShell(title, list, renderList){
   else h += shown.length ? renderList(sortNear(shown)) : '<div class="ea-empty"><h3>Nothing here yet</h3>Try another town.</div>';
   return h;
 }
+/* #/c/<collection>: the collection's own tile (e.g. #/c/shopping = Arts & Culture > Shopping). Used by the website's
+   'Open in the app' links, so they keep working if tiles are reordered. */
+function vColl(c){
+  var hit = null;
+  S.sections.forEach(function(s){ (s.subs || []).forEach(function(sub, i){ if (!hit && sub[1] === c && !sub[2]) hit = [s.id, i]; }); });
+  return hit ? vList(hit[0], hit[1]) : vSection('culture');
+}
 function vList(id, idx){
   var s = sec(id), sub = s && subsOf(s)[idx]; if (!sub) return vSection(id);
   if (!READY) { topBar({back: true, title: sub[0]}); return '<div class="ea-list">' + [1, 2].map(function(){ return '<div class="ea-item ea-sk" style="aspect-ratio:16/9.5"></div>'; }).join('') + '</div>'; }
@@ -1093,6 +1100,7 @@ function render(dataChanged){
   if (!p.length) { topBar(); html = vHome(); }
   else if (p[0] === 's') html = sec(p[1]) && sec(p[1]).events ? vEvents() : vSection(p[1]);
   else if (p[0] === 'l') html = vList(p[1], +p[2]);
+  else if (p[0] === 'c') html = vColl(p[1]);
   else if (p[0] === 'events') html = vEvents();
   else if (p[0] === 't') html = vTown(decodeURIComponent(p[1] || ''));
   else if (p[0] === 'i') html = vItem(decodeURIComponent(p.slice(1).join('/')));
