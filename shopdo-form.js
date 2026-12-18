@@ -14,12 +14,21 @@
   var FEATURES = ['Waterfront', 'Family Friendly', 'Dog Friendly', 'Wheelchair Accessible', 'Open Year-Round', 'Seasonal',
     'Local Products', 'Gift Cards', 'Rentals Available', 'Lessons / Guided', 'Reservations Required', 'Group Friendly'];
 
+  /* Where the form goes: a <div id="ehc-shopdo-form"> if the page has one; otherwise it takes the place of the
+     page's old Squarespace form block (so the script can simply be added in Page Settings > Advanced >
+     Page Header Code Injection); otherwise right where this script tag sits. */
   var root = document.getElementById('ehc-shopdo-form');
-  if (!root) { root = document.createElement('div'); root.id = 'ehc-shopdo-form'; (document.currentScript || document.body).insertAdjacentElement('beforebegin', root); }
+  if (!root) {
+    root = document.createElement('div'); root.id = 'ehc-shopdo-form';
+    var old = document.querySelector('.sqs-block-form .sqs-block-content');
+    if (old) { old.innerHTML = ''; old.appendChild(root); old.style.background = 'transparent'; }
+    else (document.currentScript && document.currentScript.parentNode !== document.head ? document.currentScript : document.body.lastElementChild || document.body)
+      .insertAdjacentElement(document.currentScript && document.currentScript.parentNode !== document.head ? 'beforebegin' : 'afterend', root);
+  }
   var started = Date.now();
 
   var css = '' +
-    '#ehc-shopdo-form{max-width:760px;margin:0 auto;font-size:16px;line-height:1.45;color:#1d2b2f}' +
+    '#ehc-shopdo-form{max-width:760px;margin:0 auto;background:#fff;padding:22px;border-radius:10px;text-align:left;font-size:16px;line-height:1.45;color:#1d2b2f}' +
     '#ehc-shopdo-form *{box-sizing:border-box}' +
     '#ehc-shopdo-form .df-intro{background:#eef5f6;border-left:4px solid #0e4d5c;padding:14px 16px;margin:0 0 24px;border-radius:4px}' +
     '#ehc-shopdo-form .df-intro b{color:#e5541b}' +
