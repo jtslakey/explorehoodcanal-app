@@ -14,6 +14,7 @@ import urllib.request
 
 from detail_body import blocks as detail_blocks
 from sheet_lodging import LODGING_FEED, merge as merge_sheet_lodging
+from sheet_sections import DINING_FEED, SHOPDO_FEED, merge_dining, merge_shopdo
 
 SITE = "https://www.explorehoodcanal.com"
 FEED = ("https://script.google.com/macros/s/AKfycbyuLd-RSvwExhNjNSstCiouRdvh44DY8LC5"
@@ -202,6 +203,13 @@ def main(out="data.json"):
         print("lodging from the sheet:", len(data["cols"]["hoodlodging"]), "listings,", len(added), "sheet-only", [a["t"] for a in added])
     except Exception as e:
         problems.append(f"lodging sheet: the Stay Finder sheet feed failed ({e}); showing the site's lodging only")
+    # Eat & Drink and Shop & Do: the same sheet wins (see sheet_sections); Squarespace lends links, pins and menu categories.
+    for feed_url, merge_fn, label in ((DINING_FEED, merge_dining, "Eat & Drink"), (SHOPDO_FEED, merge_shopdo, "Shop & Do")):
+        try:
+            report = merge_fn(data["cols"], get(feed_url))
+            print(label, "from the sheet:", {k: (len(v) if isinstance(v, list) else v) for k, v in report.items()}, report.get("added"), report.get("moved"), report.get("removed"))
+        except Exception as e:
+            problems.append(f"{label} sheet: the feed failed ({e}); showing the site's listings only")
     for key, fn, label in (("tourStops", tour_stops, "walking tour stops"), ("trips", trips, "trips"), ("tiles", app_tiles, "app tiles")):
         try:
             data[key] = guard(label, fn(), prev.get(key))
