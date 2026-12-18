@@ -142,6 +142,7 @@ SHOP_COLLS = ("shopping", "seafood-sales", "kayaking-sup", "fishing", "rail-adve
               "wedding-venues", "boatinginmasoncounty", "motorsportsinmasoncounty", "aeronautics", "biking",
               "sights")
 MARKET = "market / shop on site"
+SHOP_TYPES = {"Shop", "Art Gallery", "Farm Stand & Market", "Seafood & Shellfish"}   # = the Shop Finder's data-types on /thingstodo/shopping
 
 
 def _norm(name):
@@ -231,7 +232,13 @@ def merge_shopdo(cols, feed):
         path = _path(r.get("listing_url"))
         if path and _index(cols, DINING_COLLS).get(path):          # e.g. a golf club whose page is its restaurant
             r = dict(r, listing_url="")
-        _apply(cols, r, shopdo_row, home, SHOP_COLLS, report)
+        row = _apply(cols, r, shopdo_row, home, SHOP_COLLS, report)
+        # Keep the app's Arts & Culture > Shopping list the same as the website's Shop Finder: every shop-type place
+        # (including seafood markets that live under Buy Fresh Shellfish) also appears there, as the same row.
+        kinds = [(r.get("type") or "").strip()] + _split(r.get("also"))
+        if row and any(k in SHOP_TYPES for k in kinds) and not any(x is row for x in cols.get("shopping") or []):
+            if not any(x and x.get("u") == row["u"] for x in cols.get("shopping") or []):
+                cols.setdefault("shopping", []).append(row)
     for c in list(cols):
         if isinstance(cols[c], list):
             cols[c] = [x for x in cols[c] if x is not None]
