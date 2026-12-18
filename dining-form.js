@@ -14,7 +14,7 @@
   var TOWNS = ['Allyn', 'Belfair', 'Grapeview', 'Harstine Island', 'Hoodsport', 'Kamilche', 'Lake Cushman', 'Lilliwaup', 'Matlock', 'Potlatch', 'Shelton', 'Skokomish', 'Tahuya', 'Union', 'Brinnon', 'Quilcene'];
   var FEATURES = ['Waterfront View', 'Outdoor Seating', 'Family Friendly', 'Kids Menu', 'Vegetarian Options', 'Gluten-Free Options',
     'Takeout', 'Delivery', 'Reservations', 'Live Music', 'Dog Friendly', 'Full Bar', 'Beer & Wine', 'Happy Hour',
-    'Wheelchair Accessible', 'Market / Shop on site'];
+    'Wheelchair Accessible', 'Market / Shop on site', 'Serves Breakfast'];
 
   /* Where the form goes: a <div id="ehc-dining-form"> if the page has one; otherwise it takes the place of the
      page's old Squarespace form block (so the script can simply be added in Page Settings > Advanced >
