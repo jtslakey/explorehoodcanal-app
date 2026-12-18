@@ -312,6 +312,16 @@ button.ea-stop{width:100%;text-align:left;font:inherit;color:inherit;border:0}
 .ea-mk{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--o,#FF5115);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);display:grid;place-items:center}
 .ea-mk i{transform:rotate(45deg);color:#fff;font:700 13px Barlow,sans-serif;font-style:normal}
 .ea-mk.ap{background:#13707A;opacity:.8}
+.ea-mk.ap2{opacity:.75;border-style:dashed}
+.ea-mapall{display:flex;flex-direction:column;height:100%}.ea-mapbar{padding:8px 10px 4px;display:grid;gap:6px}
+.ea-mapbar input{width:100%;height:40px;border-radius:20px;border:1px solid #d8d2c4;padding:0 14px;font:16px Barlow,sans-serif;background:#fff}
+.ea-chip.ml .dot{width:10px;height:10px;border-radius:50%;background:var(--lc);display:inline-block;margin-right:6px}.ea-chip.ml:not(.on){opacity:.5}
+.ea-chip.ml.on{background:#fff;color:#16232A;border-color:var(--lc);box-shadow:inset 0 0 0 1px var(--lc)}
+.ea-mapn{color:var(--mut);font-size:13px;padding:0 4px}.ea-mapbig{flex:1;min-height:420px;height:calc(100vh - 290px);margin:0;border-radius:0}
+.ea-cl{width:36px;height:36px;border-radius:50%;background:#0C4B52;color:#fff;border:3px solid #fff;display:grid;place-items:center;font:700 13px Barlow,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.pp2 .pp small{font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.03em}.pp2 .kf{font-weight:600}.pp2 .pa{display:flex;gap:8px;margin-top:8px}
+.pp2 .pd{flex:1;text-align:center;padding:6px 0;border:1px solid #d8d2c4;border-radius:16px;color:#16232A;font-weight:700;font-size:13px}
+html.ea-embed .ea-top,html.ea-embed .ea-nav,html.ea-embed .ea-side{display:none!important}html.ea-embed .ea-mapbig{height:calc(100vh - 150px)}
 .leaflet-popup-content{margin:10px 12px;font:15px/1.3 Barlow,sans-serif}
 .leaflet-popup-content a.pp{display:grid;gap:4px;width:190px;color:#16232A;text-decoration:none}
 .leaflet-popup-content a.pp img{width:190px;height:105px;object-fit:cover;border-radius:8px}
@@ -395,6 +405,7 @@ var S = {
       ['Pets Welcome','hoodlodging',{tag:['Pets ok']}],
       ['Hot Tub','hoodlodging',{tag:['hot tub']}],
       ['All Lodging','hoodlodging']]},
+    {id:'map', l1:'All of', l2:'Mason County', note:'Everything on one map', map:true},
     {id:'stories', l1:'Canal', l2:'Stories', note:'Guides and stories from the canal', stories:true}
   ],
   /* Front-screen tile rows. go: '#/...' = a screen in the app, '/page' = a page on
@@ -549,6 +560,7 @@ function enrich(r, src){
   it.town = townOf(it.cat, it.addr, it.t);
   if (goodPin(r.lat, r.lng)) { it.ll = [r.lat, r.lng]; }
   else if (it.town) { it.ll = S.towns[it.town]; it.approx = true; }
+  if (src === 'hoodlodging' && mapPrivate(it)) { it.priv = true; it.addr = ''; it.ll = S.towns[it.town] || null; it.approx = !!it.ll; }   /* vacation rentals: town only, never the house */
   it.label = it.cat.filter(function(c){ return !S.towns[c] && !/^(East|West|South|North|Hood Canal)$/.test(c); })[0] || '';
   it.text = (it.t + ' ' + it.town + ' ' + it.cat.join(' ') + ' ' + it.tag.join(' ')).toLowerCase();
   return it;
@@ -830,6 +842,7 @@ function secImg(s, used){
   if (s.img) return s.img;
   if (s.events) return firstImg(EVENTS, used);
   if (s.stories) return firstImg(STORIES.slice(3), used);
+  if (s.map) return firstImg(COLS.parks || [], used);
   var subs = subsOf(s); for (var i = 0; i < subs.length; i++) { var u = firstImg(itemsOf(subs[i]), used); if (u) return u; } return '';
 }
 function dist(it){ return here && it.ll ? mi(here, it.ll) : null; }
@@ -878,7 +891,7 @@ function vHome(){
   h += '<div class="ea-h"><h2>This week</h2><a href="#/events">All events</a></div><div class="ea-strip">' + (wk.length ? wk.map(evCard).join('') : '<p class="ea-intro">No events posted yet this week.</p>') + '</div>';
   h += '<div class="ea-bands">' + S.sections.map(function(s, i){
       var u = secImg(s, used);
-      return '<a class="ea-band' + (i % 2 ? ' r' : '') + '" href="' + (s.events ? '#/events' : '#/s/' + s.id) + '">' + (u ? '<img loading="lazy" src="' + esc(img(u, 1000)) + '" alt="">' : '') + '<small>' + esc(s.note || '') + '</small><span><b>' + esc(s.l1) + '</b>' + esc(s.l2) + '</span></a>'; }).join('') + '</div>';
+      return '<a class="ea-band' + (i % 2 ? ' r' : '') + '" href="' + (s.events ? '#/events' : s.map ? '#/map' : '#/s/' + s.id) + '">' + (u ? '<img loading="lazy" src="' + esc(img(u, 1000)) + '" alt="">' : '') + '<small>' + esc(s.note || '') + '</small><span><b>' + esc(s.l1) + '</b>' + esc(s.l2) + '</span></a>'; }).join('') + '</div>';
   h += '<div class="ea-h"><h2>Pick your town</h2></div><div class="ea-chips">' + S.pickTowns.map(function(t){ return '<a class="ea-chip" href="#/t/' + encodeURIComponent(t) + '">' + ic('pin') + esc(t) + '</a>'; }).join('') + '</div>';
   h += installCard();
   h += '<div class="ea-help"><h3>Know something we\'re missing?</h3><p style="color:var(--mut)">Tell us about an event, a restaurant or a place to stay.</p><div class="ea-two"><a class="ea-btn" ' + linkAttrs('/submitevent', 'Submit an event') + '>Submit an event</a><a class="ea-btn ghost" ' + linkAttrs('/contact', 'Contact us') + '>Contact us</a></div><a href="#/more" style="color:var(--o2);font-weight:700">More ways to submit a listing</a></div>';
@@ -928,6 +941,125 @@ function listShell(title, list, renderList){
 }
 /* #/c/<collection>: the collection's own tile (e.g. #/c/shopping = Arts & Culture > Shopping). Used by the website's
    'Open in the app' links, so they keep working if tiles are reordered. */
+/* ---------- All of Mason County: one map of everything (#/map) ----------
+   Every place in the app plus this week's events, colored by layer, grouped into bubbles when zoomed out.
+   Vacation rentals never show an exact spot: they sit at their town ("Address not given, in Union"). */
+var MAP_LAYERS = [
+  {id: 'stay', t: 'Stay', c: '#185FA5', src: ['hoodlodging']},
+  {id: 'eat', t: 'Eat & Drink', c: '#D85A30', src: ['restaurants', 'tastings-beer-wine', 'seafood-sales']},
+  {id: 'shop', t: 'Shop', c: '#BA7517', src: ['shopping']},
+  {id: 'out', t: 'Outdoors', c: '#3B6D11', src: ['hikesandwalks', 'parks', 'kayaking-sup', 'golfinmasoncounty', 'scubadiving', 'boatinginmasoncounty', 'fishing', 'biking']},
+  {id: 'see', t: 'See & Do', c: '#534AB7', src: ['sights', 'museums', 'music-nightlife', 'motorsportsinmasoncounty', 'aeronautics', 'rail-adventures', 'wedding-venues', 'wellness']},
+  {id: 'ev', t: 'This week', c: '#A32D2D', src: ['events']}
+];
+var MAPUI = {on: {stay: 1, eat: 1, shop: 1, out: 1, see: 1, ev: 1}, town: '', q: ''};
+function mapPrivate(it){
+  return it.src === 'hoodlodging' && /house rental|cabins|studio/.test(it.catL.join('|')) && !/motel|resort|rv|camp/.test(it.catL.join('|'));
+}
+function mapItems(){
+  var seen = {}, out = [], perTown = {};
+  MAP_LAYERS.forEach(function(L){
+    var list = L.id === 'ev' ? EVENTS.filter(function(e){ return e.end >= Date.now() - 6 * 36e5 && e.start < Date.now() + 7 * 864e5; })
+                             : [].concat.apply([], L.src.map(function(s){ return COLS[s] || []; }));
+    list.forEach(function(it){
+      if (!it || !it.ll) return;
+      if (seen[it.k]) { if (seen[it.k].layers.indexOf(L.id) < 0) seen[it.k].layers.push(L.id); return; }
+      var priv = L.id === 'stay' && mapPrivate(it), ll = it.ll, approx = it.approx;
+      if ((priv || approx) && S.towns[it.town]) {        /* spread town-level pins in a small spiral so they don't stack */
+        var n = perTown[it.town] = (perTown[it.town] || 0) + 1, a = n * 2.39996, r = 0.0035 * Math.sqrt(n);
+        ll = [S.towns[it.town][0] + r * Math.sin(a), S.towns[it.town][1] + r * 1.45 * Math.cos(a)]; approx = true;
+      } else if (priv) return;
+      var x = {it: it, ll: ll, approx: approx, priv: priv, layers: [L.id]};
+      seen[it.k] = x; out.push(x);
+    });
+  });
+  return out;
+}
+function vMap(){
+  topBar({back: !EMBED, title: 'All of Mason County'});
+  if (!READY) return '<div class="ea-empty">Loading the map…</div>';
+  var all = mapItems(), towns = {};
+  all.forEach(function(x){ if (x.it.town) towns[x.it.town] = (towns[x.it.town] || 0) + 1; });
+  var tl = Object.keys(towns).sort(function(a, b){ return towns[b] - towns[a]; });
+  var h = '<div class="ea-mapall"><div class="ea-mapbar"><input id="ea-mq" type="search" placeholder="Search places, food, events" value="' + esc(MAPUI.q) + '">' +
+    '<div class="ea-chips x">' + MAP_LAYERS.map(function(L){
+      return '<button class="ea-chip ml' + (MAPUI.on[L.id] ? ' on' : '') + '" data-ml="' + L.id + '" style="--lc:' + L.c + '"><i class="dot"></i>' + esc(L.t) + '</button>'; }).join('') + '</div>' +
+    '<div class="ea-chips x"><button class="ea-chip' + (here ? ' on' : '') + '" data-mnear="1">' + ic('near') + 'Near me</button><button class="ea-chip' + (!MAPUI.town ? ' on' : '') + '" data-mt="">All towns</button>' +
+    tl.map(function(t){ return '<button class="ea-chip' + (MAPUI.town === t ? ' on' : '') + '" data-mt="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div>' +
+    '<small class="ea-mapn" id="ea-mapn"></small></div><div class="ea-map ea-mapbig" id="ea-bigmap"></div></div>';
+  setTimeout(function(){ mapDraw(all); }, 0);
+  return h;
+}
+function mapPopup(x){
+  var it = x.it, L = MAP_LAYERS.filter(function(l){ return l.id === x.layers[0]; })[0];
+  var kf = '';
+  (it.body || []).some(function(b){ var m = b && b[0] === 'p' && /<strong>Known for:<\/strong>\s*(.*)/.exec(b[1] || ''); if (m) { kf = strip(m[1]); return true; } return false; });
+  var where = x.priv ? 'Address not given, in ' + it.town : x.approx ? (it.town ? 'In ' + it.town + ' (town center)' : '') : (it.town || '');
+  var when = it.src === 'events' ? fmtDay(it.start) + ' · ' + fmtTime(it.start) : '';
+  var href = it.src === 'events' ? '#/i/' + encodeURIComponent(it.k) : it.src === 'stories' ? go(it.u, it.t) : '#/i/' + encodeURIComponent(it.k);
+  var attrs = EMBED ? ' target="_blank" rel="noopener" href="' + esc(appBase() + href) + '"' : ' href="' + esc(href) + '"';
+  var dir = x.priv || x.approx ? '' : '<a class="pd" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + it.ll[0] + ',' + it.ll[1] + '">Directions</a>';
+  return '<div class="pp2"><a class="pp"' + attrs + '>' + (it.img ? '<img src="' + esc(img(it.img, 500)) + '" alt="">' : '') +
+    '<small style="color:' + L.c + '">' + esc([L.t === 'This week' ? 'Event' : L.t, it.label && it.label !== 'Event' ? it.label : ''].filter(Boolean).join(' · ')) + '</small>' +
+    '<b>' + esc(it.t) + '</b>' + (when ? '<span>' + esc(when) + '</span>' : '') + (kf ? '<span class="kf">Known for: ' + esc(kf) + '</span>' : '') +
+    '<span>' + esc(where) + '</span></a><div class="pa"><a class="pd"' + attrs + '>Details</a>' + dir + '</div></div>';
+}
+var MAPCL = null;
+function mapDraw(all){
+  var el = document.getElementById('ea-bigmap'); if (!el) return;
+  leaflet().then(function(L){
+    return MAPCL || (MAPCL = new Promise(function(res){
+      var c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css'; document.head.appendChild(c);
+      var s = document.createElement('script'); s.src = 'https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js'; s.onload = function(){ res(L); }; s.onerror = function(){ res(L); }; document.head.appendChild(s);
+    }));
+  }).then(function(L){
+    if (!document.body.contains(el)) return;
+    if (el._m) el._m.remove();
+    var m = L.map(el, {zoomControl: true}); el._m = m;
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(m);
+    var group = L.markerClusterGroup ? L.markerClusterGroup({showCoverageOnHover: false, maxClusterRadius: 45,
+      iconCreateFunction: function(cl){ return L.divIcon({className: '', html: '<div class="ea-cl">' + cl.getChildCount() + '</div>', iconSize: [36, 36]}); }}) : L.layerGroup();
+    group.addTo(m);
+    var hereMk = null, first = true;
+    function show(){
+      group.clearLayers();
+      var q = MAPUI.q.toLowerCase().trim(), pts = [];
+      all.forEach(function(x){
+        var lay = x.layers.filter(function(id){ return MAPUI.on[id]; })[0]; if (!lay) return;
+        if (MAPUI.town && x.it.town !== MAPUI.town) return;
+        if (q && (x.it.text || x.it.t.toLowerCase()).indexOf(q) < 0) return;
+        var col = MAP_LAYERS.filter(function(l){ return l.id === lay; })[0].c;
+        var mk = L.marker(x.ll, {icon: L.divIcon({className: '', html: '<div class="ea-mk' + (x.approx ? ' ap2' : '') + '" style="--o:' + col + '"><i></i></div>', iconSize: [26, 26], iconAnchor: [13, 26], popupAnchor: [0, -24]})});
+        mk.bindPopup(mapPopup(x), {maxWidth: 230}); group.addLayer(mk); pts.push(x.ll);
+      });
+      var n = document.getElementById('ea-mapn'); if (n) n.textContent = pts.length + ' places' + (MAPUI.town ? ' in ' + MAPUI.town : '');
+      if (MAPUI.town && S.towns[MAPUI.town]) m.setView(S.towns[MAPUI.town], 13);
+      else if (here && (first || MAPUI.nearNow)) m.setView(here, 12);
+      else if (first || MAPUI.refit) { if (pts.length) m.fitBounds(pts, {padding: [20, 20], maxZoom: 12}); else m.setView([47.38, -123.0], 10); }
+      first = false; MAPUI.refit = false; MAPUI.nearNow = false;
+      if (hereMk) { hereMk.remove(); hereMk = null; }
+      if (here) hereMk = L.circleMarker(here, {radius: 8, color: '#fff', weight: 3, fillColor: '#1a73e8', fillOpacity: 1}).addTo(m);
+    }
+    show();
+    setTimeout(function(){ m.invalidateSize(); }, 60);
+    var bar = document.querySelector('.ea-mapbar'); if (!bar) return;
+    bar.addEventListener('click', function(e){
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-ml')) { var id = b.getAttribute('data-ml'); MAPUI.on[id] = MAPUI.on[id] ? 0 : 1; b.classList.toggle('on', !!MAPUI.on[id]); MAPUI.refit = !MAPUI.town; show(); }
+      else if (b.hasAttribute('data-mt')) { MAPUI.town = b.getAttribute('data-mt'); bar.querySelectorAll('[data-mt]').forEach(function(x){ x.classList.toggle('on', x === b); }); MAPUI.refit = true; show(); }
+      else if (b.hasAttribute('data-mnear')) {
+        if (here) { here = null; b.classList.remove('on'); MAPUI.refit = true; show(); return; }
+        if (!navigator.geolocation) return toast('Location is not available on this device');
+        navigator.geolocation.getCurrentPosition(function(pos){ here = [pos.coords.latitude, pos.coords.longitude]; MAPUI.town = ''; b.classList.add('on');
+          bar.querySelectorAll('[data-mt]').forEach(function(x){ x.classList.toggle('on', !x.getAttribute('data-mt')); }); MAPUI.nearNow = true; show(); },
+          function(){ toast('Turn on location to see what is near you'); }, {timeout: 10000});
+      }
+    });
+    var qi = document.getElementById('ea-mq'), qt;
+    if (qi) qi.addEventListener('input', function(){ clearTimeout(qt); qt = setTimeout(function(){ MAPUI.q = qi.value; MAPUI.refit = !MAPUI.town; show(); }, 250); });
+  }).catch(function(){ el.innerHTML = '<div class="ea-empty">The map needs a connection to load.</div>'; });
+}
+
 function vColl(c){
   var hit = null;
   S.sections.forEach(function(s){ (s.subs || []).forEach(function(sub, i){ if (!hit && sub[1] === c && !sub[2]) hit = [s.id, i]; }); });
@@ -988,13 +1120,13 @@ function vItem(k){
   var it = IDX[k] || plan.filter(function(p){ return p.k === k; })[0];
   topBar({back: true, title: ''});
   if (!it) return READY ? '<div class="ea-empty"><h3>Not found</h3>This listing may have been removed.</div>' : vLoading();
-  var on = inPlan(it.k), q = it.ll && !it.approx ? it.ll[0] + ',' + it.ll[1] : encodeURIComponent(it.t + ' ' + (it.addr || it.town || '') + ' WA');
+  var on = inPlan(it.k), q = it.ll && !it.approx ? it.ll[0] + ',' + it.ll[1] : it.priv ? encodeURIComponent((it.town || 'Hood Canal') + ' WA') : encodeURIComponent(it.t + ' ' + (it.addr || it.town || '') + ' WA');
   var seenC = {}, cats = (it.cat || []).filter(function(c){ return !S.towns[c] && !/^(East|West|South|North)$/.test(c); }).concat((it.tag || []).slice(0, 6)).filter(function(c){ var k = c.toLowerCase(); if (seenC[k]) return false; seenC[k] = 1; return true; });
   var h = '<div class="ea-dimg">' + (it.img ? '<img src="' + esc(img(it.img, 1000)) + '"' + fpos(it) + ' alt="">' : '') + '</div><div class="ea-dbody">' +
     (cats.length ? '<div class="cats">' + cats.slice(0, 8).map(function(c){ return '<span class="ea-tag">' + esc(c) + '</span>'; }).join('') + '</div>' : '') +
     '<h1>' + esc(it.t) + '</h1><div class="ea-meta">' +
     (it.start ? '<div>' + ic('clock') + '<span>' + esc(fmtDay(it.start)) + ' · ' + esc(fmtTime(it.start)) + (it.end && it.end !== it.start ? ' to ' + esc(fmtTime(it.end)) : '') + '</span></div>' : '') +
-    ((it.addr || it.town) ? '<div>' + ic('pin') + '<span>' + esc(it.addr || it.town) + (dist(it) != null ? ' · ' + miTxt(dist(it)) + ' away' : '') + '</span></div>' : '') + '</div>' +
+    ((it.addr || it.town) ? '<div>' + ic('pin') + '<span>' + esc(it.priv ? 'Address not given, in ' + it.town : (it.addr || it.town)) + (dist(it) != null ? ' · ' + miTxt(dist(it)) + ' away' : '') + '</span></div>' : '') + '</div>' +
     '<div class="ea-acts"><button class="ea-btn' + (on ? ' saved' : '') + '" data-heart="' + esc(it.k) + '" aria-pressed="' + on + '">' + ic('heart') + (on ? 'In ' + esc(trip().name) : 'Add to ' + esc(trip().name)) + '</button>' +
     '<a class="ea-btn ghost" href="https://www.google.com/maps/dir/?api=1&destination=' + q + '" target="_blank" rel="noopener">' + ic('go') + 'Directions</a>' +
     (it.custom || (it.body && it.body.length) ? '' : '<a class="ea-btn ghost" href="' + esc(go(it.u, it.t)) + '">' + ic('ext') + 'Full page</a>') +
@@ -1099,9 +1231,10 @@ function render(dataChanged){
   var keep = same ? V.scrollTop : (scrollMem[h] || 0);
   var html;
   if (!p.length) { topBar(); html = vHome(); }
-  else if (p[0] === 's') html = sec(p[1]) && sec(p[1]).events ? vEvents() : vSection(p[1]);
+  else if (p[0] === 's') html = sec(p[1]) && sec(p[1]).events ? vEvents() : sec(p[1]) && sec(p[1]).map ? vMap() : vSection(p[1]);
   else if (p[0] === 'l') html = vList(p[1], +p[2]);
   else if (p[0] === 'c') html = vColl(p[1]);
+  else if (p[0] === 'map') html = vMap();
   else if (p[0] === 'events') html = vEvents();
   else if (p[0] === 't') html = vTown(decodeURIComponent(p[1] || ''));
   else if (p[0] === 'i') html = vItem(decodeURIComponent(p.slice(1).join('/')));
@@ -2126,6 +2259,8 @@ fixIosGap(); addEventListener('resize', fixIosGap); addEventListener('orientatio
    Open the app once with ?kiosk to turn it on (?kiosk=0 turns it off). Links that would leave the app
    (Drive it, directions, outside sites, Share) show a QR code instead, so visitors take them on their own phone.
    After a couple of minutes untouched, the app clears that visitor's trips and goes back to Home. */
+var EMBED = /[?&]embed\b/.test(location.search);   /* website iframe: map only, no app chrome */
+if (EMBED) { document.documentElement.classList.add('ea-embed'); if (!location.hash || location.hash === '#/') location.replace('#/map'); }
 var KIOSK = (function(){ var m = /[?&]kiosk(?:=([^&#]*))?/.exec(location.search); if (m) { var on = m[1] !== '0' && m[1] !== 'off'; store('ehcKiosk', on ? 1 : 0); return on; } return !!store('ehcKiosk'); })();
 var KIOSK_IDLE = +((/[?&]idle=(\d+)/.exec(location.search) || [])[1] || 120); /* seconds; ?idle=30 to test */
 function qrSheet(title, url, note){
