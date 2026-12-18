@@ -71,6 +71,8 @@
     '<div class="df-checks">' + TYPES.map(function (t) { return '<label><input type="checkbox" name="also" value="' + esc(t) + '"> ' + esc(t) + '</label>'; }).join('') + '</div>' +
     '<label class="df-l" for="df-description">Tell visitors about it *</label><span class="df-h">A few sentences: what you offer, what makes a visit worth it, anything to know before coming.</span>' +
     '<textarea id="df-description" name="description" required maxlength="1200"></textarea>' +
+    '<label class="df-l" for="df-knownFor">What are you known for?</label><span class="df-h">Your specialty or claim to fame, in one line. Visitors see it on the map and in the app.</span>' +
+    '<input id="df-knownFor" name="knownFor" type="text" maxlength="140" placeholder="e.g. Hand-thrown pottery, sunset kayak tours, local honey">' +
     '<h3>Where and when</h3>' +
     field('address', 'Street address', 'text', 'Used to put you on the map.', true, '') +
     '<div class="df-row"><div><label class="df-l" for="df-town">Town *</label><select id="df-town" name="town" required>' + opts(TOWNS, 'Choose…') + '</select></div>' +
@@ -133,7 +135,7 @@
     }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.submitterEmail.value.trim())) { err.textContent = 'Please check your email address.'; f.submitterEmail.focus(); return; }
     var listing = {
-      name: f.name.value.trim(), type: f.type.value, description: f.description.value.trim(),
+      name: f.name.value.trim(), type: f.type.value, description: f.description.value.trim(), knownFor: f.knownFor.value.trim(),
       also: [].slice.call(form.querySelectorAll('input[name=also]:checked')).map(function (x) { return x.value; }),
       address: f.address.value.trim(), town: f.town.value, zip: f.zip.value.trim(), hours: f.hours.value.trim(),
       phone: f.phone.value.trim(), website: f.website.value.trim(),

@@ -70,8 +70,10 @@
     field('name', 'Business name', 'text', '', true, 'e.g. Tides Family Restaurant') +
     '<div class="df-row"><div><label class="df-l" for="df-type">What kind of place *</label><select id="df-type" name="type" required>' + opts(TYPES, 'Choose…') + '</select></div>' +
     '<div><label class="df-l" for="df-cuisine">Food style</label><select id="df-cuisine" name="cuisine">' + opts(CUISINES, 'Choose…') + '</select></div></div>' +
-    '<label class="df-l" for="df-description">Tell visitors about it *</label><span class="df-h">A few sentences: what you\'re known for, the setting, what to order.</span>' +
+    '<label class="df-l" for="df-description">Tell visitors about it *</label><span class="df-h">A few sentences: the setting, what to order, your story.</span>' +
     '<textarea id="df-description" name="description" required maxlength="1200"></textarea>' +
+    '<label class="df-l" for="df-knownFor">What are you known for?</label><span class="df-h">Your specialty or claim to fame, in one line. Visitors see it on the map and in the app.</span>' +
+    '<input id="df-knownFor" name="knownFor" type="text" maxlength="140" placeholder="e.g. Marionberry pie, Sunday brunch, the best fish tacos on the canal">' +
     '<h3>Where and when</h3>' +
     field('address', 'Street address', 'text', 'Used to put you on the map.', true, '') +
     '<div class="df-row"><div><label class="df-l" for="df-town">Town *</label><select id="df-town" name="town" required>' + opts(TOWNS, 'Choose…') + '</select></div>' +
@@ -135,7 +137,7 @@
     }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.submitterEmail.value.trim())) { err.textContent = 'Please check your email address.'; f.submitterEmail.focus(); return; }
     var listing = {
-      name: f.name.value.trim(), type: f.type.value, cuisine: f.cuisine.value, description: f.description.value.trim(),
+      name: f.name.value.trim(), type: f.type.value, cuisine: f.cuisine.value, description: f.description.value.trim(), knownFor: f.knownFor.value.trim(),
       address: f.address.value.trim(), town: f.town.value, zip: f.zip.value.trim(), hours: f.hours.value.trim(),
       phone: f.phone.value.trim(), website: f.website.value.trim(), menuUrl: f.menuUrl.value.trim(),
       features: [].slice.call(form.querySelectorAll('input[name=features]:checked')).map(function (x) { return x.value; }),

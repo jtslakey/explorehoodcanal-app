@@ -66,6 +66,7 @@
     '#ehc-shop-finder .sf-row h3{font-size:16px;margin:0 0 2px;line-height:1.25}' +
     '#ehc-shop-finder .sf-meta{font-size:13px;color:#5d6b6e}' +
     '#ehc-shop-finder .sf-desc{font-size:14px;margin:4px 0 6px}' +
+    '#ehc-shop-finder .sf-kf{font-size:14px;font-weight:700;margin:4px 0 2px}' +
     '#ehc-shop-finder .sf-btns{display:flex;flex-wrap:wrap;gap:6px}' +
     '#ehc-shop-finder .sf-btns a{font-size:13px;font-weight:700;text-decoration:none;border:1px solid #0e4d5c;color:#0e4d5c;border-radius:999px;padding:3px 10px}' +
     '#ehc-shop-finder .sf-btns a.app{background:#e5541b;border-color:#e5541b;color:#fff}' +
@@ -100,7 +101,7 @@
         if (!(lat > 46.4 && lat < 48.4 && lon > -124.4 && lon < -122.2)) lat = lon = null;
         var kind = r.from === 'dining' ? (r.also || 'Eat & Drink') + ' · shop' : r.type;
         return { r: r, name: r.name, town: r.town || '', kind: kind, lat: lat, lon: lon, img: list(r.photo_url)[0] || '',
-                 desc: String(r.description || ''), key: slug(r.name) };
+                 desc: String(r.description || ''), kf: String(r.known_for || ''), key: slug(r.name) };
       });
       if (!rows.length) throw new Error('empty');
       rows.sort(function (a, b) { return a.name.localeCompare(b.name); });
@@ -151,6 +152,7 @@
         var meta = [x.kind, x.town, state.here && x.d < 9999 ? x.d.toFixed(1) + ' mi away' : ''].filter(Boolean).join(' · ');
         return '<div class="sf-row" data-k="' + esc(x.key) + '">' + (x.img ? '<img loading="lazy" alt="" src="' + esc(x.img) + '">' : '<img alt="">') +
           '<div><h3>' + esc(x.name) + '</h3><div class="sf-meta">' + esc(meta) + '</div>' +
+          (x.kf ? '<div class="sf-kf">Known for: ' + esc(x.kf) + '</div>' : '') +
           (x.desc ? '<div class="sf-desc">' + esc(x.desc.length > 170 ? x.desc.slice(0, 170).replace(/\s+\S*$/, '') + '…' : x.desc) + '</div>' : '') +
           '<div class="sf-btns">' + b.join('') + '</div></div></div>';
       }

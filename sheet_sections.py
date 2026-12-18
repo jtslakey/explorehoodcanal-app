@@ -80,6 +80,9 @@ def _union(*lists):
 def _body(r, facts_line, extra_buttons):
     photos = [p for p in (_url(x) for x in _split(r.get("photo_url"))) if p]
     body = [["p", "<strong>" + html.escape(facts_line) + "</strong>"]] if facts_line else []
+    kf = str(r.get("known_for") or "").strip()
+    if kf:
+        body.append(["p", "<strong>Known for:</strong> " + html.escape(kf)])
     desc = (r.get("description") or "").strip()
     for para in re.split(r"\n\s*\n", desc):
         if para.strip():
