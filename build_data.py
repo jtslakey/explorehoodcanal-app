@@ -163,6 +163,39 @@ APP_DATA = "https://app.explorehoodcanal.com/data.json"
 PROBLEMS = "build_problems.txt"
 
 
+_EV_STOP = {"the", "and", "for", "with", "at", "of", "in", "on", "a", "an"}
+
+
+def _ev_words(t):
+    t = re.sub(r"&amp;|&", " and ", str(t or "").lower())
+    return {w for w in re.findall(r"[a-z0-9]+", t) if len(w) > 2 and w not in _EV_STOP}
+
+
+def dedupe_events(events):
+    """Hide a second copy of the same event: same start time, same venue, and mostly the same title words.
+    This happens when the weekly sweep adds a later date of a Facebook series as a new repeating row
+    (Facebook gives every date its own event ID). The first copy wins; the sheet itself is not changed."""
+    keep, dropped = [], []
+    for ev in events:
+        loc = ev.get("location") or {}
+        venue = (loc.get("addressTitle") or loc.get("addressLine1") or "").strip().lower()
+        words = _ev_words(ev.get("title"))
+        dup = False
+        if venue and words:
+            for k in keep:
+                kl = k.get("location") or {}
+                if k.get("startDate") != ev.get("startDate"):
+                    continue
+                if (kl.get("addressTitle") or kl.get("addressLine1") or "").strip().lower() != venue:
+                    continue
+                kw = _ev_words(k.get("title"))
+                if kw and len(words & kw) / min(len(words), len(kw)) >= 0.6:
+                    dup = True
+                    break
+        (dropped if dup else keep).append(ev if not dup else ev.get("title"))
+    return keep, dropped
+
+
 def main(out="data.json"):
     """Safety net: anything that fails or shrinks by more than half keeps the copy
     that's live in the app now, and the run is marked failed afterwards (after the
@@ -219,6 +252,9 @@ def main(out="data.json"):
     try:
         feed = get(FEED)
         data["events"] = feed.get("upcoming") or feed.get("items") or []
+        data["events"], dropped = dedupe_events(data["events"])
+        if dropped:
+            print("events: hid", len(dropped), "same-venue same-time repeats:", dropped)
     except Exception as e:
         now = time.time() * 1000
         keep = [ev for ev in prev.get("events") or [] if (ev.get("endDate") or ev.get("startDate") or 0) >= now]
