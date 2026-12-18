@@ -321,7 +321,7 @@ button.ea-stop{width:100%;text-align:left;font:inherit;color:inherit;border:0}
 .ea-cl{width:36px;height:36px;border-radius:50%;background:#0C4B52;color:#fff;border:3px solid #fff;display:grid;place-items:center;font:700 13px Barlow,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .pp2 .pp small{font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.03em}.pp2 .kf{font-weight:600}.pp2 .pa{display:flex;gap:8px;margin-top:8px}
 .pp2 .pd{flex:1;text-align:center;padding:6px 0;border:1px solid #d8d2c4;border-radius:16px;color:#16232A;font-weight:700;font-size:13px}
-html.ea-embed .ea-top,html.ea-embed .ea-nav,html.ea-embed .ea-side{display:none!important}html.ea-embed .ea-mapbig{height:calc(100vh - 150px)}
+html.ea-embed .ea-top,html.ea-embed .ea-nav,html.ea-embed .ea-side{display:none!important}html.ea-embed #ehc-app .ea-phone{max-width:none;height:100%;margin-top:0;border-radius:0;box-shadow:none;border:0}html.ea-embed .ea-mapbig{height:calc(100vh - 150px)}
 .leaflet-popup-content{margin:10px 12px;font:15px/1.3 Barlow,sans-serif}
 .leaflet-popup-content a.pp{display:grid;gap:4px;width:190px;color:#16232A;text-decoration:none}
 .leaflet-popup-content a.pp img{width:190px;height:105px;object-fit:cover;border-radius:8px}
@@ -2260,7 +2260,7 @@ fixIosGap(); addEventListener('resize', fixIosGap); addEventListener('orientatio
    (Drive it, directions, outside sites, Share) show a QR code instead, so visitors take them on their own phone.
    After a couple of minutes untouched, the app clears that visitor's trips and goes back to Home. */
 var EMBED = /[?&]embed\b/.test(location.search);   /* website iframe: map only, no app chrome */
-if (EMBED) { document.documentElement.classList.add('ea-embed'); if (!location.hash || location.hash === '#/') location.replace('#/map'); }
+if (EMBED) { document.documentElement.classList.add('ea-embed'); var _ea = document.getElementById('ehc-app'); if (_ea) _ea.classList.add('ea-full'); if (!location.hash || location.hash === '#/') location.replace('#/map'); }
 var KIOSK = (function(){ var m = /[?&]kiosk(?:=([^&#]*))?/.exec(location.search); if (m) { var on = m[1] !== '0' && m[1] !== 'off'; store('ehcKiosk', on ? 1 : 0); return on; } return !!store('ehcKiosk'); })();
 var KIOSK_IDLE = +((/[?&]idle=(\d+)/.exec(location.search) || [])[1] || 120); /* seconds; ?idle=30 to test */
 function qrSheet(title, url, note){
