@@ -431,7 +431,7 @@ var S = {
   ],
   /* The More tab. [label, link] — same link rules as above; add ',1' to open outside the app */
   more: [
-    ['Plan your trip', [['Swipe to build a trip','#/swipe'],['Passport: stamps & badges','#/passport'],['Shelton walking tours (GPS)','#/tours'],['Ready-made trips','#/trips'],['My Trips','#/plan'],['Weather & tides','#/weather'],['Share a photo','#/camera'],['Add the app to your phone','install']]],
+    ['Plan your trip', [['Swipe to build a trip','#/swipe'],['Passport: stamps & badges','#/passport'],['Shelton walking tours (GPS)','#/tours'],['Ready-made trips','#/trips'],['My Trips','#/plan'],['Weather & tides','#/weather'],['Roads, cameras & alerts','https://pnwroads.com/county/mason/'],['Share a photo','#/camera'],['Add the app to your phone','install']]],
     ['Play', [['BINGO!','/bingo'],['Sunset Spotter','#/sunset'],['Wild Side Passport','#/passport'],['Explorer Quiz','/quiz'],['Log a sighting','/sightings']]],
     ['Guides', [['Hikes Guide','/hikesguide'],['Adventure Guide','/wildsideguide'],['Shellfish Guide','https://www.shellfishtrail.org/'],['Waterfall Trail','https://www.waterfalltrail.org/'],['Tribal Guide to Maritime Washington','https://maritimewa.org/tribal-guide/']]],
     ['Visitor information', [['Shelton Chamber, Caboose & Hoodsport visitor info','https://masonchamber.com/visit/'],['North Mason & Union visitor centers','https://northmasonchamber.com/visitor-information-center/']]],
@@ -957,22 +957,27 @@ function mapPrivate(it){
   return it.src === 'hoodlodging' && /house rental|cabins|studio/.test(it.catL.join('|')) && !/motel|resort|rv|camp/.test(it.catL.join('|'));
 }
 function mapItems(){
-  var seen = {}, out = [], perTown = {};
+  var seen = {}, out = [], byName = {};
   MAP_LAYERS.forEach(function(L){
     var list = L.id === 'ev' ? EVENTS.filter(function(e){ return e.end >= Date.now() - 6 * 36e5 && e.start < Date.now() + 7 * 864e5; })
                              : [].concat.apply([], L.src.map(function(s){ return COLS[s] || []; }));
     list.forEach(function(it){
       if (!it || !it.ll) return;
       if (seen[it.k]) { if (seen[it.k].layers.indexOf(L.id) < 0) seen[it.k].layers.push(L.id); return; }
+      /* the same business listed in two collections (e.g. a restaurant and its shellfish counter) is one pin */
+      var nk = mapName(it.t), twin = it.src !== 'events' && (byName[nk] || []).filter(function(y){ return km(y.it.ll, it.ll) < 0.4; })[0];
+      if (twin) { if (twin.layers.indexOf(L.id) < 0) twin.layers.push(L.id); seen[it.k] = twin; return; }
       var priv = L.id === 'stay' && mapPrivate(it), ll = it.ll, approx = it.approx;
       if ((priv || approx) && S.towns[it.town]) { ll = S.towns[it.town]; approx = true; }   /* town center; the cluster fans them out when tapped */
       else if (priv) return;
       var x = {it: it, ll: ll, approx: approx, priv: priv, layers: [L.id]};
       seen[it.k] = x; out.push(x);
+      if (it.src !== 'events') (byName[nk] = byName[nk] || []).push(x);
     });
   });
   return out;
 }
+function mapName(t){ return String(t || '').toLowerCase().replace(/&amp;|&/g, ' and ').replace(/\(.*?\)/g, ' ').replace(/\b(the|and|co|company|llc|inc)\b/g, ' ').replace(/[^a-z0-9]+/g, ''); }
 function vMap(){
   topBar({back: !EMBED, title: 'All of Mason County'});
   if (!READY) return '<div class="ea-empty">Loading the map…</div>';
@@ -1363,6 +1368,7 @@ function tripSheet(mode){
 function tileTabs(){
   var tab = ui.homeTab || 'see', list = tab === 'play' ? S.play : S.seeDo, cms = appTiles(tab);
   if (cms.length) list = cms;
+  if (tab === 'play') { var rdImg = firstImg(COLS.sights || []) || firstImg(COLS.parks || []); list = [{t: 'Roads & Alerts', img: rdImg ? img(rdImg, 500) : '', go: 'https://pnwroads.com/county/mason/'}].concat(list.filter(function(t){ return t.go !== 'https://pnwroads.com/county/mason/'; })); }   /* live Mason County road, weather and outage dashboard (PNW Roads, used with permission) */
   if (tab === 'see') { var mapImg = firstImg(COLS.parks || []) || firstImg(COLS.hikesandwalks || []); list = [{t: 'All of Mason County', img: mapImg ? img(mapImg, 500) : '', go: '#/map'}].concat(list.filter(function(t){ return t.go !== '#/map'; })); }
   return '<div id="ea-tilewrap"><div class="ea-tabs" role="tablist"><button role="tab" data-act="hometab" data-v="see" class="' + (tab === 'see' ? 'on' : '') + '" aria-selected="' + (tab === 'see') + '">See &amp; Do</button><button role="tab" data-act="hometab" data-v="play" class="' + (tab === 'play' ? 'on' : '') + '" aria-selected="' + (tab === 'play') + '">Plan &amp; Play</button></div>' +
     '<div class="ea-tiles">' + list.map(function(t){ return '<a class="ea-tl" ' + linkAttrs(t.go, t.t, t.ext) + '><div class="ph">' + (t.img ? '<img loading="lazy" src="' + esc(asset(t.img)) + '" alt="">' : '') + '</div><span>' + esc(t.t) + '</span></a>'; }).join('') + '</div></div>';
