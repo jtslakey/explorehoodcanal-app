@@ -37,7 +37,8 @@ TASTING_TYPES = {"Winery", "Brewery", "Distillery"}
 SHOPDO_COLLECTION = {"Shop": "shopping", "Art Gallery": "shopping", "Farm Stand & Market": "shopping",
                      "Seafood & Shellfish": "seafood-sales", "Rentals & Outfitter": "kayaking-sup",
                      "Golf": "golfinmasoncounty", "Venue": "wedding-venues", "Marina & Boating": "boatinginmasoncounty",
-                     "Tour & Guide": "sights", "Attraction & Activity": "sights"}   # until a Tours & Activities tile exists
+                     "Tour & Guide": "sights", "Attraction & Activity": "sights",
+                     "Wellness & Retreats": "wellness"}   # until a Tours & Activities tile exists
 
 SITE = "https://www.explorehoodcanal.com"
 
@@ -141,10 +142,11 @@ def shopdo_row(r):
 
 
 DINING_COLLS = ("restaurants", "tastings-beer-wine")
-SHOP_COLLS = ("shopping", "seafood-sales", "kayaking-sup", "fishing", "rail-adventures", "golfinmasoncounty",
+SHOP_COLLS = ("wellness", "shopping", "seafood-sales", "kayaking-sup", "fishing", "rail-adventures", "golfinmasoncounty",
               "wedding-venues", "boatinginmasoncounty", "motorsportsinmasoncounty", "aeronautics", "biking",
               "sights")
 MARKET = "market / shop on site"
+WELLNESS = "Wellness & Retreats"   # its own list in the app (Art & Culture > Wellness & Retreats); sheet-only
 SHOP_TYPES = {"Shop", "Art Gallery", "Farm Stand & Market", "Seafood & Shellfish"}   # = the Shop Finder's data-types on /thingstodo/shopping
 
 
@@ -239,6 +241,9 @@ def merge_shopdo(cols, feed):
         # Keep the app's Arts & Culture > Shopping list the same as the website's Shop Finder: every shop-type place
         # (including seafood markets that live under Buy Fresh Shellfish) also appears there, as the same row.
         kinds = [(r.get("type") or "").strip()] + _split(r.get("also"))
+        # "Wellness & Retreats" as a second type (a resort spa, a retreat center filed as a venue) also lists it there.
+        if row and WELLNESS in kinds[1:] and not any(x is row or (x and x.get("u") == row["u"]) for x in cols.get("wellness") or []):
+            cols.setdefault("wellness", []).append(row)
         if row and any(k in SHOP_TYPES for k in kinds) and not any(x is row for x in cols.get("shopping") or []):
             if not any(x and x.get("u") == row["u"] for x in cols.get("shopping") or []):
                 cols.setdefault("shopping", []).append(row)

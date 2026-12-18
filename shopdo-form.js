@@ -9,7 +9,7 @@
   'use strict';
   var ENDPOINT = 'https://script.google.com/macros/s/AKfycbyA2TjK7mq_aRPOp681Ng_arL9KtE4NuLVDhWV5S22kl51wNUN8LPdEmWL-jKH5Q4bp/exec';
   var MAX_PHOTOS = 4;
-  var TYPES = ['Shop', 'Art Gallery', 'Farm Stand & Market', 'Seafood & Shellfish', 'Tour & Guide', 'Rentals & Outfitter', 'Golf', 'Venue', 'Marina & Boating', 'Attraction & Activity'];
+  var TYPES = ['Shop', 'Art Gallery', 'Farm Stand & Market', 'Seafood & Shellfish', 'Tour & Guide', 'Rentals & Outfitter', 'Golf', 'Venue', 'Marina & Boating', 'Attraction & Activity', 'Wellness & Retreats'];
   var TOWNS = ['Allyn', 'Belfair', 'Grapeview', 'Harstine Island', 'Hoodsport', 'Kamilche', 'Lake Cushman', 'Lilliwaup', 'Matlock', 'Potlatch', 'Shelton', 'Skokomish', 'Tahuya', 'Union', 'Brinnon', 'Quilcene'];
   var FEATURES = ['Waterfront', 'Family Friendly', 'Dog Friendly', 'Wheelchair Accessible', 'Open Year-Round', 'Seasonal',
     'Local Products', 'Gift Cards', 'Rentals Available', 'Lessons / Guided', 'Reservations Required', 'Group Friendly'];
