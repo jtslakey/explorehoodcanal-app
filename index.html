@@ -2284,8 +2284,12 @@ function kioskReset(){
   T = {active: 't1', list: [{id: 't1', name: 'My Trip', items: []}]}; plan = trip().items; store(TRIPS_KEY, T); badge();
   seen = {}; store(SEEN_KEY, seen); STAMPS = {}; store(STAMP_KEY, STAMPS); SW = {step: 1, from: null, fromName: '', far: 0, picks: [], deck: [], i: 0, kept: [], hist: [], trip: null}; store(PHOTO_KEY, {}); store(BADGE_KEY, {});
   ui = {town: '', mode: 'list', when: 'all', q: ''}; here = null; scrollMem = {};
+  if (kioskStale()) { if (location.hash && location.hash !== '#/') location.hash = '#/'; location.reload(); return; }
   if (location.hash && location.hash !== '#/' && location.hash !== '#') location.hash = '#/'; else { render(); V.scrollTop = 0; }
 }
+/* kiosks stay open for days: reload (fresh tiles, events, listings and app code) at an idle moment once an hour */
+var KIOSK_LOADED = Date.now(), KIOSK_TOUCH = Date.now();
+function kioskStale(){ return Date.now() - KIOSK_LOADED > 3600000 && navigator.onLine !== false; }
 if (KIOSK) {
   root.addEventListener('click', function(e){
     var a = e.target.closest('a'); if (!a) return;
@@ -2296,7 +2300,8 @@ if (KIOSK) {
     qrSheet(maps ? 'Take the directions with you' : 'Open it on your phone', h, maps ? 'Scan with your phone camera and the route opens in your own maps app.' : 'Scan with your phone camera to open this page on your phone.');
   }, true);
   var idleT;
-  var poke = function(){ clearTimeout(idleT); idleT = setTimeout(kioskReset, KIOSK_IDLE * 1000); };
+  var poke = function(){ KIOSK_TOUCH = Date.now(); clearTimeout(idleT); idleT = setTimeout(kioskReset, KIOSK_IDLE * 1000); };
+  setInterval(function(){ if (Date.now() - KIOSK_TOUCH > KIOSK_IDLE * 1000 && kioskStale()) kioskReset(); }, 300000);
   ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function(ev){ document.addEventListener(ev, poke, {passive: true, capture: true}); });
   poke();
 }
