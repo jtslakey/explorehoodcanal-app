@@ -2254,7 +2254,7 @@ function side(){
 /* iPhone home-screen web apps can report a viewport shorter than the screen (about the status bar's height),
    leaving a blank strip under the tab bar. Stretch the app to the real screen bottom when that happens. */
 function fixIosGap(){
-  if (!navigator.standalone) return;
+  if (!navigator.standalone || Math.min(screen.width, screen.height) >= 700) { root.style.bottom = ''; return; } /* iPads report the right height; shifting them hid the tab labels */
   var full = innerWidth > innerHeight ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
   var g = full - innerHeight; root.style.bottom = g > 0 && g < 90 ? (-g) + 'px' : '';
 }
