@@ -1,0 +1,11 @@
+# Private working notes: never commit (this repo is public)
+*[Hh][Aa][Nn][Dd][Oo][Ff][Ff]*
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+/private/
+
+# Local leftovers
+.DS_Store
+Thumbs.db
+__pycache__/
