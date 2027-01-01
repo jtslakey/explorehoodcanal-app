@@ -489,7 +489,7 @@ var S = {
 var root = document.getElementById('ehc-app'), V = document.getElementById('ea-view'),
     TOP = document.getElementById('ea-top'), NAV = document.getElementById('ea-nav');
 var ON_SITE = /explorehoodcanal\.com$/.test(location.hostname) && !/^app\./.test(location.hostname);
-var IDX = {}, COLS = {}, EVENTS = [], STORIES = [], READY = false, here = null, scrollMem = {}, curHash = '';
+var IDX = {}, COLS = {}, EVENTS = [], STORIES = [], READY = false, LIVE = false, here = null, scrollMem = {}, curHash = '';
 var ui = {town:'', mode:'list', when:'all', q:''};
 var PLAN_KEY = 'ehcPlan.v1', DATA_KEY = 'ehcData.v2';
 
@@ -715,10 +715,15 @@ function loadData(){
     colP = fetchJSON(S.dataUrl, true).then(function(d){ fileEvents = d.events; fileTrips = d.trips; fileTours = d.tourStops; fileTiles = d.tiles; fileHome = d.home; fileBuilt = d.built || 0; return d.cols; }).catch(function(){ return cached ? cached.cols : {}; });
   }
   var fileEvents = null;
-  return Promise.all([colP, evP, trP, tsP, homeP]).then(function(res){
-    var raw = {cols: res[0] || {}, events: res[1] || fileEvents || (cached ? cached.events : []), trips: res[2] || fileTrips || (cached ? cached.trips : []) || [],
+  function build(res){
+    return {cols: res[0] || {}, events: res[1] || fileEvents || (cached ? cached.events : []), trips: res[2] || fileTrips || (cached ? cached.trips : []) || [],
                tourStops: res[3] || fileTours || (cached ? cached.tourStops : []) || [], tiles: fileTiles || (cached ? cached.tiles : []) || [], built: fileBuilt || (cached ? cached.built : 0), home: newestHome([cached && cached.home, fileHome, res[4]]), at: Date.now()};
-    ingest(raw); READY = true; store(DATA_KEY, raw); render(true);
+  }
+  /* First visit: show the saved copy (data.json) as soon as it lands. The live events feed can take 3 to 7 seconds; it fills in below. */
+  if (!ON_SITE) colP.then(function(cols){ if (READY || !cols || !Object.keys(cols).length) return; ingest(build([cols])); READY = true; render(true); });
+  return Promise.all([colP, evP, trP, tsP, homeP]).then(function(res){
+    var raw = build(res);
+    LIVE = true; ingest(raw); READY = true; store(DATA_KEY, raw); render(true);
   });
 }
 
@@ -1132,7 +1137,7 @@ function detailHTML(it){
 function vItem(k){
   var it = IDX[k] || plan.filter(function(p){ return p.k === k; })[0];
   topBar({back: true, title: ''});
-  if (!it) return READY ? '<div class="ea-empty"><h3>Not found</h3>This listing may have been removed.</div>' : vLoading();
+  if (!it) return READY && LIVE ? '<div class="ea-empty"><h3>Not found</h3>This listing may have been removed.</div>' : vLoading();
   var on = inPlan(it.k), q = it.ll && !it.approx ? it.ll[0] + ',' + it.ll[1] : it.priv ? encodeURIComponent((it.town || 'Hood Canal') + ' WA') : encodeURIComponent(it.t + ' ' + (it.addr || it.town || '') + ' WA');
   var seenC = {}, cats = (it.cat || []).filter(function(c){ return !S.towns[c] && !/^(East|West|South|North)$/.test(c); }).concat((it.tag || []).slice(0, 6)).filter(function(c){ var k = c.toLowerCase(); if (seenC[k]) return false; seenC[k] = 1; return true; });
   var h = '<div class="ea-dimg">' + (it.img ? '<img src="' + esc(img(it.img, 1000)) + '"' + fpos(it) + ' alt="">' : '') + '</div><div class="ea-dbody">' +
@@ -1241,7 +1246,9 @@ function render(dataChanged){
   var p = h.split('/').filter(Boolean);
   var same = h === curHash;
   if (!same) { Array.prototype.forEach.call(root.querySelectorAll('.ea-sheet'), function(x){ x.remove(); }); scrollMem[curHash] = V.scrollTop; if (curHash.split('/')[1] !== p[0] || (p[0] === 'l' && curHash !== h)) { ui.town = ''; ui.mode = 'list'; } curHash = h; }
-  var keep = same ? V.scrollTop : (scrollMem[h] || 0);
+  if (dataChanged && same && V.firstChild && /^(web|camera|weather)$/.test(p[0] || '')) return; /* new listing data doesn't change these; redrawing would restart the page or camera */
+  var keep = same ? V.scrollTop : (scrollMem[h] || 0), rows = '#ea-track,.ea-tiles,.ea-strip';
+  var side = same && !p.length ? Array.prototype.map.call(V.querySelectorAll(rows), function(x){ return [x.className, x.scrollLeft]; }) : [];
   var html;
   if (!p.length) { topBar(); html = vHome(); }
   else if (p[0] === 's') html = sec(p[1]) && sec(p[1]).events ? vEvents() : sec(p[1]) && sec(p[1]).map ? vMap() : vSection(p[1]);
@@ -1275,6 +1282,7 @@ function render(dataChanged){
   if (p[0] === 'camera' && !KIOSK) camInit();
   if (p[0] !== 'tour' || p[2] !== 'go') stopWalk();
   V.scrollTop = keep;
+  if (side.length) Array.prototype.forEach.call(V.querySelectorAll(rows), function(x){ side.forEach(function(y){ if (y[0] === x.className && y[1]) x.scrollLeft = y[1]; }); }); /* keep the story and tile someone had swiped to */
   if (!p.length) heroDots();
   gaView(p);
 }
