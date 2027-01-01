@@ -231,16 +231,29 @@ def main(out="data.json"):
         except Exception as e:  # keep going; one bad collection shouldn't sink the build
             data["cols"][slug] = guard(slug, None, pcols.get(slug), failed=e)
         print(slug, len(data["cols"][slug]))
+    # Places switched off on the on/off page: kept in data.json (the app hides them), so switching one back on is instant.
+    hidden = {}
+    try:
+        h = get(HOME_FEED + "&format=hidden")
+        if h.get("kind") == "home-hidden":
+            hidden = h
+    except Exception as e:
+        print("could not read the switched-off places", e, file=sys.stderr)
+
+    def with_hidden(feed, key):
+        feed["listings"] = (feed.get("listings") or []) + [dict(r, status="live") for r in hidden.get(key) or []]
+        return feed
+
     # Lodging: the Stay Finder Google Sheet wins (see sheet_lodging.merge); Squarespace lends links, pins and addresses.
     try:
-        data["cols"]["hoodlodging"], added = merge_sheet_lodging(data["cols"].get("hoodlodging") or [], get(LODGING_FEED))
+        data["cols"]["hoodlodging"], added = merge_sheet_lodging(data["cols"].get("hoodlodging") or [], with_hidden(get(LODGING_FEED), "stay"))
         print("lodging from the sheet:", len(data["cols"]["hoodlodging"]), "listings,", len(added), "sheet-only", [a["t"] for a in added])
     except Exception as e:
         problems.append(f"lodging sheet: the Stay Finder sheet feed failed ({e}); showing the site's lodging only")
     # Eat & Drink and Shop & Do: the same sheet wins (see sheet_sections); Squarespace lends links, pins and menu categories.
-    for feed_url, merge_fn, label in ((DINING_FEED, merge_dining, "Eat & Drink"), (SHOPDO_FEED, merge_shopdo, "Shop & Do")):
+    for feed_url, merge_fn, label, key in ((DINING_FEED, merge_dining, "Eat & Drink", "dine"), (SHOPDO_FEED, merge_shopdo, "Shop & Do", "shop")):
         try:
-            report = merge_fn(data["cols"], get(feed_url))
+            report = merge_fn(data["cols"], with_hidden(get(feed_url), key))
             print(label, "from the sheet:", {k: (len(v) if isinstance(v, list) else v) for k, v in report.items()}, report.get("added"), report.get("moved"), report.get("removed"))
         except Exception as e:
             problems.append(f"{label} sheet: the feed failed ({e}); showing the site's listings only")

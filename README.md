@@ -4,8 +4,8 @@ Installable web app that works offline. No login. Content comes from explorehood
 
 ## Files
 - index.html: the whole app. Edit the SETTINGS block at the top of the script to change sections, tiles, towns and featured stories.
-- switches.html: the home screen on/off page (tiles and top stories). Needs a passcode, which is checked by Google, not here.
-- home_in_lodging_v1.gs: copy of the "Home" file in the EHC Lodging Apps Script project, which saves and serves what that page publishes.
+- switches.html: the on/off page (home screen tiles and top stories, plus restaurants, shops and lodging). Needs a passcode, which is checked by Google, not here.
+- home_in_lodging_v2.gs: copy of the "Home" file in the EHC Lodging Apps Script project, which saves and serves what that page publishes.
 - sw.js: offline support. Bump VERSION at the top whenever index.html changes.
 - manifest.webmanifest + icon-*.png: home-screen name and icon (placeholder icon until the real logo is dropped in).
 - build_data.py: pulls every listing collection plus the Events sheet into data.json.

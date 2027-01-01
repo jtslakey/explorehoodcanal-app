@@ -5,7 +5,7 @@
 <title>App home screen</title>
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-<!-- On/off page for the app's home screen. Saving and the passcode check happen in home_in_lodging_v1.gs (Google). Nothing secret belongs in this file: the repo is public. -->
+<!-- On/off page for the app's home screen. Saving and the passcode check happen in home_in_lodging_v2.gs (Google). Nothing secret belongs in this file: the repo is public. -->
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0f1b20);--soft:light-dark(#eef4f4,#182a30);--ink:light-dark(#16232a,#eef3f3);--mut:light-dark(#50616a,#a5b6bb);--line:light-dark(#d5dfe0,#2b4048);--teal:light-dark(#13707a,#4fb3bd);--link:light-dark(#0c5d66,#7fd0d8);--warn:light-dark(#a8350f,#ff9a73)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -66,10 +66,15 @@ dialog input:not([type=file]),dialog select{width:100%;min-height:46px;border:1.
 .in{max-width:420px;padding-top:28px!important}.in label{display:block;font-weight:600;margin:16px 0 4px}.in input:not([type=checkbox]){width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px;font-size:16px}.in .btn{width:100%;margin-top:22px}
 .hd{display:flex;gap:16px;align-items:end;justify-content:space-between;flex-wrap:wrap}.hd nav{display:flex;gap:4px}.hd nav button{min-height:44px;padding:0 10px;border:0;border-radius:8px;background:#ffffff1f;color:#fff;font-weight:600;font-size:15px}
 .note{background:var(--soft);padding:12px 14px;border-radius:8px;margin:16px 0 0}
+#mode{display:flex;gap:8px;padding-top:16px}#mode button,.chips button{min-height:46px;padding:0 16px;border-radius:23px;border:1.5px solid var(--line);background:none;font-weight:600}#mode button{flex:1;font-size:17px;border-radius:10px}#mode [aria-selected=true],.chips [aria-pressed=true]{background:#13707a;border-color:#13707a;color:#fff}
+#pq{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:0 14px;font-size:16px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));column-gap:40px}#pl .nm{padding:0}#pl .row{cursor:pointer}#pl img,#pl .np{width:52px;height:52px}#pl .np{border-radius:6px;background:var(--soft);flex:none}
 </style></head><body>
-<header><div class="wrap hd"><div><h1>App home screen</h1><p id="sub">Choose what visitors see when they open the Explore Hood Canal app.</p></div><nav id="nav" hidden><button id="old">Earlier versions</button><button id="out">Sign out</button></nav></div></header>
+<header><div class="wrap hd"><div><h1>Explore Hood Canal app</h1><p id="sub">Choose what visitors see.</p></div><nav id="nav" hidden><button id="old">Earlier versions</button><button id="out">Sign out</button></nav></div></header>
 <form class="wrap in" id="in" hidden><h2 style="font-size:28px">Sign in</h2><label for="who">Your first name</label><input id="who" autocomplete="given-name" maxlength="40" required><p class="hint">So you can both see who changed what.</p><label for="pass">Passcode</label><input id="pass" type="password" autocomplete="current-password" required><p class="err" id="ie" role="alert" hidden></p><button class="btn go" id="ib">Sign in</button></form>
 <p class="wrap" id="wait" role="status" style="padding-top:28px">Loading…</p>
+<div class="wrap" id="mode" role="tablist" hidden><button role="tab" id="m-home" aria-selected="true">Home screen</button><button role="tab" id="m-places" aria-selected="false">Places</button></div>
+<section class="wrap" id="places" hidden><p class="say" style="margin-top:16px">Switch a place off when it closes for the season. It disappears from the app and from the finders on the website until you switch it back on. Its own page on the website stays up.</p><input id="pq" type="search" placeholder="Search by name or town" aria-label="Search places"><div class="chips" id="pc"></div><p class="say" id="pn" aria-live="polite"></p><ul id="pl"></ul></section>
 <main class="wrap" id="main" hidden>
 <div style="grid-column:1/-1;margin-bottom:-40px"><p class="note" id="note" hidden></p><div class="tabs" role="tablist" id="tabs"></div></div>
 <section class="work"><p class="say" id="say"></p><ul id="list"></ul><button class="btn add" id="add"></button><div class="auto" id="auto"></div></section>
@@ -81,11 +86,11 @@ dialog input:not([type=file]),dialog select{width:100%;min-height:46px;border:1.
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),copy=o=>JSON.parse(JSON.stringify(o));
 const API=window.HOME_API||'https://script.google.com/macros/s/AKfycbyA2TjK7mq_aRPOp681Ng_arL9KtE4NuLVDhWV5S22kl51wNUN8LPdEmWL-jKH5Q4bp/exec';
-const SITE='https://www.explorehoodcanal.com',TK='ehcSwitch.token',WK='ehcSwitch.who',DK='ehcSwitch.draft',MAX=9;
+const SITE='https://www.explorehoodcanal.com',TK='ehcSwitch.token',WK='ehcSwitch.who',DK='ehcSwitch.draft',DP='ehcSwitch.places',MAX=9;
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const small=(u,w)=>/squarespace-cdn\.com/.test(u||'')?u.split('?')[0]+'?format='+w+'w':u||'';
 const PAGES=[['#/events','Events'],['#/map','Map'],['#/tours','Walking tours'],['#/swipe','Build a plan'],['#/passport','Wild Side Passport'],['#/sunset','Sunset Spotter'],['#/camera','Share a photo'],['#/weather','Weather'],['#/more','More page']];
-let STORIES=[],ST={},live={see:[],play:[],top:[]},now=copy(live),hist=[],tab='see',ptab='see',msg='',rev=0,last=null,busy=false,token=LS.get(TK);
+let STORIES=[],ST={},live={see:[],play:[],top:[]},now=copy(live),hist=[],tab='see',ptab='see',msg='',rev=0,last=null,busy=false,mode='home',PL=null,PC={},pf='all',pErr='',token=LS.get(TK);
 const keep=()=>LS.set(DK,diff().length?{rev,now}:null);
 /* ---------- talking to Google ---------- */
 async function api(action,more){const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);
@@ -103,15 +108,16 @@ function today0(d){const first=L=>((L||[]).find(x=>x.img)||{}).img||'',c=d.cols|
 const fill=s=>{for(const k of['see','play','top'])s[k].forEach(x=>{if(k==='top'){x.id=x.u;const q=ST[x.u];x.gone=!q;x.img=q?q.img:'';if(q)x.t=q.t}});return s};
 function take(j){rev=j.rev;last=j.last;live=fill(rev?j.state:copy(DAY0));now=copy(live);hist=[]}
 let DATA=null,DAY0=null;
-async function start(){$('in').hidden=true;$('main').hidden=$('bar').hidden=$('nav').hidden=true;$('wait').hidden=false;$('wait').textContent='Loading…';
+async function start(){$('in').hidden=true;$('mode').hidden=$('places').hidden=$('main').hidden=$('bar').hidden=$('nav').hidden=true;$('wait').hidden=false;$('wait').textContent='Loading…';
  const[j,d]=await Promise.all([api('load'),DATA||fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>null)]);
  if(!token)return;
  if(!j.ok||!d){$('wait').innerHTML=esc(j.ok?'Couldn’t load the app’s stories. Check your connection.':j.error)+' <button class="btn" id="again">Try again</button>';$('again').onclick=start;return}
  DATA=d;STORIES=(d.cols.stories||[]).filter(s=>s.u&&s.t&&s.img).sort((a,b)=>(b.d||0)-(a.d||0)).map(s=>({id:s.u,u:s.u,t:s.t,img:s.img,cat:(s.cat||[])[0]||'Story',d:s.d||0,f:(s.tag||[]).some(t=>String(t).toLowerCase()==='featured')}));
  ST={};STORIES.forEach(s=>ST[s.u]=s);DAY0=today0(d);take(j);
  const dr=LS.get(DK);if(dr&&dr.now){if(dr.rev===rev){now=fill(dr.now);msg=diff().length?'Picked up where you left off':''}else msg='Someone published since your last visit, so your unfinished changes were set aside'}
- $('wait').hidden=true;$('main').hidden=$('bar').hidden=$('nav').hidden=false;draw()}
-function signin(e){$('wait').hidden=$('main').hidden=$('bar').hidden=$('nav').hidden=true;if(dlg.open)dlg.close();$('in').hidden=false;$('who').value=LS.get(WK)||'';$('pass').value='';$('ie').hidden=!e;$('ie').textContent=e||'';($('who').value?$('pass'):$('who')).focus()}
+ PC=LS.get(DP)||{};if(Object.keys(PC).length&&!msg)msg='Picked up where you left off';
+ $('wait').hidden=true;$('mode').hidden=$('bar').hidden=$('nav').hidden=false;setMode('home')}
+function signin(e){$('mode').hidden=$('places').hidden=$('wait').hidden=$('main').hidden=$('bar').hidden=$('nav').hidden=true;if(dlg.open)dlg.close();$('in').hidden=false;$('who').value=LS.get(WK)||'';$('pass').value='';$('ie').hidden=!e;$('ie').textContent=e||'';($('who').value?$('pass'):$('who')).focus()}
 $('in').onsubmit=async e=>{e.preventDefault();const b=$('ib');b.disabled=true;b.textContent='Checking…';const j=await api('login',{pass:$('pass').value.trim()});b.disabled=false;b.textContent='Sign in';
  if(!j.ok){$('ie').textContent=j.error;$('ie').hidden=false;return}token=j.token;LS.set(TK,token);LS.set(WK,$('who').value.trim());$('pass').value='';start()};
 $('out').onclick=()=>{api('logout');token=null;LS.set(TK,null);signin()};
@@ -132,7 +138,8 @@ function diff(){const o=[],nm={see:'See & Do',play:'Plan & Play',top:'Top storie
  return o}
 function note(x){if(x.gone)return['This story isn’t on the website anymore',1];if(!x.on)return['Off. Visitors don’t see it',0];if(done(x))return['Ended '+nice(x.to)+'. Not showing',1];if(wait(x))return['Starts '+nice(x.from)+'. Not showing yet',1];if(x.to)return['On until '+nice(x.to),0];
  if(tab==='top')return now.top.filter(shows).indexOf(x)>=MAX?['Not showing: only the first '+MAX+' fit',1]:[ST[x.id]?.cat||'Story',0];return['Opens '+where(x.go),0]}
-function draw(){
+function draw(){drawHome();drawPlaces();drawBar()}
+function drawHome(){
  const T=[['see','See & Do'],['play','Plan & Play'],['top','Top stories'],['pv','Preview']];
  $('tabs').innerHTML=T.map(t=>`<button role="tab" id="tab-${t[0]}" class="${t[0]==='pv'?'p':''}" data-t="${t[0]}" aria-selected="${tab===t[0]}">${esc(t[1])}</button>`).join('');
  $('main').classList.toggle('pv',tab==='pv');
@@ -146,10 +153,11 @@ function draw(){
  const H=[...now.top.filter(shows).map(x=>({...x,cat:ST[x.id]?.cat})),...autos()].slice(0,MAX);
  $('hero').innerHTML=H.map(s=>`<div><img src="${esc(small(s.img,750))}" alt=""><i>${esc(s.cat||'Story')}</i><b>${esc(s.t)}</b></div>`).join('');count();
  $('pt').innerHTML=[['see','See & Do'],['play','Plan & Play']].map(t=>`<button role="tab" data-p="${t[0]}" aria-selected="${ptab===t[0]}">${esc(t[1])}</button>`).join('');
- const P=now[ptab].filter(shows);$('tl').innerHTML=P.length?P.map(x=>`<div><img src="${esc(small(x.img,300))}" alt=""><span>${esc(x.t)}</span></div>`).join(''):'<p class="none">Every tile here is off.</p>';
- const n=diff().length;$('stat').textContent=msg||(n?n+(n===1?' change':' changes')+' not published':last?'Last published by '+last.who+', '+new Date(last.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Ready to switch on');
+ const P=now[ptab].filter(shows);$('tl').innerHTML=P.length?P.map(x=>`<div><img src="${esc(small(x.img,300))}" alt=""><span>${esc(x.t)}</span></div>`).join(''):'<p class="none">Every tile here is off.</p>'}
+function drawBar(){
+ const n=diff().length+pdiff().length;$('stat').textContent=msg||(n?n+(n===1?' change':' changes')+' not published':last?'Last published by '+last.who+', '+new Date(last.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Ready to switch on');
  $('note').hidden=!!rev;$('note').textContent=rev?'':'This is what the app shows right now. Publish once to put this page in charge. Until then, the tiles still come from Squarespace.';
- $('undo').disabled=busy||!hist.length;$('pub').disabled=busy||(!n&&!!rev)}
+ $('undo').disabled=busy||!hist.length;$('undo').hidden=mode==='places';$('pub').disabled=busy||(!n&&!!rev)}
 const idx=()=>Math.round($('hero').scrollLeft/($('hero').clientWidth||1));
 function count(){const n=$('hero').children.length;$('cnt').textContent=n?'Story '+(Math.min(idx(),n-1)+1)+' of '+n:''}
 const slide=d=>$('hero').scrollTo({left:(idx()+d)*$('hero').clientWidth});
@@ -169,6 +177,22 @@ $('list').addEventListener('pointermove',e=>{if(!dr)return;if(e.clientY<70)scrol
 const drop=()=>{if(!dr)return;dr.classList.remove('drag');dr=null;const o=[...$('list').children].map(l=>l.dataset.id);if(o.join()!==now[tab].map(x=>x.id).join())change(()=>now[tab].sort((a,b)=>o.indexOf(a.id)-o.indexOf(b.id)))};
 $('list').addEventListener('pointerup',drop);$('list').addEventListener('pointercancel',drop);
 $('undo').onclick=()=>{if(hist.length){now=hist.pop();msg='';keep();draw()}};
+/* ---------- places ---------- */
+const KN={stay:'Stay',dine:'Eat & Drink',shop:'Shop & Do'},pk=p=>p.k+'|'+p.n,pon=p=>pk(p) in PC?PC[pk(p)]:p.on,pdiff=()=>PL?PL.filter(p=>pon(p)!==p.on):Object.keys(PC);
+function setMode(m){mode=m;$('m-home').setAttribute('aria-selected',m==='home');$('m-places').setAttribute('aria-selected',m==='places');$('main').hidden=m!=='home';$('places').hidden=m!=='places';draw();if(m==='places'&&!PL)loadPlaces()}
+$('m-home').onclick=()=>setMode('home');$('m-places').onclick=()=>setMode('places');
+async function loadPlaces(){pErr='';drawPlaces();const j=await api('places');if(!token)return false;if(!j.ok||!j.places){pErr=j.error||'The places didn’t load.';drawPlaces();return false}takePlaces(j.places);draw();return true}
+function takePlaces(L){PL=L.sort((a,b)=>a.n.replace(/^\W+/,'').localeCompare(b.n.replace(/^\W+/,'')));const have=new Map(PL.map(p=>[pk(p),p]));for(const k in PC)if(!have.has(k)||have.get(k).on===PC[k])delete PC[k];keepP()}
+const keepP=()=>LS.set(DP,Object.keys(PC).length?PC:null);
+function drawPlaces(){if(mode!=='places')return;if(!PL){$('pc').innerHTML='';$('pl').innerHTML='';$('pn').innerHTML=pErr?esc(pErr)+' <button class="btn" id="pr">Try again</button>':'Loading the places…';if(pErr)$('pr').onclick=loadPlaces;return}
+ const q=$('pq').value.trim().toLowerCase(),off=PL.filter(p=>!pon(p)||!p.on),C=[['all','All',PL],['dine','Eat & Drink',PL.filter(p=>p.k==='dine')],['shop','Shop & Do',PL.filter(p=>p.k==='shop')],['stay','Stay',PL.filter(p=>p.k==='stay')],['off','Switched off',off]];
+ $('pc').innerHTML=C.map(c=>`<button data-f="${c[0]}" aria-pressed="${pf===c[0]}">${esc(c[1])} ${c[2].length}</button>`).join('');
+ const L=C.find(c=>c[0]===pf)[2].filter(p=>!q||(p.n+' '+p.town+' '+p.type).toLowerCase().includes(q));
+ $('pn').textContent=L.length?'':pf==='off'&&!q?'Everything is switched on.':'No places match that.';
+ $('pl').innerHTML=L.map(p=>{const on=pon(p),ch=on!==p.on;return`<li><label class="row ${on?'':'off'}">${p.img?`<img loading="lazy" src="${esc(small(p.img,300))}" alt="">`:'<span class="np"></span>'}<span class="nm"><b>${esc(p.n)}</b><small class="${ch?'w':''}">${esc(ch?(on?'Will be switched on':'Will be switched off'):(on?'':'Off. ')+[p.type||KN[p.k],p.town].filter(Boolean).join(', '))}</small></span><input type="checkbox" role="switch" class="sw" data-p="${esc(pk(p))}" ${on?'checked':''}></label></li>`}).join('')}
+$('pq').oninput=drawPlaces;
+$('pc').onclick=e=>{const b=e.target.closest('[data-f]');if(b){pf=b.dataset.f;drawPlaces();$('pc').querySelector('[data-f='+pf+']').focus()}};
+$('pl').onchange=e=>{const k=e.target.dataset.p,p=PL.find(x=>pk(x)===k);if(busy||!p){drawPlaces();return}if(e.target.checked===p.on)delete PC[k];else PC[k]=e.target.checked;msg='';keepP();drawPlaces();drawBar();[...$('pl').querySelectorAll('.sw')].find(x=>x.dataset.p===k)?.focus()};
 const dlg=$('dlg'),open=h=>{dlg.innerHTML=h;if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
 dlg.addEventListener('click',e=>{if(e.target.closest('[data-x]'))dlg.close()});
 $('add').onclick=()=>tab==='top'?picker():edit();
@@ -190,10 +214,15 @@ function edit(id){const k=tab,top=k==='top',x=id?now[k].find(y=>y.id===id):{t:''
    if(n.go==='web'){n.go=$('ad').value.trim();if(n.go&&!/^https?:\/\//i.test(n.go))n.go='https://'+n.go;let u;try{u=new URL(n.go)}catch(e){}if(!u||!u.hostname.includes('.'))return bad('Check the web address.')}}
   if(n.img&&n.img.startsWith('data:')){const b=$('ok'),l=b.textContent;b.disabled=true;b.textContent='Saving picture…';const j=await api('image',{data:n.img,name:n.t});b.disabled=false;b.textContent=l;if(!j.ok){if(token)bad(j.error);return}n.img=j.url}
   dlg.close();if(id&&Object.keys(n).every(q=>n[q]===x[q]))return;change(()=>{if(id)Object.assign(now[k].find(y=>y.id===id),n);else now[k].push({id:'t'+Date.now().toString(36),on:true,...n})})}}
-$('pub').onclick=()=>{const d=diff();open(`<h2 id="dt">${d.length?'Publish '+(d.length===1?'this change':'these '+d.length+' changes')+'?':'Switch this page on?'}</h2>${d.length?`<ul class="list">${d.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}<p class="hint">${rev?'':'From now on the home screen follows this page instead of Squarespace. '}Phones show it the next time the app is opened. The kiosks catch up within about an hour.</p><p class="err" id="er" role="alert" hidden></p><div class="acts"><button class="btn go" id="yes">Publish</button><button class="btn" data-x id="no">Not yet</button></div>`);
+$('pub').onclick=async()=>{if(!PL&&Object.keys(PC).length){busy=true;draw();const ok=await loadPlaces();busy=false;draw();if(!ok){if(token){msg='Couldn’t load the places. Try again';drawBar()}return}}
+ const P=pdiff(),hd=diff(),d=[...P.map(p=>'Turned '+(pon(p)?'on':'off')+' “'+p.n+'” ('+KN[p.k]+')'),...hd];if(!d.length&&rev){draw();return}open(`<h2 id="dt">${d.length?'Publish '+(d.length===1?'this change':'these '+d.length+' changes')+'?':'Switch this page on?'}</h2>${d.length?`<ul class="list">${d.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}<p class="hint">${rev||(P.length&&!hd.length)?'':'From now on the home screen follows this page instead of Squarespace. '}Phones show it the next time the app is opened. The kiosks catch up within about an hour.</p><p class="err" id="er" role="alert" hidden></p><div class="acts"><button class="btn go" id="yes">Publish</button><button class="btn" data-x id="no">Not yet</button></div>`);
  $('yes').onclick=async()=>{const b=$('yes');busy=true;b.disabled=$('no').disabled=true;b.textContent='Publishing…';
+  if(P.length){const j=await api('places_save',{who:LS.get(WK),changes:P.map(p=>({k:p.k,row:p.row,n:p.n,on:pon(p)}))});if(!token){busy=false;return}
+   if(j.places)takePlaces(j.places);
+   if(!j.ok){busy=false;b.disabled=$('no').disabled=false;b.textContent='Publish';$('er').textContent=j.error;$('er').hidden=false;draw();return}
+   if(!hd.length&&(rev||mode==='places')){busy=false;msg='Published';if(dlg.open)dlg.close();draw();return}}
   const st=copy(now);for(const k in st)st[k].forEach(x=>{delete x.gone;if(k==='top'){delete x.id;delete x.img}});
-  const j=await api('save',{rev,who:LS.get(WK),what:d.join('; ')||'Switched the page on',state:st});busy=false;
+  const j=await api('save',{rev,who:LS.get(WK),what:hd.join('; ')||'Switched the page on',state:st});busy=false;
   if(j.ok){const t=tab;take(j);tab=t;msg='Published';LS.set(DK,null);if(dlg.open)dlg.close();draw();return}
   if(!token)return;
   if(j.code==='changed'){const mine=now;open(`<h2 id="dt">${esc(j.last?j.last.who:'Someone')} published while you were working</h2><p>To keep from undoing their work, yours wasn’t published.</p><div class="acts"><button class="btn go" id="th">See their version</button><button class="btn" id="mi">Keep mine</button></div><p class="hint">Keep mine puts your version back on screen. You’ll see what it changes before you publish.</p>`);

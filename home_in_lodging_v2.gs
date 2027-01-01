@@ -2,11 +2,16 @@
  * EHC App Home Screen: the on/off page (app.explorehoodcanal.com/switches.html).
  * File "Home" in the EHC Lodging project (this project already has Google's approval).
  *
+ * Two jobs: the app's home screen (tiles and top stories), and on/off switches for places.
+ *
  * Tabs:  "App Home"          what the page last published, one row per tile or story
  *        "App Home History"  every publish: when, who, what changed, and a full copy
+ *        "Listings", "Dining", "Shop & Do": a place switched off gets status "hidden" (back on = "live").
+ *        Nothing else in those rows is touched, and rows with any other status are left alone.
  * Web app (same /exec URL as lodging), routed by kind=home:
  *   GET  ?kind=home  -> what visitors should see now (public; hidden items are left out)
- *   POST {kind:'home', action:'login'|'load'|'save'|'image'|'history'|'logout', ...}
+ *   GET  ?kind=home&format=hidden -> the switched-off places in full, so the app's build keeps them ready to come back
+ *   POST {kind:'home', action:'login'|'load'|'save'|'places'|'places_save'|'image'|'history'|'logout', ...}
  * The passcode is set from the sheet: EHC Lodging menu > App home screen: set passcode.
  * Only a salted hash is kept, in Script Properties. Changing it signs every device out.
  *
@@ -21,12 +26,17 @@ var Home = (function () {
   var LISTS = ['see', 'play', 'top'], LABEL = { see: 'See & Do', play: 'Plan & Play', top: 'Top stories' };
   var CACHE = 'home_feed', CACHE_SECS = 600, DAYS = 60, MAX_ITEMS = 60, MAX_TRIES = 20, TRY_SECS = 900;
 
+  var PLACES = { stay: 'Listings', dine: 'Dining', shop: 'Shop & Do' };
+  var PLACE_LABEL = { stay: 'Stay', dine: 'Eat & Drink', shop: 'Shop & Do' };
+  var STAY_COLS = ['status', 'name', 'town', 'type', 'sleeps', 'amenities', 'description', 'photo_url', 'listing_url', 'book1_label', 'book1_url', 'book2_label', 'book2_url'];
+
   // ------------------------------------------------------------ public feed
 
-  function doGet() {
+  function doGet(p) {
+    if (p && p.format === 'hidden') return json_(hiddenRows_());
     var c = CacheService.getScriptCache(), hit = c.get(CACHE);
     if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON);
-    var s = read_(), rev = rev_(), out = { ok: true, kind: 'home', rev: rev, see: [], play: [], top: [], off: [] };
+    var s = read_(), rev = rev_(), out = { ok: true, kind: 'home', rev: rev, see: [], play: [], top: [], off: [], hrev: +(props_().getProperty('HOME_HREV') || 0), hide: hideList_() };
     if (rev) {
       var day = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
       LISTS.forEach(function (k) {
@@ -51,6 +61,8 @@ var Home = (function () {
       if (!session_(b.token)) return json_({ ok: false, code: 'signin', error: 'Please sign in again.' });
       if (b.action === 'load') return json_({ ok: true, rev: rev_(), last: last_(), state: read_() });
       if (b.action === 'save') return json_(save_(b));
+      if (b.action === 'places') return json_({ ok: true, places: places_() });
+      if (b.action === 'places_save') return json_(placesSave_(b));
       if (b.action === 'image') return json_(image_(b));
       if (b.action === 'history') return json_({ ok: true, items: history_() });
       if (b.action === 'logout') { dropSession_(b.token); return json_({ ok: true }); }
@@ -197,6 +209,85 @@ var Home = (function () {
       var s = null; try { s = JSON.parse(r[4]); } catch (e) {}
       return { when: r[0] instanceof Date ? Utilities.formatDate(r[0], TZ, 'yyyy-MM-dd HH:mm') : String(r[0]), who: String(r[1]), what: String(r[2]), rev: +r[3], state: s };
     }).filter(function (x) { return x.state; });
+  }
+
+  // ------------------------------------------------------------ places on/off
+
+  function placeRows_(k) {            // every row of a listings tab as {row, o}
+    var sh = SpreadsheetApp.getActive().getSheetByName(PLACES[k]);
+    if (!sh || sh.getLastRow() < 2) return [];
+    var v = sh.getRange(1, 1, sh.getLastRow(), sh.getLastColumn()).getValues(), h = v.shift();
+    if (h[0] !== 'status') throw new Error('the ' + PLACES[k] + ' tab no longer starts with the status column');
+    return v.map(function (r, i) { var o = {}; h.forEach(function (c, j) { if (c) o[c] = r[j]; }); return { row: i + 2, o: o }; })
+      .filter(function (x) { return String(x.o.name || '').trim(); });
+  }
+  function status_(o) { return String(o.status || '').trim().toLowerCase(); }
+  function page_(u) {                 // '/restaurants/blondies' for a page on the website, else ''
+    u = String(u || '').trim();
+    return /^https?:\/\/(www\.)?explorehoodcanal\.com\//i.test(u) ? u.replace(/^https?:\/\/[^\/]+/i, '').split(/[?#]/)[0].replace(/\/+$/, '') : '';
+  }
+  function places_() {
+    var out = [];
+    Object.keys(PLACES).forEach(function (k) {
+      placeRows_(k).forEach(function (x) {
+        var s = status_(x.o);
+        if (s !== 'live' && s !== 'hidden') return;
+        out.push({ k: k, row: x.row, n: String(x.o.name), town: String(x.o.town || ''), type: String(x.o.type || ''), img: String(x.o.photo_url || '').split(',')[0].trim(), on: s === 'live' });
+      });
+    });
+    return out;
+  }
+  function hideList_() {
+    var out = [], dinePages = {};
+    placeRows_('dine').forEach(function (x) { var p = page_(x.o.listing_url); if (p) dinePages[p] = 1; });
+    Object.keys(PLACES).forEach(function (k) {
+      placeRows_(k).forEach(function (x) {
+        if (status_(x.o) !== 'hidden') return;
+        var p = page_(x.o.listing_url);
+        if (k === 'shop' && dinePages[p]) p = '';     // a page shared with a restaurant belongs to the restaurant
+        out.push({ k: k, n: String(x.o.name).trim(), p: p });
+      });
+    });
+    return out;
+  }
+  function hiddenRows_() {
+    var out = { ok: true, kind: 'home-hidden' };
+    Object.keys(PLACES).forEach(function (k) {
+      out[k] = placeRows_(k).filter(function (x) { return status_(x.o) === 'hidden'; }).map(function (x) {
+        if (k !== 'stay') return x.o;
+        var o = {}; STAY_COLS.forEach(function (c) { o[c] = x.o[c] === undefined ? '' : x.o[c]; }); return o;
+      });
+    });
+    return out;
+  }
+  function placesSave_(b) {
+    var want = b.changes;
+    if (!Array.isArray(want) || !want.length || want.length > 400) return { ok: false, error: 'There was nothing to change.' };
+    var lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try {
+      var ss = SpreadsheetApp.getActive(), rows = {}, todo = [], missing = [];
+      want.forEach(function (c) {
+        if (!PLACES.hasOwnProperty(c.k)) { missing.push(text_(c.n, 80)); return; }
+        var L = rows[c.k] = rows[c.k] || placeRows_(c.k), name = String(c.n);
+        var hit = L.filter(function (x) { return x.row === +c.row && String(x.o.name) === name; });
+        if (!hit.length) hit = L.filter(function (x) { return String(x.o.name) === name; });    // the sheet was sorted or edited
+        var s = hit.length === 1 ? status_(hit[0].o) : '';
+        if (s !== 'live' && s !== 'hidden') { missing.push(text_(name, 80)); return; }
+        var to = c.on ? 'live' : 'hidden';
+        if (s !== to) todo.push({ k: c.k, row: hit[0].row, n: name, to: to });
+      });
+      if (missing.length) return { ok: false, places: places_(), error: 'Nothing was changed. These couldn’t be found in the spreadsheet anymore: ' + missing.join(', ') + '. Check the list and try again.' };
+      todo.forEach(function (t) { ss.getSheetByName(PLACES[t.k]).getRange(t.row, 1).setValue(t.to); });
+      if (todo.length) {
+        var what = todo.map(function (t) { return 'Turned ' + (t.to === 'live' ? 'on' : 'off') + ' “' + t.n + '” (' + PLACE_LABEL[t.k] + ')'; }).join('; ');
+        tab_(ss, LOG, LOG_COLS).appendRow([Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'), text_(b.who, 40) || 'Someone', text_(what, 4000), '', '']);
+        props_().setProperty('HOME_HREV', String(+(props_().getProperty('HOME_HREV') || 0) + 1));
+      }
+      SpreadsheetApp.flush();
+      CacheService.getScriptCache().removeAll([CACHE, 'dine_feed', 'dine_dir', 'shopdo_feed']);    // the website's finders catch up right away
+      return { ok: true, places: places_() };
+    } finally { lock.releaseLock(); }
   }
 
   function image_(b) {

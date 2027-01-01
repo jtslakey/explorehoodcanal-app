@@ -582,8 +582,16 @@ function evFromFeed(e){
   return it;
 }
 var DATA_BUILT = 0, APP_TILES = [], HOME = null;
+/* Places switched off on the on/off page. They stay in data.json so they can come straight back; the app just doesn't show them. */
+var HIDE_PRE = {stay: '/stayfinder#stay=', dine: '/dining#place=', shop: '/shop-do#place='}, HIDE_DUP = { /* the same business listed again under another menu */
+  stay: /^hoodlodging$/, dine: /^(restaurants|tastings-beer-wine|music-nightlife|seafood-sales)$/, shop: /^(?!hoodlodging$|restaurants$|tastings-beer-wine$|music-nightlife$|stories$|parks$|scubadiving$)/};
+function hideName(t){ return String(t || '').trim().toLowerCase(); }
+function hideSlug(n){ return String(n || '').toLowerCase().replace(/['\u2019]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48); } /* same as slug() in sheet_lodging.py */
+function isHidden(r, src){ return !!(HOME && HOME.hide || []).some(function(h){
+  return (h.p && r.u.replace(/\/+$/, '') === h.p) || r.u === HIDE_PRE[h.k] + hideSlug(h.n) || (HIDE_DUP[h.k] && HIDE_DUP[h.k].test(src) && hideName(r.t) === hideName(h.n)); }); }
+function homeVer(h){ return h.rev + (h.hrev || 0); }
 function homeOk(h){ return h && h.kind === 'home' && h.rev > 0 && h.see && h.play && h.top && h.off ? h : null; }
-function newestHome(list){ return list.map(homeOk).reduce(function(a, b){ return b && (!a || b.rev >= a.rev) ? b : a; }, null); }
+function newestHome(list){ return list.map(homeOk).reduce(function(a, b){ return b && (!a || homeVer(b) >= homeVer(a)) ? b : a; }, null); }
 function homeOn(x){ /* a saved copy can outlive a stop date, so check again here */
   if (!x.to) return true; var d = new Date(); return x.to >= d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function ingest(raw){ /* raw = {cols:{src:[rows]}, events:[feed items], at} */
@@ -591,7 +599,7 @@ function ingest(raw){ /* raw = {cols:{src:[rows]}, events:[feed items], at} */
   HOME = homeOk(raw.home);
   APP_TILES = (raw.tiles || []).filter(function(t){ return t && t.t; }); /* front-screen tiles from the App Tiles blog */
   Object.keys(raw.cols || {}).forEach(function(src){
-    COLS[src] = (raw.cols[src] || []).filter(function(r){ return r && r.u && r.t; }).map(function(r){ var it = enrich(r, src); IDX[it.k] = it; return it; });
+    COLS[src] = (raw.cols[src] || []).filter(function(r){ return r && r.u && r.t && !isHidden(r, src); }).map(function(r){ var it = enrich(r, src); IDX[it.k] = it; return it; });
   });
   STORIES = (COLS.stories || []).slice().sort(function(a, b){ return (b.d || 0) - (a.d || 0); });
   var now = Date.now();
@@ -721,6 +729,10 @@ function loadData(){
   }
   /* First visit: show the saved copy (data.json) as soon as it lands. The live events feed can take 3 to 7 seconds; it fills in below. */
   if (!ON_SITE) colP.then(function(cols){ if (READY || !cols || !Object.keys(cols).length) return; ingest(build([cols])); READY = true; render(true); });
+  /* Something was switched on or off since this phone last looked: show that now too, without waiting for the events feed. */
+  if (!ON_SITE) Promise.all([colP, homeP]).then(function(r){
+    if (LIVE || !r[1] || !homeOk(r[1]) || !Object.keys(r[0] || {}).length || (HOME && homeVer(HOME) >= homeVer(r[1]))) return;
+    ingest(build([r[0], null, null, null, r[1]])); READY = true; render(true); });
   return Promise.all([colP, evP, trP, tsP, homeP]).then(function(res){
     var raw = build(res);
     LIVE = true; ingest(raw); READY = true; store(DATA_KEY, raw); render(true);
