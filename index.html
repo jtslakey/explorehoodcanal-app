@@ -336,6 +336,9 @@ var S = {
   appUrl: 'https://app.explorehoodcanal.com/',
   /* EHC Events sheet feed (same one the site's Code Injection uses) */
   feed: 'https://script.google.com/macros/s/AKfycbyuLd-RSvwExhNjNSstCiouRdvh44DY8LC5iweR-XjAD9Z7Fqc4Tz4VwnQqp83mD3MKQw/exec?format=sqs',
+  /* Home screen on/off page (switches.html): which tiles and top stories show, and in what order.
+     Until that page is published once, tiles come from the App Tiles blog and top stories from the "featured" tag. */
+  homeFeed: 'https://script.google.com/macros/s/AKfycbyA2TjK7mq_aRPOp681Ng_arL9KtE4NuLVDhWV5S22kl51wNUN8LPdEmWL-jKH5Q4bp/exec?kind=home',
   /* When the app runs at app.explorehoodcanal.com it reads this file, which a
      scheduled job rebuilds from the Squarespace collections every few hours. */
   dataUrl: 'data.json',
@@ -578,9 +581,14 @@ function evFromFeed(e){
   it.label = 'Event'; it.text = (it.t + ' ' + it.town + ' ' + it.addr + ' event').toLowerCase();
   return it;
 }
-var DATA_BUILT = 0, APP_TILES = [];
+var DATA_BUILT = 0, APP_TILES = [], HOME = null;
+function homeOk(h){ return h && h.kind === 'home' && h.rev > 0 && h.see && h.play && h.top && h.off ? h : null; }
+function newestHome(list){ return list.map(homeOk).reduce(function(a, b){ return b && (!a || b.rev >= a.rev) ? b : a; }, null); }
+function homeOn(x){ /* a saved copy can outlive a stop date, so check again here */
+  if (!x.to) return true; var d = new Date(); return x.to >= d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function ingest(raw){ /* raw = {cols:{src:[rows]}, events:[feed items], at} */
   IDX = {}; COLS = {}; DATA_BUILT = raw.built || raw.at || 0;
+  HOME = homeOk(raw.home);
   APP_TILES = (raw.tiles || []).filter(function(t){ return t && t.t; }); /* front-screen tiles from the App Tiles blog */
   Object.keys(raw.cols || {}).forEach(function(src){
     COLS[src] = (raw.cols[src] || []).filter(function(r){ return r && r.u && r.t; }).map(function(r){ var it = enrich(r, src); IDX[it.k] = it; return it; });
@@ -696,19 +704,20 @@ function loadData(){
   var cached = store(DATA_KEY);
   if (cached && cached.cols) { ingest(cached); READY = true; render(); }
   var evP = fetchJSON(S.feed).then(function(j){ return j.upcoming || j.items || []; }).catch(function(){ return null; });
-  var colP, fileTrips = null, fileTours = null, fileTiles = null, fileBuilt = 0;
+  var homeP = Promise.race([fetchJSON(S.homeFeed), new Promise(function(res){ setTimeout(res, 5000); })]).catch(function(){ return null; }); /* never hold the app up for this */
+  var colP, fileHome = null, fileTrips = null, fileTours = null, fileTiles = null, fileBuilt = 0;
   var tsP = ON_SITE ? getRaw('walking-tours').then(function(items){ return items.map(tourRow); }).catch(function(){ return null; }) : Promise.resolve(null);
   var trP = ON_SITE ? getRaw('trips').then(function(items){ return items.map(tripRow); }).catch(function(){ return null; }) : Promise.resolve(null);
   if (ON_SITE) {
     colP = Promise.all(S.collections.map(getCol)).then(function(list){
       var cols = {}; S.collections.forEach(function(s, i){ if (list[i]) cols[s] = list[i]; else if (cached && cached.cols && cached.cols[s]) cols[s] = cached.cols[s]; }); return cols; });
   } else {
-    colP = fetchJSON(S.dataUrl, true).then(function(d){ fileEvents = d.events; fileTrips = d.trips; fileTours = d.tourStops; fileTiles = d.tiles; fileBuilt = d.built || 0; return d.cols; }).catch(function(){ return cached ? cached.cols : {}; });
+    colP = fetchJSON(S.dataUrl, true).then(function(d){ fileEvents = d.events; fileTrips = d.trips; fileTours = d.tourStops; fileTiles = d.tiles; fileHome = d.home; fileBuilt = d.built || 0; return d.cols; }).catch(function(){ return cached ? cached.cols : {}; });
   }
   var fileEvents = null;
-  return Promise.all([colP, evP, trP, tsP]).then(function(res){
+  return Promise.all([colP, evP, trP, tsP, homeP]).then(function(res){
     var raw = {cols: res[0] || {}, events: res[1] || fileEvents || (cached ? cached.events : []), trips: res[2] || fileTrips || (cached ? cached.trips : []) || [],
-               tourStops: res[3] || fileTours || (cached ? cached.tourStops : []) || [], tiles: fileTiles || (cached ? cached.tiles : []) || [], built: fileBuilt || (cached ? cached.built : 0), at: Date.now()};
+               tourStops: res[3] || fileTours || (cached ? cached.tourStops : []) || [], tiles: fileTiles || (cached ? cached.tiles : []) || [], built: fileBuilt || (cached ? cached.built : 0), home: newestHome([cached && cached.home, fileHome, res[4]]), at: Date.now()};
     ingest(raw); READY = true; store(DATA_KEY, raw); render(true);
   });
 }
@@ -878,8 +887,9 @@ function evCard(e){
 function vHome(){
   if (!READY) return vLoading();
   var feat = [], seen = {};
-  S.featured.forEach(function(u){ var s = IDX[u]; if (s) { feat.push(s); seen[u] = 1; } });
-  STORIES.forEach(function(s){ if (feat.length < S.slides && !seen[s.k] && s.img && (s.tagL || []).indexOf('featured') > -1) { feat.push(s); seen[s.k] = 1; } }); /* tag a story "featured" in Squarespace to pin it */
+  if (HOME) { HOME.off.forEach(function(u){ seen[u] = 1; }); HOME.top.forEach(function(x){ if (!homeOn(x)) { seen[x.u] = 1; return; } var s = IDX[x.u]; if (s && feat.length < S.slides && !seen[s.k]) { feat.push(s); seen[s.k] = 1; } }); }
+  else S.featured.forEach(function(u){ var s = IDX[u]; if (s) { feat.push(s); seen[u] = 1; } });
+  if (!HOME) STORIES.forEach(function(s){ if (feat.length < S.slides && !seen[s.k] && s.img && (s.tagL || []).indexOf('featured') > -1) { feat.push(s); seen[s.k] = 1; } }); /* tag a story "featured" in Squarespace to pin it */
   STORIES.forEach(function(s){ if (feat.length < S.slides && !seen[s.k] && s.img) feat.push(s); });
   var now = Date.now(), wk = EVENTS.filter(function(e){ return e.start < now + 8 * 864e5; }).slice(0, 12);
   if (wk.length < 4) wk = EVENTS.slice(0, 8);
@@ -1368,8 +1378,9 @@ function tripSheet(mode){
 function tileTabs(){
   var tab = ui.homeTab || 'see', list = tab === 'play' ? S.play : S.seeDo, cms = appTiles(tab);
   if (cms.length) list = cms;
-  if (tab === 'play') { var rdImg = firstImg(COLS.sights || []) || firstImg(COLS.parks || []); list = [{t: 'Roads & Alerts', img: rdImg ? img(rdImg, 500) : '', go: 'https://pnwroads.com/county/mason/'}].concat(list.filter(function(t){ return t.go !== 'https://pnwroads.com/county/mason/'; })); }   /* live Mason County road, weather and outage dashboard (PNW Roads, used with permission) */
-  if (tab === 'see') { var mapImg = firstImg(COLS.parks || []) || firstImg(COLS.hikesandwalks || []); list = [{t: 'All of Mason County', img: mapImg ? img(mapImg, 500) : '', go: '#/map'}].concat(list.filter(function(t){ return t.go !== '#/map'; })); }
+  if (HOME) list = HOME[tab].filter(homeOn).map(function(t){ return {t: t.t, img: t.img ? img(t.img, 500) : '', go: t.go}; });
+  else if (tab === 'play') { var rdImg = firstImg(COLS.sights || []) || firstImg(COLS.parks || []); list = [{t: 'Roads & Alerts', img: rdImg ? img(rdImg, 500) : '', go: 'https://pnwroads.com/county/mason/'}].concat(list.filter(function(t){ return t.go !== 'https://pnwroads.com/county/mason/'; })); }   /* live Mason County road, weather and outage dashboard (PNW Roads, used with permission) */
+  if (!HOME && tab === 'see') { var mapImg = firstImg(COLS.parks || []) || firstImg(COLS.hikesandwalks || []); list = [{t: 'All of Mason County', img: mapImg ? img(mapImg, 500) : '', go: '#/map'}].concat(list.filter(function(t){ return t.go !== '#/map'; })); }
   return '<div id="ea-tilewrap"><div class="ea-tabs" role="tablist"><button role="tab" data-act="hometab" data-v="see" class="' + (tab === 'see' ? 'on' : '') + '" aria-selected="' + (tab === 'see') + '">See &amp; Do</button><button role="tab" data-act="hometab" data-v="play" class="' + (tab === 'play' ? 'on' : '') + '" aria-selected="' + (tab === 'play') + '">Plan &amp; Play</button></div>' +
     '<div class="ea-tiles">' + list.map(function(t){ return '<a class="ea-tl" ' + linkAttrs(t.go, t.t, t.ext) + '><div class="ph">' + (t.img ? '<img loading="lazy" src="' + esc(asset(t.img)) + '" alt="">' : '') + '</div><span>' + esc(t.t) + '</span></a>'; }).join('') + '</div></div>';
 }
@@ -2117,8 +2128,9 @@ function vHealth(){
     if (!n) tiles.push(li('bad', '<b>' + esc(s.l1 + ' ' + s.l2) + ' › ' + esc(sub[0]) + '</b> is empty.' + (sub[2] ? ' It looks for ' + esc([].concat((sub[2].cat || []).map(function(c){ return 'category "' + c + '"'; }), (sub[2].tag || []).map(function(t){ return 'tag "' + t + '"'; })).join(' or ')) + ' in ' + esc(sub[1]) + '.' : ' The ' + esc(sub[1]) + ' collection came back empty.')));
     else if (n < 3) tiles.push(li('warn', '<b>' + esc(s.l1 + ' ' + s.l2) + ' › ' + esc(sub[0]) + '</b> has only ' + n + '.')); }); });
   var at = [];
-  if (!APP_TILES.length) at.push(li('warn', 'The App Tiles blog came back empty, so the app is showing its built-in tiles.'));
-  APP_TILES.forEach(function(t){ var nm = '<a href="' + esc(t.u ? abs(t.u) : '#') + '" target="_blank" rel="noopener">' + esc(t.t) + '</a>';
+  if (HOME) HOME.see.concat(HOME.play).forEach(function(t){ if (!t.img) at.push(li('warn', '<b>' + esc(t.t) + '</b> has no picture. Add one on the home screen on/off page.')); });
+  else if (!APP_TILES.length) at.push(li('warn', 'The App Tiles blog came back empty, so the app is showing its built-in tiles.'));
+  if (!HOME) APP_TILES.forEach(function(t){ var nm = '<a href="' + esc(t.u ? abs(t.u) : '#') + '" target="_blank" rel="noopener">' + esc(t.t) + '</a>';
     if (!t.go) at.push(li('bad', '<b>' + nm + '</b> has no link. Add one under Settings → Options → Source URL.'));
     if (!t.img) at.push(li('warn', '<b>' + nm + '</b> has no thumbnail image.'));
     if (!(t.cat || []).length) at.push(li('warn', '<b>' + nm + '</b> has no category, so it shows under See &amp; Do.')); });

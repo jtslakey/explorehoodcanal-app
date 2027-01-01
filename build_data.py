@@ -17,6 +17,7 @@ from sheet_lodging import LODGING_FEED, merge as merge_sheet_lodging
 from sheet_sections import DINING_FEED, SHOPDO_FEED, merge_dining, merge_shopdo
 
 SITE = "https://www.explorehoodcanal.com"
+HOME_FEED = LODGING_FEED + "?kind=home"
 FEED = ("https://script.google.com/macros/s/AKfycbyuLd-RSvwExhNjNSstCiouRdvh44DY8LC5"
         "iweR-XjAD9Z7Fqc4Tz4VwnQqp83mD3MKQw/exec?format=sqs")
 # collections whose full page text, photos and buttons are copied into the app
@@ -249,6 +250,18 @@ def main(out="data.json"):
         except Exception as e:
             data[key] = guard(label, None, prev.get(key), failed=e)
         print(label, len(data[key]))
+    # Home screen on/off page (switches.html): a backup copy for phones that can't reach Google. rev 0 = not used yet.
+    try:
+        home = get(HOME_FEED)
+        if home.get("kind") == "home" and home.get("rev"):
+            data["home"] = home
+        elif prev.get("home"):
+            data["home"] = prev["home"]
+    except Exception as e:
+        if prev.get("home"):
+            data["home"] = prev["home"]
+        print("home screen feed failed; kept the last copy", e, file=sys.stderr)
+    print("home screen version", (data.get("home") or {}).get("rev", "not used yet"))
     try:
         feed = get(FEED)
         data["events"] = feed.get("upcoming") or feed.get("items") or []
