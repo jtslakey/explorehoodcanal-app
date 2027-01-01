@@ -344,7 +344,7 @@ var S = {
   dataUrl: 'data.json',
   /* Story URLs to pin to the front-screen slider (newest stories fill the rest) */
   featured: [], /* pin stories by tagging them "featured" in Squarespace */
-  slides: 9,
+  slides: 5, /* same number as MAX in switches.html */
   /* Squarespace collections the app reads */
   collections: ['restaurants','hikesandwalks','hoodlodging','shopping','music-nightlife','parks','sights','tastings-beer-wine','kayaking-sup','museums','golfinmasoncounty','scubadiving','wedding-venues','motorsportsinmasoncounty','boatinginmasoncounty','fishing','biking','aeronautics','rail-adventures','seafood-sales','stories'],
   /* Town centers (used for "near me" and for listings that have no map pin) */
@@ -2310,16 +2310,18 @@ function kioskCam(){
   setTimeout(function(){ var el = document.getElementById('ea-kcam'); if (el && window.QRCode) new window.QRCode(el, {text: appBase() + '#/camera', width: 220, height: 220, colorDark: '#0C4B52', correctLevel: window.QRCode.CorrectLevel.L}); }, 50);
   return '<div class="ea-empty" style="padding-top:36px"><h3>Snap it on your phone</h3><p style="margin-bottom:18px">Scan this with your phone camera to open the Explore Hood Canal camera, add our anchor and hashtags, and share your photo.</p><div id="ea-kcam" style="display:inline-block;background:#fff;padding:10px;border-radius:12px"></div></div>';
 }
-function kioskReset(){
+function kioskReset(fresh){
   stopWalk();
   Array.prototype.forEach.call(root.querySelectorAll('.ea-sheet'), function(x){ x.remove(); });
   T = {active: 't1', list: [{id: 't1', name: 'My Trip', items: []}]}; plan = trip().items; store(TRIPS_KEY, T); badge();
   seen = {}; store(SEEN_KEY, seen); STAMPS = {}; store(STAMP_KEY, STAMPS); SW = {step: 1, from: null, fromName: '', far: 0, picks: [], deck: [], i: 0, kept: [], hist: [], trip: null}; store(PHOTO_KEY, {}); store(BADGE_KEY, {});
   ui = {town: '', mode: 'list', when: 'all', q: ''}; here = null; scrollMem = {};
-  if (kioskStale()) { if (location.hash && location.hash !== '#/') location.hash = '#/'; location.reload(); return; }
+  if (fresh === true || kioskStale()) { if (location.hash && location.hash !== '#/') location.hash = '#/'; location.reload(); return; }
   if (location.hash && location.hash !== '#/' && location.hash !== '#') location.hash = '#/'; else { render(); V.scrollTop = 0; }
 }
-/* kiosks stay open for days: reload (fresh tiles, events, listings and app code) at an idle moment once an hour */
+/* Kiosks stay open for days with nobody watching. At an idle moment they reload once an hour (fresh tiles, events,
+   listings and app code), and every 10 minutes they look for an on/off page change or a new app version and reload for that too.
+   Only real touches count as activity: the top stories slide on their own, and counting 'scroll' kept kiosks awake forever. */
 var KIOSK_LOADED = Date.now(), KIOSK_TOUCH = Date.now();
 function kioskStale(){ return Date.now() - KIOSK_LOADED > 3600000 && navigator.onLine !== false; }
 if (KIOSK) {
@@ -2332,9 +2334,17 @@ if (KIOSK) {
     qrSheet(maps ? 'Take the directions with you' : 'Open it on your phone', h, maps ? 'Scan with your phone camera and the route opens in your own maps app.' : 'Scan with your phone camera to open this page on your phone.');
   }, true);
   var idleT;
-  var poke = function(){ KIOSK_TOUCH = Date.now(); clearTimeout(idleT); idleT = setTimeout(kioskReset, KIOSK_IDLE * 1000); };
-  setInterval(function(){ if (Date.now() - KIOSK_TOUCH > KIOSK_IDLE * 1000 && kioskStale()) kioskReset(); }, 300000);
-  ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function(ev){ document.addEventListener(ev, poke, {passive: true, capture: true}); });
+  var poke = function(){ KIOSK_TOUCH = Date.now(); clearTimeout(idleT); idleT = setTimeout(function(){ kioskReset(); }, KIOSK_IDLE * 1000); };
+  var idle = function(){ return Date.now() - KIOSK_TOUCH > KIOSK_IDLE * 1000; };
+  var kioskCheck = function(){
+    if (!idle() || navigator.onLine === false) return;
+    if (kioskStale()) return kioskReset();
+    if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(function(r){ if (r) return r.update(); }).catch(function(){}); /* a new version reloads the page by itself */
+    fetchJSON(S.homeFeed, true).then(function(h){ if (homeOk(h) && idle() && (!HOME || homeVer(h) > homeVer(HOME))) kioskReset(true); }).catch(function(){});
+  };
+  setInterval(kioskCheck, 600000);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) kioskCheck(); }); /* the iPad's screen was off and came back */
+  ['pointerdown', 'keydown', 'wheel', 'touchstart', 'touchmove'].forEach(function(ev){ document.addEventListener(ev, poke, {passive: true, capture: true}); });
   poke();
 }
 

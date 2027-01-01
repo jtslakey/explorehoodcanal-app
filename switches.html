@@ -86,7 +86,7 @@ dialog input:not([type=file]),dialog select{width:100%;min-height:46px;border:1.
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),copy=o=>JSON.parse(JSON.stringify(o));
 const API=window.HOME_API||'https://script.google.com/macros/s/AKfycbyA2TjK7mq_aRPOp681Ng_arL9KtE4NuLVDhWV5S22kl51wNUN8LPdEmWL-jKH5Q4bp/exec';
-const SITE='https://www.explorehoodcanal.com',TK='ehcSwitch.token',WK='ehcSwitch.who',DK='ehcSwitch.draft',DP='ehcSwitch.places',MAX=9;
+const SITE='https://www.explorehoodcanal.com',TK='ehcSwitch.token',WK='ehcSwitch.who',DK='ehcSwitch.draft',DP='ehcSwitch.places',MAX=5;
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const small=(u,w)=>/squarespace-cdn\.com/.test(u||'')?u.split('?')[0]+'?format='+w+'w':u||'';
 const PAGES=[['#/events','Events'],['#/map','Map'],['#/tours','Walking tours'],['#/swipe','Build a plan'],['#/passport','Wild Side Passport'],['#/sunset','Sunset Spotter'],['#/camera','Share a photo'],['#/weather','Weather'],['#/more','More page']];
